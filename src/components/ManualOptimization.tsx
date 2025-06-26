@@ -41,10 +41,15 @@ export const ManualOptimization = () => {
     }
     setIsLoading(true);
     try {
-      const response = await listingsApi.addSingleListing({
-        product_title: productTitle,
-        product_description: productDescription,
-      });
+      // Build the request body as specified
+      const requestBody = {
+        sku: null, // or you can add a SKU field if you want to collect it from the user
+        asin: null, // or you can add an ASIN field if you want to collect it from the user
+        title: productTitle,
+        description: productDescription,
+        raw_csv_source: null,
+      };
+      const response = await listingsApi.addSingleListing(requestBody);
       setListingId(response.id);
       setStep(2);
       toast({ title: 'Listing submitted!', description: response.message });
