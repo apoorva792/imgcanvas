@@ -1,5 +1,5 @@
-
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { API_CONFIG } from '@/config';
 
 interface User {
   id: string;
@@ -31,26 +31,83 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Helper: fetch user info from backend
+  const fetchUser = async (token: string) => {
+    const res = await fetch(`${API_CONFIG.BASE_URL}/users/me`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!res.ok) throw new Error('Failed to fetch user');
+    return res.json();
+  };
+
+  // Helper: refresh access token
+  const refreshToken = async () => {
+    const refresh_token = sessionStorage.getItem('refresh_token');
+    if (!refresh_token) throw new Error('No refresh token');
+    const res = await fetch(`${API_CONFIG.BASE_URL}/users/refresh-token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token })
+    });
+    if (!res.ok) throw new Error('Failed to refresh token');
+    const data = await res.json();
+    sessionStorage.setItem('access_token', data.access_token);
+    sessionStorage.setItem('refresh_token', data.refresh_token);
+    return data.access_token;
+  };
+
   useEffect(() => {
     // Check for existing session on mount
-    const storedUser = localStorage.getItem('user');
-    if (storedUser) {
+    const storedUser = sessionStorage.getItem('user');
+    const access_token = sessionStorage.getItem('access_token');
+    if (storedUser && access_token) {
       setUser(JSON.parse(storedUser));
+      setLoading(false);
+      // Optionally, revalidate user with backend
+      fetchUser(access_token)
+        .then(userData => {
+          setUser(userData);
+          sessionStorage.setItem('user', JSON.stringify(userData));
+        })
+        .catch(() => {
+          // Try refresh token if access token is invalid
+          refreshToken()
+            .then(newToken => fetchUser(newToken))
+            .then(userData => {
+              setUser(userData);
+              sessionStorage.setItem('user', JSON.stringify(userData));
+            })
+            .catch(() => {
+              setUser(null);
+              sessionStorage.clear();
+            })
+            .finally(() => setLoading(false));
+        });
+    } else {
+      setLoading(false);
     }
-    setLoading(false);
   }, []);
 
   const login = async (email: string, password: string) => {
     setLoading(true);
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      const mockUser = { id: '1', email, name: email.split('@')[0] };
-      setUser(mockUser);
-      localStorage.setItem('user', JSON.stringify(mockUser));
-    } catch (error) {
-      throw new Error('Login failed');
+      const res = await fetch(`${API_CONFIG.BASE_URL}/users/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.message || 'Login failed');
+      }
+      const data = await res.json();
+      const { access_token, refresh_token, user: userData } = data;
+      sessionStorage.setItem('access_token', access_token);
+      sessionStorage.setItem('refresh_token', refresh_token);
+      sessionStorage.setItem('user', JSON.stringify(userData));
+      setUser(userData);
+    } catch (error: any) {
+      throw new Error(error.message || 'Login failed');
     } finally {
       setLoading(false);
     }
@@ -59,14 +116,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signup = async (email: string, password: string, name?: string) => {
     setLoading(true);
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      const mockUser = { id: '1', email, name: name || email.split('@')[0] };
-      setUser(mockUser);
-      localStorage.setItem('user', JSON.stringify(mockUser));
-    } catch (error) {
-      throw new Error('Signup failed');
+      const res = await fetch(`${API_CONFIG.BASE_URL}/users/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.message || 'Signup failed');
+      }
+      // Optionally, auto-login after signup
+      await login(email, password);
+    } catch (error: any) {
+      throw new Error(error.message || 'Signup failed');
     } finally {
       setLoading(false);
     }
@@ -79,7 +141,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!window.PublicKeyCredential) {
         throw new Error('Passkeys are not supported in this browser');
       }
-
       // Simulate passkey authentication
       const credential = await navigator.credentials.get({
         publicKey: {
@@ -88,14 +149,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           userVerification: 'preferred'
         }
       });
-
       if (credential) {
-        const mockUser = { id: '1', email: 'passkey@example.com', name: 'Passkey User' };
-        setUser(mockUser);
-        localStorage.setItem('user', JSON.stringify(mockUser));
+        // You may want to implement passkey login with your backend here
+        throw new Error('Passkey login not implemented');
       }
-    } catch (error) {
-      throw new Error('Passkey authentication failed');
+    } catch (error: any) {
+      throw new Error(error.message || 'Passkey authentication failed');
     } finally {
       setLoading(false);
     }
@@ -107,12 +166,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!window.PublicKeyCredential) {
         throw new Error('Passkeys are not supported in this browser');
       }
-
       // Simulate passkey registration
       const credential = await navigator.credentials.create({
         publicKey: {
           challenge: new Uint8Array(32),
-          rp: { name: 'Listing Alchemy' },
+          rp: { name: 'A-Lister' },
           user: {
             id: new Uint8Array(16),
             name: user?.email || 'user@example.com',
@@ -124,12 +182,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           }
         }
       });
-
       if (credential) {
+        // You may want to implement passkey registration with your backend here
         console.log('Passkey registered successfully');
       }
-    } catch (error) {
-      throw new Error('Passkey registration failed');
+    } catch (error: any) {
+      throw new Error(error.message || 'Passkey registration failed');
     } finally {
       setLoading(false);
     }
@@ -137,7 +195,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem('user');
+    sessionStorage.removeItem('user');
+    sessionStorage.removeItem('access_token');
+    sessionStorage.removeItem('refresh_token');
   };
 
   const value = {

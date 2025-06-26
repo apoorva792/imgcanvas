@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { 
@@ -13,11 +12,10 @@ import {
 import { cn } from '@/lib/utils';
 
 const navigation = [
-  { name: 'Dashboard', href: '/', icon: LayoutDashboard },
+  { name: 'Dashboard (Coming Soon)', href: '/', icon: LayoutDashboard },
   { name: 'Optimize Listings', href: '/optimize', icon: Zap },
-  { name: 'Upload Reports', href: '/reports', icon: Upload },
-  { name: 'Compare Reports', href: '/compare', icon: GitCompare },
-  { name: 'Performance', href: '/performance', icon: BarChart3 },
+  { name: 'Upload Reports (Coming Soon)', href: '/reports', icon: Upload },
+  { name: 'Compare Reports (Coming Soon)', href: '/compare', icon: GitCompare },
   { name: 'SP-API (Coming Soon)', href: '/sp-api', icon: Settings },
 ];
 
@@ -34,7 +32,7 @@ export const Sidebar = () => {
                   cn(
                     'flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors',
                     isActive
-                      ? 'bg-blue-50 text-blue-700 border-r-2 border-blue-700'
+                      ? 'bg-purple-50 text-purple-700 border-r-2 border-purple-700'
                       : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                   )
                 }

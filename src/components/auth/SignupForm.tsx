@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -94,7 +93,7 @@ export const SignupForm: React.FC<SignupFormProps> = ({ onSwitchToLogin }) => {
       <CardHeader className="space-y-1">
         <CardTitle className="text-2xl font-bold text-center">Create account</CardTitle>
         <CardDescription className="text-center">
-          Get started with Listing Alchemy
+          Get started with A-Lister
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -33,8 +32,8 @@ const App = () => (
               <Route path="optimize" element={<OptimizeListings />} />
               <Route path="reports" element={<BusinessReports />} />
               <Route path="compare" element={<CompareReports />} />
-              <Route path="performance" element={<Dashboard />} />
               <Route path="sp-api" element={<SPApiIntegration />} />
+              <Route path="performance" element={<Dashboard />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>

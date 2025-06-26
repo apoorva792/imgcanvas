@@ -1,11 +1,11 @@
-
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Upload, Download, CheckCircle, AlertCircle } from 'lucide-react';
+import { Upload, Download, CheckCircle, AlertCircle, FileText, RefreshCcw, Trash2, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { listingsApi } from '@/lib/api';
 
 interface OptimizedListing {
   asin: string;
@@ -16,16 +16,63 @@ interface OptimizedListing {
   backendTerms: string;
 }
 
+interface CsvSource {
+  filename: string;
+  created_at?: string;
+}
+
 export const BulkOptimization = () => {
   const [file, setFile] = useState<File | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [optimizedListings, setOptimizedListings] = useState<OptimizedListing[]>([]);
+  const [csvSources, setCsvSources] = useState<CsvSource[]>([]);
+  const [isLoadingSources, setIsLoadingSources] = useState(false);
+  const [selectedSource, setSelectedSource] = useState<string | null>(null);
+  const [listingMap, setListingMap] = useState<Record<string, string>>({});
   const { toast } = useToast();
+
+  // Load CSV sources on component mount
+  useEffect(() => {
+    loadCsvSources();
+    loadListingMap();
+  }, []);
+
+  const loadCsvSources = async () => {
+    setIsLoadingSources(true);
+    try {
+      const response = await listingsApi.getCsvSources();
+      setCsvSources(response.sources);
+    } catch (error: any) {
+      toast({
+        title: "Error loading sources",
+        description: error.message || "Failed to load uploaded CSV files",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoadingSources(false);
+    }
+  };
+
+  const loadListingMap = async () => {
+    try {
+      const data = await listingsApi.getAllListings();
+      // data.listings is assumed to be an array of listings with _id and filename
+      const map: Record<string, string> = {};
+      if (data && Array.isArray(data.listings)) {
+        data.listings.forEach((listing: any) => {
+          if (listing.filename && listing._id) {
+            map[listing.filename] = listing._id;
+          }
+        });
+      }
+      setListingMap(map);
+    } catch {}
+  };
 
   const handleFileUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
     if (selectedFile) {
-      if (selectedFile.type !== 'text/csv') {
+      if (selectedFile.type !== 'text/csv' && !selectedFile.name.endsWith('.csv')) {
         toast({
           title: "Invalid file type",
           description: "Please upload a CSV file.",
@@ -42,85 +89,132 @@ export const BulkOptimization = () => {
     
     setIsProcessing(true);
     
-    // Simulate API call
-    setTimeout(() => {
-      const mockData: OptimizedListing[] = [
-        {
-          asin: 'B08XYZ123',
-          sku: 'SKU-001',
-          oldTitle: 'Basic Kitchen Knife Set',
-          newTitle: 'Professional Kitchen Knife Set - Ultra Sharp German Steel - 8-Piece Premium Cutlery with Block',
-          bullets: [
-            'Professional grade German stainless steel construction',
-            'Ultra-sharp precision cutting edge for effortless slicing',
-            'Ergonomic handles for comfortable grip and control',
-            'Complete 8-piece set includes all essential knives',
-            'Elegant wooden block for organized storage'
-          ],
-          backendTerms: 'kitchen knives professional chef cutlery german steel sharp cooking tools'
-        },
-        {
-          asin: 'B09ABC456',
-          sku: 'SKU-002',
-          oldTitle: 'Wireless Earbuds',
-          newTitle: 'Wireless Bluetooth Earbuds - 24H Playtime, IPX7 Waterproof, Premium Sound Quality',
-          bullets: [
-            '24-hour extended playtime with charging case',
-            'IPX7 waterproof rating for workout and rain protection',
-            'Premium Hi-Fi stereo sound with deep bass',
-            'Instant pairing and stable Bluetooth 5.0 connection',
-            'Comfortable secure fit for all-day wear'
-          ],
-          backendTerms: 'wireless earbuds bluetooth headphones waterproof sports music audio'
-        }
-      ];
-      
-      setOptimizedListings(mockData);
-      setIsProcessing(false);
+    try {
+      const response = await listingsApi.uploadCsv(file);
       
       toast({
-        title: "Optimization complete!",
-        description: `Successfully optimized ${mockData.length} listings.`,
+        title: "Upload successful!",
+        description: `Successfully uploaded ${response.total_listings} listings. Processing has started.`,
       });
-    }, 3000);
+
+      // Refresh the CSV sources list
+      await loadCsvSources();
+      
+      // Clear the file selection
+      setFile(null);
+      
+      // Reset the file input
+      const fileInput = document.getElementById('csv-upload') as HTMLInputElement;
+      if (fileInput) {
+        fileInput.value = '';
+      }
+      
+    } catch (error: any) {
+      toast({
+        title: "Upload failed",
+        description: error.message || "Failed to upload CSV file",
+        variant: "destructive",
+      });
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
-  const downloadCSV = () => {
-    const headers = ['ASIN', 'SKU', 'Old Title', 'New Title', 'Bullet 1', 'Bullet 2', 'Bullet 3', 'Bullet 4', 'Bullet 5', 'Backend Terms'];
-    const csvContent = [
-      headers.join(','),
-      ...optimizedListings.map(listing => [
-        listing.asin,
-        listing.sku,
-        `"${listing.oldTitle}"`,
-        `"${listing.newTitle}"`,
-        ...listing.bullets.map(bullet => `"${bullet}"`),
-        `"${listing.backendTerms}"`
-      ].join(','))
-    ].join('\n');
+  const downloadAllCsv = async () => {
+    try {
+      const blob = await listingsApi.downloadAllCsv();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'all-enriched-listings.csv';
+      a.click();
+      window.URL.revokeObjectURL(url);
+      
+      toast({
+        title: "Download complete",
+        description: "All enriched listings have been downloaded.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Download failed",
+        description: error.message || "Failed to download CSV file",
+        variant: "destructive",
+      });
+    }
+  };
 
-    const blob = new Blob([csvContent], { type: 'text/csv' });
+  const downloadCsvByFilename = async (filename: string) => {
+    try {
+      const blob = await listingsApi.downloadCsvByFilename(filename);
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `enriched-${filename}`;
+      a.click();
+      window.URL.revokeObjectURL(url);
+      
+      toast({
+        title: "Download complete",
+        description: `Enriched listings from ${filename} have been downloaded.`,
+      });
+    } catch (error: any) {
+      toast({
+        title: "Download failed",
+        description: error.message || "Failed to download CSV file",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const downloadSampleTemplate = () => {
+    const sampleData = `seller-sku,asin1,item-name,item-description,title,description
+SKU-001,B08XYZ123,Basic Kitchen Knife Set,Professional grade kitchen knife set with wooden block,Basic Kitchen Knife Set,Professional grade kitchen knife set with wooden block
+SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case,Wireless Earbuds,Bluetooth wireless earbuds with charging case`;
+
+    const blob = new Blob([sampleData], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'optimized-listings.csv';
+    a.download = 'sample-template.csv';
     a.click();
     window.URL.revokeObjectURL(url);
   };
 
+  const handleDeleteListing = async (filename: string) => {
+    const listingId = listingMap[filename];
+    if (!listingId) return;
+    try {
+      await listingsApi.deleteListing(listingId);
+      toast({ title: 'Deleted', description: `${filename} deleted.` });
+      await loadCsvSources();
+      await loadListingMap();
+    } catch (error: any) {
+      toast({ title: 'Delete failed', description: error.message || 'Failed to delete listing', variant: 'destructive' });
+    }
+  };
+
   return (
     <div className="space-y-6">
+      {/* Upload Section */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center">
             <Upload className="mr-2 h-5 w-5" />
             Upload Product CSV
           </CardTitle>
-          <CardDescription>
-            Upload your product data CSV file. Required columns: ASIN, SKU, Title, Description
-          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          <div className="flex items-center justify-between">
+            <Button 
+              variant="outline" 
+              onClick={downloadSampleTemplate}
+              className="flex items-center space-x-2"
+            >
+              <FileText className="h-4 w-4" />
+              <span>Download Sample Template</span>
+            </Button>
+          </div>
+          
           <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
             <input
               type="file"
@@ -146,15 +240,109 @@ export const BulkOptimization = () => {
                 <CheckCircle className="h-5 w-5 text-green-500" />
                 <span className="text-sm font-medium">{file.name}</span>
                 <Badge variant="secondary">{(file.size / 1024).toFixed(1)} KB</Badge>
+                <button
+                  type="button"
+                  className="ml-2 p-1 rounded hover:bg-gray-200"
+                  aria-label="Remove file"
+                  onClick={() => setFile(null)}
+                >
+                  <X className="h-4 w-4 text-gray-500" />
+                </button>
               </div>
               <Button onClick={processFile} disabled={isProcessing}>
-                {isProcessing ? 'Processing...' : 'Optimize Listings'}
+                {isProcessing ? 'Processing...' : 'Upload & Process'}
               </Button>
             </div>
           )}
         </CardContent>
       </Card>
 
+      {/* Uploaded CSV Sources Section */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="flex items-center">
+                <FileText className="mr-2 h-5 w-5" />
+                Uploaded CSV Files
+              </CardTitle>
+              <CardDescription>
+                Manage and download your uploaded CSV files and their enriched versions
+              </CardDescription>
+            </div>
+            <Button 
+              onClick={loadCsvSources} 
+              disabled={isLoadingSources}
+              variant="outline"
+              className="flex items-center space-x-2"
+            >
+              <RefreshCcw className={`h-4 w-4 ${isLoadingSources ? 'animate-spin' : ''}`} />
+              <span>Refresh</span>
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {isLoadingSources ? (
+            <div className="flex items-center justify-center py-8">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+            </div>
+          ) : csvSources.length > 0 ? (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-medium">Your Uploaded Files</h3>
+                <Button onClick={downloadAllCsv} className="flex items-center space-x-2">
+                  <Download className="h-4 w-4" />
+                  <span>Download All Enriched</span>
+                </Button>
+              </div>
+              
+              <div className="grid gap-4">
+                {csvSources.map((source) => (
+                  <div key={source.filename} className="flex items-center justify-between p-4 border rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      <FileText className="h-5 w-5 text-blue-500" />
+                      <div>
+                        <p className="font-medium">{source.filename}</p>
+                        <p className="text-sm text-gray-500">
+                          {source.created_at ? `Uploaded: ${new Date(source.created_at).toLocaleDateString()}` : 'Processing...'}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Button 
+                        onClick={() => downloadCsvByFilename(source.filename)}
+                        variant="outline"
+                        size="sm"
+                        className="flex items-center space-x-2"
+                      >
+                        <Download className="h-4 w-4" />
+                        <span>Download Enriched</span>
+                      </Button>
+                      <button
+                        type="button"
+                        className="p-2 rounded hover:bg-red-100"
+                        aria-label="Delete listing"
+                        onClick={() => handleDeleteListing(source.filename)}
+                        disabled={!listingMap[source.filename]}
+                      >
+                        <Trash2 className="h-4 w-4 text-red-500" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="text-center py-8 text-gray-500">
+              <FileText className="mx-auto h-12 w-12 text-gray-300 mb-4" />
+              <p>No CSV files uploaded yet</p>
+              <p className="text-sm">Upload a CSV file above to get started</p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Optimized Listings Section - Keep for now but will be populated from backend */}
       {optimizedListings.length > 0 && (
         <Card>
           <CardHeader>
@@ -165,10 +353,12 @@ export const BulkOptimization = () => {
                   AI-generated listings ready for export or further editing
                 </CardDescription>
               </div>
-              <Button onClick={downloadCSV} className="flex items-center space-x-2">
-                <Download className="h-4 w-4" />
-                <span>Download CSV</span>
-              </Button>
+              <div className="flex items-center space-x-2">
+                <Button onClick={() => setOptimizedListings([])} className="flex items-center space-x-2" variant="outline">
+                  <Trash2 className="h-4 w-4" />
+                  <span>Clear</span>
+                </Button>
+              </div>
             </div>
           </CardHeader>
           <CardContent>
