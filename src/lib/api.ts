@@ -191,4 +191,20 @@ export const listingsApi = {
     });
     return handleResponse(response);
   },
+
+  // Get file processing status
+  getFileStatus: async (filename: string) => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/file-status?filename=${encodeURIComponent(filename)}`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(response);
+  },
+
+  // Get manual (non-file) listings
+  getManualListings: async () => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/listing_non_sources`, {
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(response);
+  },
 }; 

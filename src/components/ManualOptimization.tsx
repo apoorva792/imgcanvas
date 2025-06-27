@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -9,6 +9,7 @@ import { Save, Download, Zap } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { listingsApi } from '@/lib/api';
 import TextareaAutosize from 'react-textarea-autosize';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
 interface Listing {
   _id: string;
@@ -28,6 +29,23 @@ export const ManualOptimization = () => {
   const [listing, setListing] = useState<Listing | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const [manualListings, setManualListings] = useState<any[]>([]);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [modalListing, setModalListing] = useState<any | null>(null);
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  // Fetch manual listings on mount
+  useEffect(() => {
+    const fetchManualListings = async () => {
+      try {
+        const res = await listingsApi.getManualListings();
+        setManualListings(res.listings || res);
+      } catch (e) {
+        // Optionally handle error
+      }
+    };
+    fetchManualListings();
+  }, []);
 
   // Step 1: Submit title/description to backend
   const handleEnrich = async () => {
@@ -129,6 +147,24 @@ export const ManualOptimization = () => {
     window.URL.revokeObjectURL(url);
   };
 
+  // Download a single listing as CSV
+  const handleDownloadListing = async (listingId: string) => {
+    setIsDownloading(true);
+    try {
+      const blob = await listingsApi.downloadCsvById(listingId);
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `manual-listing-${listingId}.csv`;
+      a.click();
+      window.URL.revokeObjectURL(url);
+    } catch (error: any) {
+      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       {/* Step 1: Product Input */}
@@ -166,6 +202,99 @@ export const ManualOptimization = () => {
           </CardContent>
         </Card>
       )}
+
+      {/* Manual Listings Section */}
+      <div>
+        <h2 className="text-xl font-semibold mt-8 mb-4">Manual Listings</h2>
+        {manualListings.length === 0 ? (
+          <p className="text-gray-500">No manual listings found.</p>
+        ) : (
+          <div className="divide-y rounded-lg border bg-white shadow-sm">
+            {manualListings.map((listing) => {
+              const id = listing._id || listing.id;
+              const title = listing.title || listing.product_title || 'Untitled';
+              const description = listing.description || listing.product_description || 'No description';
+              const bullets = listing.bullet_points || [];
+              const backendTerms = listing.backend_search_terms || '';
+              const keywords = listing.keywords_list || [];
+              return (
+                <div
+                  key={id}
+                  className="flex flex-col transition-colors duration-150 hover:bg-gray-50"
+                >
+                  <div className="flex items-center justify-between px-6 py-4">
+                    <span className="font-medium text-base text-gray-900 truncate max-w-[70%]">{title}</span>
+                    <Button
+                      variant={'outline'}
+                      size="sm"
+                      onClick={() => setModalListing(listing)}
+                      className="ml-4"
+                    >
+                      View
+                    </Button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Modal for viewing a manual listing */}
+      <Dialog open={!!modalListing} onOpenChange={(open) => !open && setModalListing(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          {modalListing && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="mb-2 text-2xl font-bold">{modalListing.title || modalListing.product_title || 'Untitled'}</DialogTitle>
+                <DialogDescription>
+                  <span className="font-semibold">Backend Search Terms:</span> {modalListing.backend_search_terms || 'N/A'}
+                </DialogDescription>
+              </DialogHeader>
+              <div className="mt-4">
+                <div className="mb-4">
+                  <span className="font-semibold">Bullet Points:</span>
+                  <ul className="list-disc ml-6 mt-2 space-y-1">
+                    {(modalListing.bullet_points || []).length > 0 ? (
+                      modalListing.bullet_points.map((bp: string, idx: number) => (
+                        <li key={idx}>{bp}</li>
+                      ))
+                    ) : (
+                      <li className="text-gray-400">No bullet points</li>
+                    )}
+                  </ul>
+                </div>
+                <div className="mb-4">
+                  <span className="font-semibold">Description:</span>
+                  <div className="mt-1 whitespace-pre-line text-gray-800">
+                    {modalListing.description || modalListing.product_description || 'No description'}
+                  </div>
+                </div>
+                <div className="mb-4">
+                  <span className="font-semibold">Keywords:</span>
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    {(modalListing.keywords_list || []).length > 0 ? (
+                      modalListing.keywords_list.map((kw: string) => (
+                        <span key={kw} className="inline-flex items-center rounded-full border border-yellow-200 bg-yellow-100 px-2.5 py-0.5 text-xs font-semibold text-yellow-800">{kw}</span>
+                      ))
+                    ) : (
+                      <span className="text-gray-400">No keywords</span>
+                    )}
+                  </div>
+                </div>
+                <Button
+                  onClick={() => handleDownloadListing(modalListing._id || modalListing.id)}
+                  className="mt-4"
+                  disabled={isDownloading}
+                >
+                  <Download className="h-4 w-4 mr-2" />
+                  {isDownloading ? 'Downloading...' : 'Download Listing as CSV'}
+                </Button>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Step 2: Show keywords only with Show Keywords button */}
       {step === 2 && listingId && (

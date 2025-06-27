@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Upload, Download, CheckCircle, AlertCircle, FileText, RefreshCcw, Trash2, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { listingsApi } from '@/lib/api';
+import { Progress } from '@/components/ui/progress';
 
 interface OptimizedListing {
   asin: string;
@@ -30,12 +31,49 @@ export const BulkOptimization = () => {
   const [selectedSource, setSelectedSource] = useState<string | null>(null);
   const [listingMap, setListingMap] = useState<Record<string, string>>({});
   const { toast } = useToast();
+  const [fileProgress, setFileProgress] = useState<Record<string, { processed: number; total: number; status: string }>>({});
+  const [uploadingFilename, setUploadingFilename] = useState<string | null>(null);
+  const [isPolling, setIsPolling] = useState(false);
 
   // Load CSV sources on component mount
   useEffect(() => {
     loadCsvSources();
     loadListingMap();
   }, []);
+
+  // Fetch status for all files once on mount or when csvSources change
+  useEffect(() => {
+    if (csvSources.length > 0) {
+      csvSources.forEach(async (source) => {
+        if (!source.filename) return;
+        try {
+          const status = await listingsApi.getFileStatus(source.filename);
+          setFileProgress((prev) => ({ ...prev, [source.filename]: status }));
+        } catch {}
+      });
+    }
+  }, [csvSources]);
+
+  // Poll only for the currently uploading file
+  useEffect(() => {
+    if (!uploadingFilename) return;
+    setIsPolling(true);
+    let interval: NodeJS.Timeout;
+    const poll = async () => {
+      try {
+        const status = await listingsApi.getFileStatus(uploadingFilename);
+        setFileProgress((prev) => ({ ...prev, [uploadingFilename]: status }));
+        if (status.status === 'completed') {
+          clearInterval(interval);
+          setIsPolling(false);
+          setUploadingFilename(null);
+        }
+      } catch {}
+    };
+    poll();
+    interval = setInterval(poll, 3000);
+    return () => clearInterval(interval);
+  }, [uploadingFilename]);
 
   const loadCsvSources = async () => {
     setIsLoadingSources(true);
@@ -86,34 +124,25 @@ export const BulkOptimization = () => {
 
   const processFile = async () => {
     if (!file) return;
-    
     setIsProcessing(true);
-    
     try {
       const response = await listingsApi.uploadCsv(file);
-      
       toast({
-        title: "Upload successful!",
+        title: 'Upload successful!',
         description: `Successfully uploaded ${response.total_listings} listings. Processing has started.`,
       });
-
-      // Refresh the CSV sources list
+      setUploadingFilename(file.name);
       await loadCsvSources();
-      
-      // Clear the file selection
       setFile(null);
-      
-      // Reset the file input
       const fileInput = document.getElementById('csv-upload') as HTMLInputElement;
       if (fileInput) {
         fileInput.value = '';
       }
-      
     } catch (error: any) {
       toast({
-        title: "Upload failed",
-        description: error.message || "Failed to upload CSV file",
-        variant: "destructive",
+        title: 'Upload failed',
+        description: error.message || 'Failed to upload CSV file',
+        variant: 'destructive',
       });
     } finally {
       setIsProcessing(false);
@@ -145,6 +174,15 @@ export const BulkOptimization = () => {
 
   const downloadCsvByFilename = async (filename: string) => {
     try {
+      const progress = fileProgress[filename];
+      if (!progress || progress.processed !== progress.total) {
+        toast({
+          title: 'Processing not complete',
+          description: 'Please wait until all listings are processed.',
+          variant: 'destructive',
+        });
+        return;
+      }
       const blob = await listingsApi.downloadCsvByFilename(filename);
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -152,16 +190,15 @@ export const BulkOptimization = () => {
       a.download = `enriched-${filename}`;
       a.click();
       window.URL.revokeObjectURL(url);
-      
       toast({
-        title: "Download complete",
+        title: 'Download complete',
         description: `Enriched listings from ${filename} have been downloaded.`,
       });
     } catch (error: any) {
       toast({
-        title: "Download failed",
-        description: error.message || "Failed to download CSV file",
-        variant: "destructive",
+        title: 'Download failed',
+        description: error.message || 'Failed to download CSV file',
+        variant: 'destructive',
       });
     }
   };
@@ -297,39 +334,54 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
               </div>
               
               <div className="grid gap-4">
-                {csvSources.map((source) => (
-                  <div key={source.filename} className="flex items-center justify-between p-4 border rounded-lg">
-                    <div className="flex items-center space-x-3">
-                      <FileText className="h-5 w-5 text-blue-500" />
-                      <div>
-                        <p className="font-medium">{source.filename}</p>
-                        <p className="text-sm text-gray-500">
-                          {source.created_at ? `Uploaded: ${new Date(source.created_at).toLocaleDateString()}` : 'Processing...'}
-                        </p>
+                {csvSources.map((source) => {
+                  const progress = fileProgress[source.filename];
+                  const isUploading = uploadingFilename === source.filename && isPolling;
+                  const isComplete = progress && progress.status === 'completed';
+                  return (
+                    <div key={source.filename} className="flex items-center justify-between p-4 border rounded-lg">
+                      <div className="flex items-center space-x-3">
+                        <FileText className="h-5 w-5 text-blue-500" />
+                        <div>
+                          <p className="font-medium">{source.filename}</p>
+                          <p className="text-sm text-gray-500">
+                            {isUploading
+                              ? 'Processing...'
+                              : isComplete
+                                ? 'Processing complete!'
+                                : 'Not processed'}
+                          </p>
+                          {isUploading && (
+                            <div className="mt-2 w-48">
+                              <div className="h-2 bg-orange-400 rounded animate-pulse" />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Button
+                          onClick={() => downloadCsvByFilename(source.filename)}
+                          variant="outline"
+                          size="sm"
+                          className="flex items-center space-x-2"
+                          disabled={!isComplete}
+                        >
+                          <Download className="h-4 w-4" />
+                          <span>Download Enriched</span>
+                        </Button>
+                        <button
+                          type="button"
+                          className="p-2 rounded hover:bg-red-100"
+                          aria-label="Delete listing"
+                          onClick={() => handleDeleteListing(source.filename)}
+                          disabled={!listingMap[source.filename]}
+                        >
+                          <Trash2 className="h-4 w-4 text-red-500" />
+                        </button>
                       </div>
                     </div>
-                    <div className="flex items-center space-x-2">
-                      <Button 
-                        onClick={() => downloadCsvByFilename(source.filename)}
-                        variant="outline"
-                        size="sm"
-                        className="flex items-center space-x-2"
-                      >
-                        <Download className="h-4 w-4" />
-                        <span>Download Enriched</span>
-                      </Button>
-                      <button
-                        type="button"
-                        className="p-2 rounded hover:bg-red-100"
-                        aria-label="Delete listing"
-                        onClick={() => handleDeleteListing(source.filename)}
-                        disabled={!listingMap[source.filename]}
-                      >
-                        <Trash2 className="h-4 w-4 text-red-500" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           ) : (
