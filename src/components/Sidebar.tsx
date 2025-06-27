@@ -21,7 +21,7 @@ const navigation = [
 
 export const Sidebar = ({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) => {
   return (
-    <div className={collapsed ? 'w-16 bg-white border-r border-gray-200 min-h-screen transition-all duration-200' : 'w-64 bg-white border-r border-gray-200 min-h-screen transition-all duration-200'}>
+    <div className={collapsed ? 'w-16 bg-white border-r border-gray-200 min-h-screen transition-all duration-200' : 'w-56 bg-white border-r border-gray-200 min-h-screen transition-all duration-200'}>
       <div className="flex items-center justify-end px-4 pt-4 pb-2">
         <button
           onClick={onToggle}
@@ -37,23 +37,31 @@ export const Sidebar = ({ collapsed, onToggle }: { collapsed: boolean; onToggle:
       </div>
       <nav className="mt-4 px-2">
         <ul className="space-y-2">
-          {navigation.map((item) => (
-            <li key={item.name}>
-              <NavLink
-                to={item.href}
-                className={({ isActive }) =>
-                  cn(
-                    'flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-colors',
-                    isActive
-                      ? 'bg-purple-50 text-purple-700 border-r-2 border-purple-700'
-                      : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
-                  )
-                }
-              >
-                <item.icon className="h-5 w-5" />
-                {!collapsed && <span className="ml-3">{item.name}</span>}
-              </NavLink>
-            </li>
+          {navigation.map((item, idx) => (
+            <React.Fragment key={item.name}>
+              <li>
+                <NavLink
+                  to={item.href}
+                  className={({ isActive }) =>
+                    cn(
+                      'flex items-center px-3 py-3 text-sm font-medium rounded-lg transition-colors',
+                      isActive
+                        ? 'bg-purple-50 text-purple-700 border-r-2 border-purple-700'
+                        : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+                    )
+                  }
+                >
+                  <item.icon className="h-5 w-5" />
+                  {!collapsed && <span className="ml-3">{item.name}</span>}
+                </NavLink>
+              </li>
+              {/* Add a separator after 'Optimize Listings' */}
+              {item.name === 'Optimize Listings' && (
+                <li>
+                  <div className="my-2 border-b border-gray-200" />
+                </li>
+              )}
+            </React.Fragment>
           ))}
         </ul>
       </nav>

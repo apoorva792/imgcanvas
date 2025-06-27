@@ -207,4 +207,13 @@ export const listingsApi = {
     });
     return handleResponse(response);
   },
+
+  // Delete CSV file by filename
+  deleteCsvByFilename: async (filename: string) => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/delete_files?file_name=${encodeURIComponent(filename)}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(response);
+  },
 }; 

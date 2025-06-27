@@ -166,7 +166,7 @@ export const ManualOptimization = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-5xl mx-auto px-4 space-y-6">
       {/* Step 1: Product Input */}
       {step === 1 && (
         <Card>
@@ -196,7 +196,7 @@ export const ManualOptimization = () => {
                 rows={4}
               />
             </div>
-            <Button onClick={handleEnrich} disabled={isLoading} className="w-full">
+            <Button onClick={handleEnrich} disabled={isLoading} className="px-6 py-2 mt-2">
               {isLoading ? 'Submitting...' : 'Enrich'}
             </Button>
           </CardContent>
