@@ -374,7 +374,6 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                           className="p-2 rounded hover:bg-red-100"
                           aria-label="Delete listing"
                           onClick={() => handleDeleteListing(source.filename)}
-                          disabled={!listingMap[source.filename]}
                         >
                           <Trash2 className="h-4 w-4 text-red-500" />
                         </button>

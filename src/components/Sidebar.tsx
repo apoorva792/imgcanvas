@@ -14,8 +14,8 @@ import { cn } from '@/lib/utils';
 const navigation = [
   { name: 'Dashboard (Coming Soon)', href: '/', icon: LayoutDashboard },
   { name: 'Optimize Listings', href: '/optimize', icon: Zap },
-  { name: 'Upload Reports (Coming Soon)', href: '/reports', icon: Upload },
-  { name: 'Compare Reports (Coming Soon)', href: '/compare', icon: GitCompare },
+  { name: 'Upload Reports', href: '/reports', icon: Upload },
+  { name: 'Compare Reports', href: '/compare', icon: GitCompare },
   { name: 'SP-API (Coming Soon)', href: '/sp-api', icon: Settings },
 ];
 

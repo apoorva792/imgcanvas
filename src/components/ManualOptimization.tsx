@@ -10,6 +10,8 @@ import { useToast } from '@/hooks/use-toast';
 import { listingsApi } from '@/lib/api';
 import TextareaAutosize from 'react-textarea-autosize';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { motion } from 'framer-motion';
+import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '@/components/ui/carousel';
 
 interface Listing {
   _id: string;
@@ -25,6 +27,8 @@ export const ManualOptimization = () => {
   const [step, setStep] = useState(1);
   const [productTitle, setProductTitle] = useState('');
   const [productDescription, setProductDescription] = useState('');
+  const [sku, setSku] = useState('');
+  const [asin, setAsin] = useState('');
   const [listingId, setListingId] = useState<string | null>(null);
   const [listing, setListing] = useState<Listing | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -33,6 +37,11 @@ export const ManualOptimization = () => {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [modalListing, setModalListing] = useState<any | null>(null);
   const [isDownloading, setIsDownloading] = useState(false);
+  const [imageUrl, setImageUrl] = useState('');
+  const [generatedImages, setGeneratedImages] = useState<string[]>([]);
+  const [showImagesModal, setShowImagesModal] = useState(false);
+  const [activeTab, setActiveTab] = useState('structured');
+  const [visibleManualCount, setVisibleManualCount] = useState(5);
 
   // Fetch manual listings on mount
   useEffect(() => {
@@ -61,12 +70,14 @@ export const ManualOptimization = () => {
     try {
       // Build the request body as specified
       const requestBody = {
-        sku: null, // or you can add a SKU field if you want to collect it from the user
-        asin: null, // or you can add an ASIN field if you want to collect it from the user
+        sku: sku.trim() || null,
+        asin: asin.trim() || null,
         title: productTitle,
         description: productDescription,
         raw_csv_source: null,
       };
+      
+      console.log('Uploading single listing with data:', requestBody);
       const response = await listingsApi.addSingleListing(requestBody);
       setListingId(response.id);
       setStep(2);
@@ -107,21 +118,29 @@ export const ManualOptimization = () => {
     if (!listingId || !listing) return;
     setIsLoading(true);
     try {
-      // Format bullet points as individual fields
+      // Format bullet points as individual fields (only include non-empty ones)
       const bulletPointsData: any = {};
       listing.bullet_points.forEach((bullet, index) => {
-        bulletPointsData[`bullet_point${index + 1}`] = bullet;
+        if (bullet && bullet.trim()) {
+          bulletPointsData[`bullet_point${index + 1}`] = bullet;
+        }
       });
 
       const updateData = {
         product_title: listing.product_title,
         product_description: listing.product_description,
+        backend_search_terms: listing.backend_search_terms,
         ...bulletPointsData,
       };
+
+      // Debug logging
+      console.log('Saving listing with ID:', listingId);
+      console.log('Update data being sent:', updateData);
 
       await listingsApi.updateListing(listingId, updateData);
       toast({ title: 'Listing saved!', description: 'Your optimized listing has been saved successfully.' });
     } catch (error: any) {
+      console.error('Save error:', error);
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
     } finally {
       setIsLoading(false);
@@ -165,58 +184,306 @@ export const ManualOptimization = () => {
     }
   };
 
+  // Generate Images handler
+  const handleGenerateImages = async () => {
+    if (!imageUrl || !listing?._id) return;
+    setIsLoading(true);
+    try {
+      const data = await listingsApi.generateImages(imageUrl, listing._id);
+      setGeneratedImages(data.generated_image_links || []);
+      setShowImagesModal(true);
+    } catch (error: any) {
+      toast({ title: 'Error', description: error.message || 'Failed to generate images', variant: 'destructive' });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Sort listings by updated/created time if available, else by array order
+  const sortedManualListings = [...manualListings].sort((a, b) => {
+    const aTime = new Date(a.updatedAt || a.createdAt || 0).getTime();
+    const bTime = new Date(b.updatedAt || b.createdAt || 0).getTime();
+    return bTime - aTime;
+  });
+  const visibleListings = sortedManualListings.slice(0, visibleManualCount);
+  const hasMoreListings = sortedManualListings.length > visibleManualCount;
+
   return (
-    <div className="max-w-5xl mx-auto px-4 space-y-6">
+    <div className="max-w-5xl mx-auto px-2 md:px-0 py-12">
+      {/* Stepper */}
+      <div className="flex flex-col items-center justify-center mb-12">
+        <div className="flex items-center justify-center mb-4">
+          {[1, 2, 3].map((n) => (
+            <React.Fragment key={n}>
+              <div className={`flex flex-col items-center ${step === n ? 'text-blue-600' : 'text-gray-400'}`}> 
+                <div className={`w-10 h-10 flex items-center justify-center rounded-full border-2 ${step === n ? 'border-blue-600 bg-blue-50' : 'border-gray-300 bg-white'} font-bold text-lg`}>{n}</div>
+                <span className="text-xs mt-2 font-semibold uppercase tracking-wide">
+                  {n === 1 ? 'Product Info' : n === 2 ? 'Enrich' : 'Review'}
+                </span>
+              </div>
+              {n !== 3 && <div className="w-16 h-1 bg-gray-200 mx-4 rounded" />}
+            </React.Fragment>
+          ))}
+        </div>
+        {/* Step label, visually separated */}
+        <div className="text-muted-foreground text-sm md:text-base font-semibold uppercase tracking-wide mt-2 mb-2 letter-spacing-wider" style={{letterSpacing: '0.08em'}}>Step {step}: {step === 1 ? 'Product Information' : step === 2 ? 'Enrich Listing' : 'Review & Save'}</div>
+      </div>
+
       {/* Step 1: Product Input */}
       {step === 1 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Product Information</CardTitle>
-            <CardDescription>
-              Provide your product details to generate an enriched listing
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+          <div className="bg-white rounded-2xl shadow-lg p-8 md:p-14 space-y-10 min-h-[520px] w-full">
             <div>
-              <Label htmlFor="title">Product Title</Label>
-              <Input
-                id="title"
-                value={productTitle}
-                onChange={(e) => setProductTitle(e.target.value)}
-                placeholder="Enter your current product title..."
-              />
+              <h2 className="text-3xl font-bold mb-2">Create New Amazon Listing</h2>
             </div>
-            <div>
-              <Label htmlFor="description">Product Description</Label>
-              <Textarea
-                id="description"
-                value={productDescription}
-                onChange={(e) => setProductDescription(e.target.value)}
-                placeholder="Describe your product features, benefits, and use cases..."
-                rows={4}
-              />
+            <form className="grid grid-cols-1 md:grid-cols-[1.5fr_2fr] gap-12" onSubmit={e => { e.preventDefault(); handleEnrich(); }}>
+              <div className="space-y-8">
+                <div>
+                  <label htmlFor="title" className="text-muted-foreground text-xs uppercase tracking-wide font-semibold mb-2 block">Product Title</label>
+                  <Input
+                    id="title"
+                    value={productTitle}
+                    onChange={(e) => setProductTitle(e.target.value)}
+                    placeholder="Enter your current product title..."
+                    className="h-12 px-4 text-base rounded-lg border focus:ring-2 focus:ring-blue-400 w-full"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="sku" className="text-muted-foreground text-xs uppercase tracking-wide font-semibold mb-2 block">SKU (Optional)</label>
+                    <Input
+                      id="sku"
+                      value={sku}
+                      onChange={(e) => setSku(e.target.value)}
+                      placeholder="e.g., BNF-TY-001"
+                      className="h-12 px-4 text-base rounded-lg border focus:ring-2 focus:ring-blue-400 w-full"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="asin" className="text-muted-foreground text-xs uppercase tracking-wide font-semibold mb-2 block">ASIN (Optional)</label>
+                    <Input
+                      id="asin"
+                      value={asin}
+                      onChange={(e) => setAsin(e.target.value)}
+                      placeholder="e.g., B0D123456X"
+                      className="h-12 px-4 text-base rounded-lg border focus:ring-2 focus:ring-blue-400 w-full"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="image-url" className="text-muted-foreground text-xs uppercase tracking-wide font-semibold mb-2 block">Image URL (Optional)</label>
+                  <Input
+                    id="image-url"
+                    value={imageUrl}
+                    onChange={(e) => setImageUrl(e.target.value)}
+                    placeholder="Enter a product image URL..."
+                    className="h-12 px-4 text-base rounded-lg border focus:ring-2 focus:ring-blue-400 w-full"
+                  />
+                </div>
+              </div>
+              <div className="flex flex-col h-full">
+                <label htmlFor="description" className="text-muted-foreground text-xs uppercase tracking-wide font-semibold mb-2 block">Product Description</label>
+                <Textarea
+                  id="description"
+                  value={productDescription}
+                  onChange={(e) => setProductDescription(e.target.value)}
+                  placeholder="Describe your product features, benefits, and use cases..."
+                  rows={10}
+                  className="text-base rounded-lg border focus:ring-2 focus:ring-blue-400 px-4 py-2 resize-none min-h-[180px] w-full"
+                />
+              </div>
+            </form>
+            <div className="flex justify-center mt-12">
+              <Button
+                onClick={handleEnrich}
+                disabled={isLoading}
+                className="px-10 py-3 text-lg font-semibold rounded-lg shadow transition-all bg-blue-600 hover:bg-blue-700 focus:ring-2 focus:ring-blue-400 text-white disabled:opacity-60"
+              >
+                {isLoading ? 'Submitting...' : 'Enrich Listing'}
+              </Button>
             </div>
-            <Button onClick={handleEnrich} disabled={isLoading} className="px-6 py-2 mt-2">
-              {isLoading ? 'Submitting...' : 'Enrich'}
-            </Button>
-          </CardContent>
-        </Card>
+          </div>
+        </motion.div>
       )}
 
-      {/* Manual Listings Section */}
-      <div>
-        <h2 className="text-xl font-semibold mt-8 mb-4">Manual Listings</h2>
+      {/* Step 2: Show keywords only with Show Keywords button */}
+      {step === 2 && listingId && (
+        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+          <div className="bg-white rounded-2xl shadow-lg p-6 md:p-10 space-y-8 mt-8">
+            <div>
+              <h2 className="text-2xl font-bold mb-1">Enrichment in Progress</h2>
+              <div className="text-muted-foreground text-xs uppercase tracking-wide font-semibold mb-4">Step 2: Enrich Listing</div>
+            </div>
+            <div className="flex flex-col items-center justify-center py-8">
+              <Button onClick={fetchEnrichedListing} disabled={isLoading} className="w-full max-w-xs px-8 py-2 text-base font-semibold rounded-lg shadow transition-all bg-blue-600 hover:bg-blue-700 focus:ring-2 focus:ring-blue-400 text-white disabled:opacity-60">
+                {isLoading ? 'Fetching...' : 'Show Keywords'}
+              </Button>
+            </div>
+          </div>
+        </motion.div>
+      )}
+
+      {/* Step 3: Show keywords, enriched fields, allow editing */}
+      {step === 3 && listing && (
+        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+          <div className="bg-white rounded-2xl shadow-lg p-6 md:p-10 space-y-8 mt-8">
+            <div>
+              <h2 className="text-2xl font-bold mb-1">Enriched Listing</h2>
+              <div className="text-muted-foreground text-xs uppercase tracking-wide font-semibold mb-4">Step 3: Review & Save</div>
+            </div>
+            {/* Tabs for Structured Output and Amazon Preview */}
+            <div className="w-full">
+              <div className="flex gap-4 mb-6 border-b pb-2">
+                <button className={`text-base font-semibold px-3 py-1 rounded-t transition-colors ${activeTab === 'structured' ? 'bg-blue-100 text-blue-700' : 'text-muted-foreground hover:bg-muted/40'}`} onClick={() => setActiveTab('structured')}>Structured Output</button>
+                <button className={`text-base font-semibold px-3 py-1 rounded-t transition-colors ${activeTab === 'amazon' ? 'bg-blue-100 text-blue-700' : 'text-muted-foreground hover:bg-muted/40'}`} onClick={() => setActiveTab('amazon')}>Amazon Preview</button>
+              </div>
+              {activeTab === 'structured' && (
+                <div className="grid md:grid-cols-2 gap-8">
+                  <div className="space-y-6">
+                    {/* Keywords */}
+                    {listing.keywords_list && listing.keywords_list.length > 0 && (
+                      <div>
+                        <label className="text-muted-foreground text-xs uppercase tracking-wide font-semibold mb-2 block">Generated Keywords</label>
+                        <div className="flex flex-wrap gap-2 p-2 bg-gray-50 rounded-lg">
+                          {listing.keywords_list.map((keyword) => (
+                            <span key={keyword} className="bg-muted text-sm px-2 py-1 rounded-full shadow-sm font-semibold text-blue-800 border border-blue-200">{keyword}</span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {/* Bullets */}
+                    <div>
+                      <label className="text-muted-foreground text-xs uppercase tracking-wide font-semibold mb-2 block">Bullet Points</label>
+                      <div className="space-y-2">
+                        {[0,1,2,3,4].map((i) => (
+                          <div key={i}>
+                            <label htmlFor={`bullet-${i+1}`} className="text-sm text-gray-600">Bullet {i+1}</label>
+                            <Textarea
+                              id={`bullet-${i+1}`}
+                              value={listing.bullet_points[i] || ''}
+                              onChange={(e) => {
+                                const newBullets = [...listing.bullet_points];
+                                newBullets[i] = e.target.value;
+                                setListing({ ...listing, bullet_points: newBullets });
+                              }}
+                              className="text-base rounded-lg border focus:ring-2 focus:ring-blue-400 px-4 py-2 resize-none min-h-[40px] w-full mt-1"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-6">
+                    <div>
+                      <label className="text-muted-foreground text-xs uppercase tracking-wide font-semibold mb-2 block">Product Title</label>
+                      <Input
+                        value={listing.product_title}
+                        onChange={e => setListing({ ...listing, product_title: e.target.value })}
+                        className="h-10 px-4 text-base rounded-lg border focus:ring-2 focus:ring-blue-400 w-full"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-muted-foreground text-xs uppercase tracking-wide font-semibold mb-2 block">Product Description</label>
+                      <Textarea
+                        value={listing.product_description}
+                        onChange={e => setListing({ ...listing, product_description: e.target.value })}
+                        className="text-base rounded-lg border focus:ring-2 focus:ring-blue-400 px-4 py-2 resize-none min-h-[80px] w-full"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-muted-foreground text-xs uppercase tracking-wide font-semibold mb-2 block">Backend Search Terms</label>
+                      <Input
+                        value={listing.backend_search_terms}
+                        onChange={e => setListing({ ...listing, backend_search_terms: e.target.value })}
+                        className="h-10 px-4 text-base rounded-lg border focus:ring-2 focus:ring-blue-400 w-full"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+              {/* Amazon Preview tab uses generated images */}
+              {activeTab === 'amazon' && (
+                <div className="w-full bg-white p-0 md:p-0">
+                  <div className="flex flex-col md:flex-row w-full items-start">
+                    {/* Image Carousel */}
+                    <div className="flex flex-col items-center md:items-start justify-start md:justify-center md:min-w-[350px] md:max-w-[350px] w-full md:h-[350px] p-4">
+                      {generatedImages.length > 0 && (
+                        <>
+                          <div className="relative w-full h-[300px] flex items-center justify-center">
+                            <Carousel>
+                              <CarouselContent>
+                                {generatedImages.map((img, idx) => (
+                                  <CarouselItem key={idx}>
+                                    <img src={img} alt={`Generated ${idx + 1}`} className="w-full h-[300px] object-contain rounded-xl border bg-white" />
+                                  </CarouselItem>
+                                ))}
+                              </CarouselContent>
+                              <CarouselPrevious />
+                              <CarouselNext />
+                            </Carousel>
+                          </div>
+                          {/* Thumbnails */}
+                          <div className="flex gap-2 mt-2 justify-center w-full">
+                            {generatedImages.map((img, idx) => (
+                              <img
+                                key={idx}
+                                src={img}
+                                alt={`Thumb ${idx + 1}`}
+                                className="w-12 h-12 object-cover rounded border cursor-pointer"
+                                onClick={() => {
+                                  // Move carousel to this image (simulate click)
+                                  const carousel = document.querySelector('.carousel-content');
+                                  if (carousel) carousel.scrollTo({ left: idx * carousel.clientWidth, behavior: 'smooth' });
+                                }}
+                              />
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </div>
+                    {/* Listing Content */}
+                    <div className="flex-1 flex flex-col justify-start p-4 md:p-6 items-start">
+                      <div className="text-lg md:text-xl font-bold text-gray-900 mb-2 mt-0">{listing.product_title}</div>
+                      <ul className="list-disc pl-5 text-sm text-gray-800 space-y-1 mb-3">
+                        {listing.bullet_points.filter(Boolean).map((bp, idx) => (
+                          <li key={idx}>{bp}</li>
+                        ))}
+                      </ul>
+                      <div
+                        className="prose-sm text-left text-gray-700 max-w-none"
+                        dangerouslySetInnerHTML={{ __html: listing.product_description }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+            <div className="flex justify-center mt-8 gap-4">
+              <Button onClick={handleSave} disabled={isLoading} className="px-8 py-2 text-base font-semibold rounded-lg shadow transition-all bg-blue-600 hover:bg-blue-700 focus:ring-2 focus:ring-blue-400 text-white disabled:opacity-60">
+                {isLoading ? 'Saving...' : 'Save Listing'}
+              </Button>
+              <Button onClick={exportListing} variant="outline" className="px-8 py-2 text-base font-semibold rounded-lg border-blue-600 text-blue-700 hover:bg-blue-50">
+                Export CSV
+              </Button>
+              <Button onClick={handleGenerateImages} disabled={isLoading || !imageUrl || !listing._id} className="px-8 py-2 text-base font-semibold rounded-lg shadow transition-all bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-400 text-white disabled:opacity-60 flex items-center gap-2">
+                <Zap className="h-5 w-5" />
+                {isLoading ? 'Generating...' : 'Generate Images'}
+              </Button>
+            </div>
+          </div>
+        </motion.div>
+      )}
+
+      {/* Manual Listings Section (history) */}
+      <div className="mt-12">
+        <h2 className="text-xl font-semibold mb-4">Previously Edited</h2>
         {manualListings.length === 0 ? (
           <p className="text-gray-500">No manual listings found.</p>
         ) : (
           <div className="divide-y rounded-lg border bg-white shadow-sm">
-            {manualListings.map((listing) => {
+            {visibleListings.map((listing) => {
               const id = listing._id || listing.id;
               const title = listing.title || listing.product_title || 'Untitled';
-              const description = listing.description || listing.product_description || 'No description';
-              const bullets = listing.bullet_points || [];
-              const backendTerms = listing.backend_search_terms || '';
-              const keywords = listing.keywords_list || [];
               return (
                 <div
                   key={id}
@@ -236,6 +503,13 @@ export const ManualOptimization = () => {
                 </div>
               );
             })}
+            {hasMoreListings && (
+              <div className="flex justify-center py-4">
+                <Button variant="ghost" size="sm" onClick={() => setVisibleManualCount(c => c + 5)}>
+                  View Older
+                </Button>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -295,126 +569,6 @@ export const ManualOptimization = () => {
           )}
         </DialogContent>
       </Dialog>
-
-      {/* Step 2: Show keywords only with Show Keywords button */}
-      {step === 2 && listingId && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Enrichment in Progress</CardTitle>
-            <CardDescription>
-              Click below to fetch enriched keywords and listing fields
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <Button onClick={fetchEnrichedListing} disabled={isLoading} className="w-full">
-              {isLoading ? 'Fetching...' : 'Show Keywords'}
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Step 3: Show keywords, enriched fields, allow editing */}
-      {step === 3 && listing && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Enriched Listing</CardTitle>
-            <CardDescription>
-              Review and edit your AI-optimized listing before saving
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            {/* Show keywords */}
-            {listing.keywords_list && listing.keywords_list.length > 0 && (
-              <div>
-                <Label>Generated Keywords</Label>
-                <div className="flex flex-wrap gap-3 p-4 bg-gray-50 rounded-lg justify-center">
-                  {listing.keywords_list.map((keyword) => (
-                    <Badge key={keyword} className="text-base px-4 py-2 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
-                      {keyword}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            )}
-            <div>
-              <Label htmlFor="gen-title">Optimized Title</Label>
-              <Textarea
-                id="gen-title"
-                value={listing.product_title}
-                onChange={(e) => setListing({ ...listing, product_title: e.target.value })}
-                rows={2}
-              />
-            </div>
-            <div>
-              <Label>Bullet Points</Label>
-              <div className="space-y-2">
-                {[0,1,2,3,4].map((i) => (
-                  <div key={i}>
-                    <Label htmlFor={`bullet-${i+1}`} className="text-sm text-gray-600">
-                      Bullet {i+1}
-                    </Label>
-                    <Textarea
-                      id={`bullet-${i+1}`}
-                      value={listing.bullet_points[i] || ''}
-                      onChange={(e) => {
-                        const newBullets = [...listing.bullet_points];
-                        newBullets[i] = e.target.value;
-                        setListing({ ...listing, bullet_points: newBullets });
-                      }}
-                      rows={2}
-                    />
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div>
-              <Label htmlFor="gen-description">Product Description</Label>
-              <TextareaAutosize
-                id="gen-description"
-                value={listing.product_description}
-                onChange={(e) => setListing({ ...listing, product_description: e.target.value })}
-                minRows={3}
-                className="w-full p-2 border rounded resize-none"
-              />
-            </div>
-            <div>
-              <Label htmlFor="backend-terms">Backend Search Terms</Label>
-              <Textarea
-                id="backend-terms"
-                value={listing.backend_search_terms}
-                onChange={(e) => setListing({ ...listing, backend_search_terms: e.target.value })}
-                rows={2}
-              />
-            </div>
-            <div className="flex space-x-2">
-              <Button variant="outline" onClick={() => setStep(2)}>
-                Back
-              </Button>
-              <Button onClick={handleSave} className="flex items-center space-x-2" disabled={isLoading}>
-                <Save className="h-4 w-4" />
-                <span>Save Listing</span>
-              </Button>
-              <Button onClick={async () => {
-                if (!listingId) return;
-                try {
-                  const blob = await listingsApi.downloadCsvById(listingId);
-                  const url = window.URL.createObjectURL(blob);
-                  const a = document.createElement('a');
-                  a.href = url;
-                  a.download = `enriched-listing-${listingId}.csv`;
-                  a.click();
-                  window.URL.revokeObjectURL(url);
-                } catch (error: any) {
-                  toast({ title: 'Error', description: error.message, variant: 'destructive' });
-                }
-              }} variant="outline" className="flex items-center space-x-2">
-                <Download className="h-4 w-4" />
-                <span>Download</span>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      )}
     </div>
   );
 };

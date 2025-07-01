@@ -88,7 +88,7 @@ export const listingsApi = {
   // Download CSV by filename
   downloadCsvByFilename: async (filename: string) => {
     const token = sessionStorage.getItem('access_token');
-    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/download-csv?file_name=${encodeURIComponent(filename)}`, {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/download-csv-filename?file_name=${encodeURIComponent(filename)}`, {
       headers: {
         'Authorization': `Bearer ${token}`,
       },
@@ -132,7 +132,7 @@ export const listingsApi = {
 
   // Delete all listings
   deleteAllListings: async () => {
-    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/delete-all`, {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/ete-all`, {
       method: 'DELETE',
       headers: getAuthHeaders(),
     });
@@ -184,11 +184,17 @@ export const listingsApi = {
 
   // Update Listing
   updateListing: async (listingId: string, updateData: any) => {
+    console.log('API: Updating listing with ID:', listingId);
+    console.log('API: Update data:', updateData);
+    console.log('API: Request URL:', `${API_CONFIG.BASE_URL}/listings/update-listing/${listingId}`);
+    
     const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/update-listing/${listingId}`, {
       method: 'PATCH',
       headers: getAuthHeaders(),
       body: JSON.stringify(updateData),
     });
+    
+    console.log('API: Response status:', response.status);
     return handleResponse(response);
   },
 
@@ -215,5 +221,97 @@ export const listingsApi = {
       headers: getAuthHeaders(),
     });
     return handleResponse(response);
+  },
+
+  // Generate images for a listing
+  generateImages: async (image_url: string, mongo_doc_id: string) => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/generate-images`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ image_url, mongo_doc_id }),
+    });
+    return handleResponse(response);
+  },
+};
+
+// Reports API service
+export const reportsApi = {
+  // Upload Business Report CSV
+  uploadReportCsv: async (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const token = sessionStorage.getItem('access_token');
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/reports/upload`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        // Do NOT set Content-Type for FormData
+      },
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+    }
+
+    return response.json();
+  },
+
+  // Fetch available report dates
+  getAvailableReportDates: async () => {
+    const token = sessionStorage.getItem('access_token');
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/reports/available-dates`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+    }
+    return response.json(); // { available_dates: [...] }
+  },
+
+  // Fetch paginated report data by date
+  getReportByDate: async (date: string, page: number = 1, pageSize: number = 25) => {
+    const token = sessionStorage.getItem('access_token');
+    const params = new URLSearchParams({
+      date,
+      page: String(page),
+      page_size: String(pageSize),
+    });
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/reports/single?${params.toString()}`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+    }
+    return response.json(); // List[ReportObject]
+  },
+
+  // Compare report metrics between two dates
+  compareReportMetrics: async (start_date_1: string, start_date_2: string, page: number = 1, pageSize: number = 50) => {
+    const token = sessionStorage.getItem('access_token');
+    const params = new URLSearchParams({
+      start_date_1,
+      start_date_2,
+      page: String(page),
+      page_size: String(pageSize),
+    });
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/reports/compare/metrics?${params.toString()}`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+    }
+    return response.json(); // { metrics: [...], comparison: {...} }
   },
 }; 
