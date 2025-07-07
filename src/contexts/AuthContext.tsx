@@ -85,6 +85,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             })
             .finally(() => setLoading(false));
         });
+      // Connect WebSocket if user_id and session_id are present
+      const user_id = sessionStorage.getItem('user_id');
+      const session_id = sessionStorage.getItem('session_id');
+      if (user_id && session_id) {
+        webSocket.connect();
+      }
     } else {
       setLoading(false);
     }

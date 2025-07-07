@@ -13,35 +13,38 @@ import { CompareReports } from "./pages/CompareReports";
 import { SPApiIntegration } from "./pages/SPApiIntegration";
 import NotFound from "./pages/NotFound";
 import LinkScraper from "./pages/LinkScraper";
+import { WebSocketProvider } from "./contexts/WebSocketContext";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <AuthProvider>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={
-              <ProtectedRoute>
-                <Layout />
-              </ProtectedRoute>
-            }>
-              <Route index element={<Dashboard />} />
-              <Route path="optimize" element={<OptimizeListings />} />
-              <Route path="reports" element={<BusinessReports />} />
-              <Route path="compare" element={<CompareReports />} />
-              <Route path="sp-api" element={<SPApiIntegration />} />
-              <Route path="performance" element={<Dashboard />} />
-              <Route path="link-scraper" element={<LinkScraper />} />
-            </Route>
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
-      </TooltipProvider>
-    </AuthProvider>
+    <WebSocketProvider>
+      <AuthProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={
+                <ProtectedRoute>
+                  <Layout />
+                </ProtectedRoute>
+              }>
+                <Route index element={<Dashboard />} />
+                <Route path="optimize" element={<OptimizeListings />} />
+                <Route path="reports" element={<BusinessReports />} />
+                <Route path="compare" element={<CompareReports />} />
+                <Route path="sp-api" element={<SPApiIntegration />} />
+                <Route path="performance" element={<Dashboard />} />
+                <Route path="link-scraper" element={<LinkScraper />} />
+              </Route>
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+        </TooltipProvider>
+      </AuthProvider>
+    </WebSocketProvider>
   </QueryClientProvider>
 );
 
