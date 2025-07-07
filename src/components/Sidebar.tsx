@@ -7,7 +7,8 @@ import {
   BarChart3, 
   GitCompare,
   Settings,
-  Zap
+  Zap,
+  Link as LinkIcon
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -16,6 +17,7 @@ const navigation = [
   { name: 'Optimize Listings', href: '/optimize', icon: Zap },
   { name: 'Upload Reports', href: '/reports', icon: Upload },
   { name: 'Compare Reports', href: '/compare', icon: GitCompare },
+  { name: 'Amazon Link Scraper', href: '/link-scraper', icon: LinkIcon },
   { name: 'SP-API (Coming Soon)', href: '/sp-api', icon: Settings },
 ];
 

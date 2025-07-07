@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { API_CONFIG } from '@/config';
+import { useWebSocket } from './WebSocketContext';
 
 interface User {
   id: string;
@@ -30,6 +31,7 @@ export const useAuth = () => {
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const webSocket = useWebSocket();
 
   // Helper: fetch user info from backend
   const fetchUser = async (token: string) => {
@@ -101,11 +103,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         throw new Error(errorData.message || 'Login failed');
       }
       const data = await res.json();
-      const { access_token, refresh_token, user: userData } = data;
+      let userData;
+      if (data.user) {
+        userData = data.user;
+      } else if (data.user_id) {
+        userData = { id: data.user_id, email };
+      } else {
+        userData = undefined;
+      }
+      const { access_token, refresh_token, user_id, session_id } = data;
       sessionStorage.setItem('access_token', access_token);
       sessionStorage.setItem('refresh_token', refresh_token);
       sessionStorage.setItem('user', JSON.stringify(userData));
       setUser(userData);
+      // Store user_id and session_id for WebSocket
+      if (user_id) sessionStorage.setItem('user_id', user_id);
+      if (session_id) sessionStorage.setItem('session_id', session_id);
+      // Connect WebSocket after login
+      webSocket.connect();
     } catch (error: any) {
       throw new Error(error.message || 'Login failed');
     } finally {
@@ -198,6 +213,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     sessionStorage.removeItem('user');
     sessionStorage.removeItem('access_token');
     sessionStorage.removeItem('refresh_token');
+    sessionStorage.removeItem('user_id');
+    sessionStorage.removeItem('session_id');
+    // Disconnect WebSocket on logout
+    webSocket.disconnect();
   };
 
   const value = {

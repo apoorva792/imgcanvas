@@ -7,6 +7,7 @@ import { Upload, Download, CheckCircle, AlertCircle, FileText, RefreshCcw, Trash
 import { useToast } from '@/hooks/use-toast';
 import { listingsApi } from '@/lib/api';
 import { Progress } from '@/components/ui/progress';
+import { useWebSocket } from '@/contexts/WebSocketContext';
 
 interface OptimizedListing {
   asin: string;
@@ -33,7 +34,22 @@ export const BulkOptimization = () => {
   const { toast } = useToast();
   const [fileProgress, setFileProgress] = useState<Record<string, { processed: number; total: number; status: string }>>({});
   const [uploadingFilename, setUploadingFilename] = useState<string | null>(null);
-  const [isPolling, setIsPolling] = useState(false);
+  const { addListener, connect } = useWebSocket();
+
+  React.useEffect(() => {
+    connect();
+  }, [connect]);
+
+  const csvSourcesRef = React.useRef(csvSources);
+  const fileProgressRef = React.useRef(fileProgress);
+
+  useEffect(() => {
+    csvSourcesRef.current = csvSources;
+  }, [csvSources]);
+
+  useEffect(() => {
+    fileProgressRef.current = fileProgress;
+  }, [fileProgress]);
 
   // Load CSV sources on component mount
   useEffect(() => {
@@ -54,26 +70,38 @@ export const BulkOptimization = () => {
     }
   }, [csvSources]);
 
-  // Poll only for the currently uploading file
-  useEffect(() => {
-    if (!uploadingFilename) return;
-    setIsPolling(true);
-    let interval: NodeJS.Timeout;
-    const poll = async () => {
-      try {
-        const status = await listingsApi.getFileStatus(uploadingFilename);
-        setFileProgress((prev) => ({ ...prev, [uploadingFilename]: status }));
-        if (status.status === 'completed') {
-          clearInterval(interval);
-          setIsPolling(false);
-          setUploadingFilename(null);
+  // Subscribe to WebSocket for task_completed
+  React.useEffect(() => {
+    const unsubscribe = addListener((message) => {
+      console.log('WebSocket message received:', message);
+      if (message.action === 'task_completed' && message.file_id) {
+        // Refresh sources so UI updates immediately
+        loadCsvSources();
+        loadListingMap();
+        // Log all filenames for debugging
+        console.log('Current csvSources:', csvSourcesRef.current.map(s => s.filename));
+        // Try to match file_id to filename
+        let matchedFilename = message.file_id;
+        // If not found, try to match by stripping path or extension
+        if (!csvSourcesRef.current.some(s => s.filename === matchedFilename)) {
+          matchedFilename = csvSourcesRef.current.find(s => s.filename.includes(message.file_id))?.filename || message.file_id;
         }
-      } catch {}
-    };
-    poll();
-    interval = setInterval(poll, 3000);
-    return () => clearInterval(interval);
-  }, [uploadingFilename]);
+        console.log('Matched filename for update:', matchedFilename);
+        // Mark the file as completed in fileProgress
+        setFileProgress((prev) => ({
+          ...prev,
+          [matchedFilename]: {
+            ...(prev[matchedFilename] || {}),
+            status: 'completed',
+            processed: (prev[matchedFilename]?.total || 1),
+            total: (prev[matchedFilename]?.total || 1),
+          },
+        }));
+        console.log('Updated fileProgress:', matchedFilename, fileProgressRef.current[matchedFilename]);
+      }
+    });
+    return unsubscribe;
+  }, [addListener]);
 
   const loadCsvSources = async () => {
     setIsLoadingSources(true);
@@ -126,6 +154,7 @@ export const BulkOptimization = () => {
     if (!file) return;
     setIsProcessing(true);
     try {
+      // Use HTTP API for upload
       const response = await listingsApi.uploadCsv(file);
       toast({
         title: 'Upload successful!',
@@ -336,7 +365,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
               <div className="grid gap-4">
                 {csvSources.map((source) => {
                   const progress = fileProgress[source.filename];
-                  const isUploading = uploadingFilename === source.filename && isPolling;
+                  const isUploading = uploadingFilename === source.filename;
                   const isComplete = progress && progress.status === 'completed';
                   return (
                     <div key={source.filename} className="flex items-center justify-between p-4 border rounded-lg">
@@ -345,13 +374,13 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                         <div>
                           <p className="font-medium">{source.filename}</p>
                           <p className="text-sm text-gray-500">
-                            {isUploading
-                              ? 'Processing...'
-                              : isComplete
-                                ? 'Processing complete!'
+                            {isComplete
+                              ? 'Processing complete!'
+                              : isUploading
+                                ? 'Processing...'
                                 : 'Not processed'}
                           </p>
-                          {isUploading && (
+                          {!isComplete && isUploading && (
                             <div className="mt-2 w-48">
                               <div className="h-2 bg-orange-400 rounded animate-pulse" />
                             </div>

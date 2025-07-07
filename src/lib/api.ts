@@ -232,6 +232,51 @@ export const listingsApi = {
     });
     return handleResponse(response);
   },
+
+  // Scrape listing by ASIN
+  scrapeListing: async (asin: string) => {
+    const token = sessionStorage.getItem('access_token');
+    const response = await fetchWithAuthRetry(
+      `${API_CONFIG.BASE_URL}/listings/scrape-data?asin=${encodeURIComponent(asin)}`,
+      {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        // No body
+      }
+    );
+    return handleResponse(response);
+  },
+
+  // Get a single scraped listing by scraping_id
+  getScrapedListing: async (scrapingId: string) => {
+    const token = sessionStorage.getItem('access_token');
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/scrape-data/${scrapingId}`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+    return handleResponse(response);
+  },
+
+  // Get all scraped listings (paginated)
+  getAllScrapedListings: async (page: number = 1, pageSize: number = 10) => {
+    const token = sessionStorage.getItem('access_token');
+    const params = new URLSearchParams({
+      page: String(page),
+      page_size: String(pageSize),
+    });
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/all-scraped-data?${params.toString()}`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+    return handleResponse(response);
+  },
 };
 
 // Reports API service

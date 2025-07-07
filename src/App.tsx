@@ -12,6 +12,7 @@ import { BusinessReports } from "./pages/BusinessReports";
 import { CompareReports } from "./pages/CompareReports";
 import { SPApiIntegration } from "./pages/SPApiIntegration";
 import NotFound from "./pages/NotFound";
+import LinkScraper from "./pages/LinkScraper";
 
 const queryClient = new QueryClient();
 
@@ -34,6 +35,7 @@ const App = () => (
               <Route path="compare" element={<CompareReports />} />
               <Route path="sp-api" element={<SPApiIntegration />} />
               <Route path="performance" element={<Dashboard />} />
+              <Route path="link-scraper" element={<LinkScraper />} />
             </Route>
             <Route path="*" element={<NotFound />} />
           </Routes>
