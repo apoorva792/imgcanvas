@@ -32,6 +32,7 @@ const LinkScraper: React.FC = () => {
   const [enrichError, setEnrichError] = useState<string | null>(null);
   const [enrichReady, setEnrichReady] = useState(false);
   const [enrichedData, setEnrichedData] = useState<any>(null);
+  const [enrichedId, setEnrichedId] = useState<string | null>(null);
 
   // Load previously viewed from localStorage on mount
   useEffect(() => {
@@ -113,6 +114,7 @@ const LinkScraper: React.FC = () => {
       setShowImproved(false);
       setShowCarousel(false);
       setGeneratedImages([]);
+      setEnrichedId(null); // Reset enrichedId when going back
     } else if (showSingleView) {
       setShowSingleView(false);
       setSelectedListing(null);
@@ -128,6 +130,7 @@ const LinkScraper: React.FC = () => {
     setEnrichError(null);
     setEnrichReady(false);
     setEnrichedData(null);
+    setEnrichedId(null); // Reset enrichedId when starting new enrichment
 
     // Compose description: bullet_points + specs + description
     const bulletPointsText = (listing.bullet_points || []).join('\n');
@@ -151,7 +154,8 @@ const LinkScraper: React.FC = () => {
 
     try {
       // POST to enrich
-      await listingsApi.addSingleListing(payload);
+      const result = await listingsApi.addSingleListing(payload);
+      setEnrichedId(result.id); // Store the id here
       setEnrichReady(true); // Show the button to fetch enriched listing
       toast({ title: 'Listing enriched!', description: 'Click the button to fetch the enriched listing.' });
     } catch (err: any) {
@@ -163,12 +167,12 @@ const LinkScraper: React.FC = () => {
   };
 
   const handleFetchEnriched = async () => {
-    if (!selectedListing) return;
+    if (!enrichedId) return;
     setEnrichLoading(true);
     setEnrichError(null);
     try {
-      const enriched = await listingsApi.getListingById(selectedListing._id || selectedListing.scraping_id);
-      setEnrichedData(enriched);
+      const enriched = await listingsApi.getListingById(enrichedId);
+      setEnrichedData(Array.isArray(enriched) ? enriched[0] : enriched);
     } catch (err: any) {
       setEnrichError(err.message || 'Still processing, please try again soon.');
     } finally {
@@ -218,9 +222,9 @@ const LinkScraper: React.FC = () => {
           </div>
         ) : enrichedData ? (
           <ImprovedListingView
-            enrichedTitle={enrichedData.title + ' (Improved)'}
+            enrichedTitle={enrichedData.title || enrichedData.product_title || 'Untitled'}
             enrichedBullets={enrichedData.bullet_points || []}
-            enrichedDescription={enrichedData.description || ''}
+            enrichedDescription={enrichedData.description || enrichedData.product_description || ''}
             enrichedImage={enrichedData.image_url || ''}
             onSave={handleSave}
             onDownload={handleDownload}
