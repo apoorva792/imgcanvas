@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { LinkIcon, ArrowLeft, Sparkles } from 'lucide-react';
+import { LinkIcon, ArrowLeft } from 'lucide-react';
 import ScrapedListingView from '@/components/ScrapedListingView';
 import ListingComparison from '@/components/ListingComparison';
 import LoadingAnimation from '@/components/LoadingAnimation';
@@ -133,7 +133,7 @@ const LinkScraper: React.FC = () => {
       const result = await listingsApi.addSingleListing(payload);
       setEnrichedId(result.id);
       setEnrichReady(true);
-      toast({ title: 'Listing enriched!', description: 'Fetching your enhanced listing...' });
+      toast({ title: 'Listing enriched successfully', description: 'Fetching enhanced listing...' });
       
       // Auto-fetch the enriched listing
       setTimeout(() => {
@@ -141,7 +141,7 @@ const LinkScraper: React.FC = () => {
       }, 2000);
     } catch (err: any) {
       setEnrichError(err.message || 'Failed to enrich listing');
-      toast({ title: 'Enrich failed', description: err.message || 'Failed to enrich listing', variant: 'destructive' });
+      toast({ title: 'Enhancement failed', description: err.message || 'Failed to enrich listing', variant: 'destructive' });
     } finally {
       setEnrichLoading(false);
     }
@@ -164,7 +164,7 @@ const LinkScraper: React.FC = () => {
   // Show comparison view
   if (showComparison && selectedListing && enrichedData) {
     return (
-      <div className="w-full bg-gradient-to-br from-purple-50 to-blue-50 min-h-[80vh] flex flex-col px-4 md:px-8 py-8">
+      <div className="w-full bg-background min-h-screen px-4 md:px-8 py-6">
         <div className="mb-6">
           <Button variant="ghost" size="sm" onClick={handleBack} className="flex items-center gap-2">
             <ArrowLeft className="w-4 h-4" />
@@ -172,11 +172,11 @@ const LinkScraper: React.FC = () => {
           </Button>
         </div>
         
-        <div className="mb-6 text-center">
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent mb-2">
-            ✨ Listing Transformation
+        <div className="mb-8">
+          <h1 className="text-2xl font-semibold text-foreground mb-2">
+            Listing Enhancement Results
           </h1>
-          <p className="text-gray-600">See how AI enhanced your Amazon listing</p>
+          <p className="text-muted-foreground">Compare your original listing with the AI-enhanced version</p>
         </div>
 
         <ListingComparison
@@ -196,7 +196,7 @@ const LinkScraper: React.FC = () => {
   // Show single scraped listing view with validation
   if (showSingleView && selectedListing) {
     return (
-      <div className="w-full bg-white min-h-[80vh] flex flex-col px-4 md:px-8 py-8">
+      <div className="w-full bg-background min-h-screen px-4 md:px-8 py-6">
         <div className="mb-6">
           <Button variant="ghost" size="sm" onClick={handleBack} className="flex items-center gap-2">
             <ArrowLeft className="w-4 h-4" />
@@ -204,33 +204,11 @@ const LinkScraper: React.FC = () => {
           </Button>
         </div>
 
-        {/* Floating Enrich Button */}
-        <div className="fixed bottom-8 right-8 z-50">
-          <Button
-            onClick={() => handleEnrich(selectedListing)}
-            disabled={enrichLoading}
-            size="lg"
-            className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 rounded-full px-6 py-3"
-          >
-            {enrichLoading ? (
-              <>
-                <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
-                Enhancing...
-              </>
-            ) : (
-              <>
-                <Sparkles className="w-5 h-5 mr-2" />
-                🔁 Improve Listing
-              </>
-            )}
-          </Button>
-        </div>
-
         {enrichLoading ? (
-          <LoadingAnimation message="🧠 Enhancing your listing with AI magic…" />
+          <LoadingAnimation message="Analyzing and enhancing your listing..." />
         ) : enrichError ? (
-          <div className="flex flex-col items-center justify-center min-h-[40vh] text-red-600">
-            <span className="text-lg font-semibold mb-2">{enrichError}</span>
+          <div className="flex flex-col items-center justify-center min-h-[40vh] text-destructive">
+            <span className="text-lg font-medium mb-2">{enrichError}</span>
             {enrichReady && (
               <Button onClick={() => handleFetchEnriched()} className="mt-4">
                 Try Fetching Again
@@ -245,6 +223,7 @@ const LinkScraper: React.FC = () => {
                 bullet_points={selectedListing.bullet_points || []}
                 description={selectedListing.description || ''}
                 image_url={selectedListing.image_url || ''}
+                onEnrich={() => handleEnrich(selectedListing)}
               />
             </div>
             <div className="lg:col-span-1">
@@ -261,28 +240,26 @@ const LinkScraper: React.FC = () => {
     );
   }
 
-  // Main screen: Enhanced input + listings
+  // Main screen: Input + listings
   return (
-    <div className="flex flex-col items-center justify-center min-h-[80vh] px-4 bg-gradient-to-br from-purple-50 to-blue-50">
-      {/* Enhanced Input Section */}
-      <Card className="w-full max-w-3xl mb-8 shadow-xl border-0 bg-white/80 backdrop-blur-sm">
-        <CardHeader className="text-center pb-4">
+    <div className="w-full bg-background min-h-screen px-4 md:px-8 py-6">
+      {/* Input Section */}
+      <Card className="w-full max-w-4xl mx-auto mb-8">
+        <CardHeader className="text-center">
           <div className="flex items-center justify-center gap-3 mb-2">
-            <div className="p-3 bg-gradient-to-r from-purple-600 to-blue-600 rounded-full">
-              <LinkIcon className="w-8 h-8 text-white" />
-            </div>
-            <CardTitle className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
-              Amazon Listing Enhancer
+            <LinkIcon className="w-6 h-6 text-primary" />
+            <CardTitle className="text-xl font-semibold">
+              Amazon Listing Analyzer
             </CardTitle>
           </div>
-          <p className="text-gray-600 text-lg">
-            Transform your Amazon listings with AI-powered optimization
+          <p className="text-muted-foreground">
+            Analyze and optimize your Amazon product listings
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-            <p className="text-blue-800 font-medium text-center">
-              📋 Paste a public Amazon product URL to view and enrich the listing
+          <div className="bg-muted/50 border rounded-lg p-4 mb-6">
+            <p className="text-sm text-muted-foreground text-center">
+              Paste a public Amazon product URL to analyze and enhance the listing
             </p>
           </div>
           
@@ -293,67 +270,55 @@ const LinkScraper: React.FC = () => {
               value={url}
               onChange={e => { setUrl(e.target.value); setError(''); }}
               onPaste={handlePaste}
-              className="flex-1 h-12 text-lg border-2 focus:border-purple-400 transition-colors"
-              autoFocus
+              className="flex-1"
             />
             <Button 
               onClick={handleFetch} 
               disabled={loading || !url}
-              size="lg"
-              className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-8 py-3 rounded-lg font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+              className="px-6"
             >
-              {loading ? (
-                <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent mr-2"></div>
-                  Analyzing...
-                </>
-              ) : (
-                <>
-                  <Sparkles className="w-5 h-5 mr-2" />
-                  Fetch & Analyze
-                </>
-              )}
+              {loading ? 'Analyzing...' : 'Analyze Listing'}
             </Button>
           </div>
           {error && (
-            <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-              <div className="text-red-600 text-sm font-medium">{error}</div>
+            <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-3">
+              <div className="text-destructive text-sm">{error}</div>
             </div>
           )}
         </CardContent>
       </Card>
 
       {/* Listings Section */}
-      <div className="w-full max-w-5xl space-y-4">
+      <div className="w-full max-w-6xl mx-auto space-y-4">
         {loading && (
-          <div className="text-center text-xl font-semibold text-purple-700">
-            <div className="animate-pulse">🔍 Loading your listings...</div>
+          <div className="text-center py-8">
+            <div className="text-lg font-medium text-muted-foreground">Loading your listings...</div>
           </div>
         )}
         
         {!loading && scrapedListings.length === 0 && (
-          <Card className="text-center py-12 bg-white/50 backdrop-blur-sm">
-            <div className="text-gray-500 text-lg mb-2">No scraped listings found</div>
-            <div className="text-sm text-gray-400">Start by pasting an Amazon URL above!</div>
+          <Card className="text-center py-12">
+            <div className="text-muted-foreground mb-2">No listings found</div>
+            <div className="text-sm text-muted-foreground">Start by analyzing an Amazon URL above</div>
           </Card>
         )}
         
         {!loading && paginatedListings.map(listing => (
-          <Card key={listing._id} className="bg-white/80 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-300">
+          <Card key={listing._id} className="hover:shadow-md transition-shadow">
             <div className="p-6 flex items-center justify-between">
               <div className="flex items-center gap-4 flex-1 min-w-0">
                 {listing.image_url && (
                   <img
                     src={listing.image_url}
                     alt=""
-                    className="w-16 h-16 object-contain rounded border bg-gray-50 flex-shrink-0"
+                    className="w-16 h-16 object-contain rounded border bg-muted flex-shrink-0"
                   />
                 )}
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-lg text-gray-800 truncate mb-1">
+                  <h3 className="font-medium text-foreground truncate mb-1">
                     {listing.title}
                   </h3>
-                  <div className="flex items-center gap-2 text-sm text-gray-500">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <span>{listing.bullet_points?.length || 0} bullet points</span>
                     <span>•</span>
                     <span>{listing.description?.length || 0} chars description</span>
@@ -365,7 +330,7 @@ const LinkScraper: React.FC = () => {
                   setSelectedListing(listing); 
                   setShowSingleView(true); 
                 }} 
-                className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white ml-4"
+                className="ml-4"
               >
                 Analyze & Enhance
               </Button>
@@ -381,11 +346,10 @@ const LinkScraper: React.FC = () => {
               variant="outline" 
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))} 
               disabled={currentPage === 1}
-              className="bg-white/80"
             >
               Previous
             </Button>
-            <span className="text-sm text-gray-600 bg-white/80 px-3 py-2 rounded">
+            <span className="text-sm text-muted-foreground px-3 py-2">
               Page {currentPage} of {totalPages}
             </span>
             <Button 
@@ -393,7 +357,6 @@ const LinkScraper: React.FC = () => {
               variant="outline" 
               onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))} 
               disabled={currentPage === totalPages}
-              className="bg-white/80"
             >
               Next
             </Button>
