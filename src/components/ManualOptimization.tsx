@@ -167,14 +167,15 @@ export const ManualOptimization = () => {
   };
 
   // Download a single listing as CSV
-  const handleDownloadListing = async (listingId: string) => {
+  const handleDownloadListing = async (listing: any) => {
     setIsDownloading(true);
     try {
-      const blob = await listingsApi.downloadCsvById(listingId);
+      // Ensure listing has both filename and _id (fileId)
+      const blob = await listingsApi.downloadCsvById(listing.filename, listing._id);
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `manual-listing-${listingId}.csv`;
+      a.download = `manual-listing-${listing._id}.csv`;
       a.click();
       window.URL.revokeObjectURL(url);
     } catch (error: any) {
@@ -557,7 +558,7 @@ export const ManualOptimization = () => {
                   </div>
                 </div>
                 <Button
-                  onClick={() => handleDownloadListing(modalListing._id || modalListing.id)}
+                  onClick={() => handleDownloadListing(modalListing)}
                   className="mt-4"
                   disabled={isDownloading}
                 >

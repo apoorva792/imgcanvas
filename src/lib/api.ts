@@ -141,8 +141,8 @@ export const listingsApi = {
   },
 
   // Get listings by filename
-  getListingsByFilename: async (filename: string) => {
-    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/by-filename?filename=${encodeURIComponent(filename)}`, {
+  getListingsByFilename: async (filename: string, fileId: string) => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/by-filename?filename=${encodeURIComponent(filename)}&file_id=${encodeURIComponent(fileId)}`, {
       headers: getAuthHeaders(),
     });
     
@@ -167,10 +167,10 @@ export const listingsApi = {
     return response.json();
   },
 
-  // Download Enriched Listings by ID
-  downloadCsvById: async (listingId: string) => {
+  // Download Enriched Listings by filename and fileId
+  downloadCsvById: async (filename: string, fileId: string) => {
     const token = sessionStorage.getItem('access_token');
-    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/download-csv/${listingId}`, {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/download-csv-filename?file_name=${encodeURIComponent(filename)}&file_id=${encodeURIComponent(fileId)}`, {
       headers: {
         'Authorization': `Bearer ${token}`,
       },
@@ -198,9 +198,9 @@ export const listingsApi = {
     return handleResponse(response);
   },
 
-  // Get file processing status
-  getFileStatus: async (filename: string) => {
-    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/file-status?filename=${encodeURIComponent(filename)}`, {
+  // Get file processing status by filename and fileId
+  getFileStatus: async (filename: string, fileId: string) => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/file-status?filename=${encodeURIComponent(filename)}&file_id=${encodeURIComponent(fileId)}`, {
       headers: getAuthHeaders(),
     });
     return handleResponse(response);

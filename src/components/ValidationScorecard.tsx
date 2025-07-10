@@ -4,6 +4,7 @@ import { CheckCircle, XCircle, AlertCircle, Info } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import parse from 'html-react-parser';
 
 interface ValidationRule {
   id: string;
@@ -28,34 +29,89 @@ const ValidationScorecard: React.FC<ValidationScorecardProps> = ({
   imageUrl,
   isImproved = false
 }) => {
+  // Helper functions for new best practice checks
+  const containsSymbolsOrEmojis = (str: string) => /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u.test(str);
+  const hasSameWordMoreThanTwice = (str: string) => {
+    const words = str.toLowerCase().replace(/[^a-z0-9\s]/gi, '').split(/\s+/);
+    const freq: Record<string, number> = {};
+    for (const w of words) {
+      if (!w) continue;
+      freq[w] = (freq[w] || 0) + 1;
+      if (freq[w] > 2) return true;
+    }
+    return false;
+  };
+  const isCapitalized = (s: string) => /^[A-Z]/.test(s.trim());
+  const isAllCaps = (s: string) => {
+    const letters = s.replace(/[^A-Za-z]/g, '');
+    return letters.length > 0 && letters === letters.toUpperCase();
+  };
+  const hasIcons = (s: string) =>
+    /[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u.test(s);
+
+  const allBullets150Chars = bulletPoints.length > 0 && bulletPoints.every(bp => bp.length >= 150);
+  const allBulletsCapitalized = bulletPoints.length > 0 && bulletPoints.every(isCapitalized);
+  const noBulletsAllCapsOrIcons =
+    bulletPoints.length > 0 &&
+    bulletPoints.every(bp => !isAllCaps(bp) && !hasIcons(bp));
+
+  // Only use the new best practice rules, remove the old/original rules below
   const rules: ValidationRule[] = [
     {
-      id: 'title',
-      label: 'Title Length',
-      status: title.length >= 80 && title.length <= 200 ? 'pass' : title.length < 80 ? 'fail' : 'warning',
-      message: `${title.length} characters ${title.length >= 80 && title.length <= 200 ? '— Good' : title.length < 80 ? '— Too short' : '— Too long'}`,
-      tooltip: 'Amazon recommends titles between 80-200 characters for better visibility'
+      id: 'title-symbols',
+      label: 'Title does not contain symbols or emojis',
+      status: containsSymbolsOrEmojis(title) ? 'fail' : 'pass',
+      message: containsSymbolsOrEmojis(title) ? 'Contains symbols or emojis' : 'No symbols or emojis',
+      tooltip: 'Avoid using symbols or emojis in the title for professionalism and compliance.'
     },
     {
-      id: 'bullets',
-      label: 'Bullet Points',
-      status: bulletPoints.length >= 5 ? 'pass' : bulletPoints.length >= 3 ? 'warning' : 'fail',
-      message: `${bulletPoints.length} bullet points ${bulletPoints.length >= 5 ? '— Perfect' : bulletPoints.length >= 3 ? '— Could add more' : '— Add more'}`,
-      tooltip: 'Include 5 compelling bullet points to highlight key features'
+      id: 'title-150',
+      label: 'Title contains 150+ characters',
+      status: title.length >= 150 ? 'pass' : 'fail',
+      message: `${title.length} characters ${title.length >= 150 ? '— Good' : '— Too short'}`,
+      tooltip: 'Longer titles (150+ chars) can improve SEO and discoverability.'
     },
     {
-      id: 'description',
-      label: 'Description',
-      status: description.length >= 500 ? 'pass' : description.length >= 200 ? 'warning' : 'fail',
-      message: `${description.length} chars ${description.length >= 500 ? '— Looks great' : description.length >= 200 ? '— Could expand' : '— Too brief'}`,
-      tooltip: 'Detailed descriptions (500+ chars) improve conversion rates'
+      id: 'title-repeat',
+      label: 'Title does not contain same word >2 times',
+      status: hasSameWordMoreThanTwice(title) ? 'fail' : 'pass',
+      message: hasSameWordMoreThanTwice(title) ? 'A word repeats more than twice' : 'No word repeats >2 times',
+      tooltip: 'Avoid keyword stuffing by not repeating the same word more than twice.'
     },
     {
-      id: 'images',
-      label: 'Product Images',
-      status: imageUrl ? 'pass' : 'fail',
-      message: imageUrl ? '1 image — Good start' : 'No images — Critical',
-      tooltip: 'High-quality images are essential for customer trust'
+      id: 'bullets-5',
+      label: '5+ bullet points',
+      status: bulletPoints.length >= 5 ? 'pass' : 'fail',
+      message: `${bulletPoints.length} bullet points ${bulletPoints.length >= 5 ? '— Good' : '— Add more'}`,
+      tooltip: 'Include at least 5 bullet points to highlight key features.'
+    },
+    {
+      id: 'bullets-150',
+      label: '150+ characters in each bullet point',
+      status: allBullets150Chars ? 'pass' : 'fail',
+      message: allBullets150Chars ? 'All bullet points are 150+ chars' : 'Some bullet points are too short',
+      tooltip: 'Each bullet point should be detailed (150+ chars) for better conversion.'
+    },
+    {
+      id: 'bullets-capitalized',
+      label: 'First letter of bullet points is capitalized',
+      status: allBulletsCapitalized ? 'pass' : 'fail',
+      message: allBulletsCapitalized ? 'All bullet points start with a capital letter' : 'Some bullet points do not start with a capital letter',
+      tooltip: 'Start each bullet point with a capital letter for readability.'
+    },
+    {
+      id: 'bullets-not-all-caps',
+      label: 'Bullet points are not in all caps or contain icons',
+      status: noBulletsAllCapsOrIcons ? 'pass' : 'fail',
+      message: noBulletsAllCapsOrIcons ? 'No bullet points in all caps or with icons' : 'Some bullet points are in all caps or have icons',
+      tooltip: 'Avoid all caps and icons for a professional appearance.'
+    },
+    {
+      id: 'desc-1000',
+      label: '1000+ characters in description or A+ content',
+      status: description.length >= 1000 ? 'pass' : 'fail',
+      message: `${description.length} chars ${description.length >= 1000 ? '— Good' : '— Too short'}`,
+      tooltip: 'Detailed descriptions (1000+ chars) or A+ content improve conversion rates.'
     }
   ];
 

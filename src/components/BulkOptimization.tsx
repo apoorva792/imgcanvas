@@ -8,6 +8,11 @@ import { useToast } from '@/hooks/use-toast';
 import { listingsApi } from '@/lib/api';
 import { Progress } from '@/components/ui/progress';
 import { useWebSocket } from '@/contexts/WebSocketContext';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
+import parse from 'html-react-parser';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetClose } from '@/components/ui/sheet';
+import ReactQuill from 'react-quill';
+import 'react-quill/dist/quill.snow.css';
 
 interface OptimizedListing {
   asin: string;
@@ -35,6 +40,13 @@ export const BulkOptimization = () => {
   const [fileProgress, setFileProgress] = useState<Record<string, { processed: number; total: number; status: string }>>({});
   const [uploadingFilename, setUploadingFilename] = useState<string | null>(null);
   const { addListener, connect } = useWebSocket();
+  const [viewListingsModal, setViewListingsModal] = useState<{ open: boolean; filename: string | null }>({ open: false, filename: null });
+  const [listingsForFile, setListingsForFile] = useState<any[]>([]);
+  const [isLoadingListings, setIsLoadingListings] = useState(false);
+  const [selectedListing, setSelectedListing] = useState<any | null>(null);
+  const [editListing, setEditListing] = useState<any | null>(null);
+  const [isSavingListing, setIsSavingListing] = useState(false);
+  const [showJsonPreview, setShowJsonPreview] = useState(false);
 
   React.useEffect(() => {
     connect();
@@ -57,18 +69,20 @@ export const BulkOptimization = () => {
     loadListingMap();
   }, []);
 
-  // Fetch status for all files once on mount or when csvSources change
+  // Fetch status for all files once on mount or when csvSources or listingMap change
   useEffect(() => {
     if (csvSources.length > 0) {
       csvSources.forEach(async (source) => {
         if (!source.filename) return;
+        const fileId = listingMap[source.filename];
+        if (!fileId) return;
         try {
-          const status = await listingsApi.getFileStatus(source.filename);
+          const status = await listingsApi.getFileStatus(source.filename, fileId);
           setFileProgress((prev) => ({ ...prev, [source.filename]: status }));
         } catch {}
       });
     }
-  }, [csvSources]);
+  }, [csvSources, listingMap]);
 
   // Subscribe to WebSocket for task_completed
   React.useEffect(() => {
@@ -108,6 +122,14 @@ export const BulkOptimization = () => {
     try {
       const response = await listingsApi.getCsvSources();
       setCsvSources(response.sources);
+      // Build filename-to-fileId map from sources
+      const map: Record<string, string> = {};
+      response.sources.forEach((src: any) => {
+        if (src.filename && src.file_id) {
+          map[src.filename] = src.file_id;
+        }
+      });
+      setListingMap(map);
     } catch (error: any) {
       toast({
         title: "Error loading sources",
@@ -162,6 +184,13 @@ export const BulkOptimization = () => {
       });
       setUploadingFilename(file.name);
       await loadCsvSources();
+      await loadListingMap();
+      // Get the new fileId for the uploaded file
+      const newFileId = listingMap[file.name];
+      if (newFileId) {
+        const status = await listingsApi.getFileStatus(file.name, newFileId);
+        setFileProgress((prev) => ({ ...prev, [file.name]: status }));
+      }
       setFile(null);
       const fileInput = document.getElementById('csv-upload') as HTMLInputElement;
       if (fileInput) {
@@ -212,7 +241,16 @@ export const BulkOptimization = () => {
         });
         return;
       }
-      const blob = await listingsApi.downloadCsvByFilename(filename);
+      const fileId = listingMap[filename];
+      if (!fileId) {
+        toast({
+          title: 'Download failed',
+          description: 'File ID not found for this filename',
+          variant: 'destructive',
+        });
+        return;
+      }
+      const blob = await listingsApi.downloadCsvById(filename, fileId);
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -256,6 +294,52 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
       await loadListingMap();
     } catch (error: any) {
       toast({ title: 'Delete failed', description: error.message || 'Failed to delete listing', variant: 'destructive' });
+    }
+  };
+
+  // Fetch listings for a file
+  const openViewListings = async (filename: string) => {
+    setViewListingsModal({ open: true, filename });
+    setIsLoadingListings(true);
+    setSelectedListing(null);
+    setEditListing(null);
+    try {
+      const fileId = listingMap[filename];
+      if (!fileId) {
+        toast({ title: 'Error', description: 'File ID not found for this filename', variant: 'destructive' });
+        setListingsForFile([]);
+        return;
+      }
+      const res = await listingsApi.getListingsByFilename(filename, fileId);
+      setListingsForFile(res.listings || []);
+    } catch (error: any) {
+      toast({ title: 'Error', description: error.message || 'Failed to fetch listings', variant: 'destructive' });
+      setListingsForFile([]);
+    } finally {
+      setIsLoadingListings(false);
+    }
+  };
+
+  // Handle edit field change
+  const handleEditField = (field: string, value: any) => {
+    setEditListing((prev: any) => ({ ...prev, [field]: value }));
+  };
+
+  // Save edited listing
+  const handleSaveListing = async () => {
+    if (!editListing || !editListing._id) return;
+    setIsSavingListing(true);
+    try {
+      await listingsApi.updateListing(editListing._id, editListing);
+      toast({ title: 'Saved', description: 'Listing updated successfully.' });
+      // Update the listings in the table
+      setListingsForFile((prev) => prev.map(l => l._id === editListing._id ? editListing : l));
+      setSelectedListing(editListing);
+      setEditListing(null);
+    } catch (error: any) {
+      toast({ title: 'Error', description: error.message || 'Failed to save listing', variant: 'destructive' });
+    } finally {
+      setIsSavingListing(false);
     }
   };
 
@@ -365,7 +449,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
               <div className="grid gap-4">
                 {csvSources.map((source) => {
                   const progress = fileProgress[source.filename];
-                  const isUploading = uploadingFilename === source.filename;
+                  const isUploading = uploadingFilename === source.filename && !progress?.status;
                   const isComplete = progress && progress.status === 'completed';
                   return (
                     <div key={source.filename} className="flex items-center justify-between p-4 border rounded-lg">
@@ -397,6 +481,16 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                         >
                           <Download className="h-4 w-4" />
                           <span>Download Enriched</span>
+                        </Button>
+                        <Button
+                          onClick={() => openViewListings(source.filename)}
+                          variant="secondary"
+                          size="sm"
+                          className="flex items-center space-x-2"
+                          disabled={!isComplete}
+                        >
+                          <FileText className="h-4 w-4" />
+                          <span>View Listings</span>
                         </Button>
                         <button
                           type="button"
@@ -490,6 +584,191 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
           </CardContent>
         </Card>
       )}
+      {/* Modal for viewing listings */}
+      <Sheet open={viewListingsModal.open} onOpenChange={open => setViewListingsModal(v => ({ ...v, open }))}>
+        <SheetContent side="top" className="!p-0 !w-screen !h-screen max-w-none max-h-none flex flex-col bg-gray-50">
+          {/* Sticky Top Bar */}
+          <div className="sticky top-0 z-10 flex items-center justify-between bg-white px-8 py-4 border-b shadow-sm">
+            <div className="font-semibold text-lg truncate">Listings for {viewListingsModal.filename}</div>
+            <SheetClose asChild>
+              <Button variant="ghost" className="text-lg">Close</Button>
+            </SheetClose>
+          </div>
+          {/* 2-Column Layout (now just one column: table) */}
+          <div className="flex-1 flex flex-col h-full bg-white p-8 overflow-y-auto">
+            {isLoadingListings ? (
+              <div className="py-8 text-center text-lg">Loading...</div>
+            ) : editListing ? (
+              <>
+                <Button variant="ghost" size="sm" onClick={() => { setSelectedListing(null); setEditListing(null); }}>&larr; Back to Table</Button>
+                <div className="mt-4 space-y-6 pb-32"> {/* Add padding-bottom to prevent overlap */}
+                  {/* Title */}
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="font-semibold text-blue-700">Product Title</label>
+                      <span className="text-xs text-gray-500">{(editListing?.product_title || '').length}/200</span>
+                    </div>
+                    <input
+                      className="border rounded p-2 text-base w-full"
+                      value={editListing?.product_title || ''}
+                      maxLength={200}
+                      onChange={e => handleEditField('product_title', e.target.value)}
+                      placeholder="Enter product title..."
+                    />
+                  </div>
+                  {/* Description */}
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="font-semibold text-blue-700">Product Description</label>
+                      <span className="text-xs text-gray-500">{(editListing?.product_description || '').replace(/<[^>]+>/g, '').length}/2000</span>
+                    </div>
+                    <ReactQuill
+                      theme="snow"
+                      value={editListing?.product_description || ''}
+                      onChange={val => handleEditField('product_description', val)}
+                      className="bg-white rounded"
+                    />
+                  </div>
+                  {/* Bullets as dynamic list */}
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="font-semibold text-blue-700">Bullet Points</label>
+                      <span className="text-xs text-gray-500">{(editListing?.bullet_points || []).reduce((acc, bp) => acc + (bp?.length || 0), 0)}/1000</span>
+                    </div>
+                    <div className="space-y-4">
+                      {(editListing?.bullet_points || []).map((bp: string, idx: number) => (
+                        <div key={idx} className="w-full">
+                          <textarea
+                            className="border rounded p-2 text-base w-full resize-vertical min-h-[48px]"
+                            value={bp}
+                            maxLength={200}
+                            onChange={e => {
+                              const newBullets = [...editListing.bullet_points];
+                              newBullets[idx] = e.target.value;
+                              handleEditField('bullet_points', newBullets);
+                            }}
+                            placeholder={`Bullet ${idx + 1}`}
+                          />
+                          <div className="flex gap-2 mt-1">
+                            <Button type="button" size="icon" variant="ghost" onClick={() => {
+                              const newBullets = editListing.bullet_points.filter((_: any, i: number) => i !== idx);
+                              handleEditField('bullet_points', newBullets);
+                            }}><Trash2 className="h-4 w-4" /></Button>
+                            <Button type="button" size="icon" variant="ghost" disabled={idx === 0} onClick={() => {
+                              if (idx === 0) return;
+                              const newBullets = [...editListing.bullet_points];
+                              [newBullets[idx - 1], newBullets[idx]] = [newBullets[idx], newBullets[idx - 1]];
+                              handleEditField('bullet_points', newBullets);
+                            }}>&uarr;</Button>
+                            <Button type="button" size="icon" variant="ghost" disabled={idx === editListing.bullet_points.length - 1} onClick={() => {
+                              if (idx === editListing.bullet_points.length - 1) return;
+                              const newBullets = [...editListing.bullet_points];
+                              [newBullets[idx + 1], newBullets[idx]] = [newBullets[idx], newBullets[idx + 1]];
+                              handleEditField('bullet_points', newBullets);
+                            }}>&darr;</Button>
+                          </div>
+                        </div>
+                      ))}
+                      <Button type="button" variant="outline" size="sm" onClick={() => handleEditField('bullet_points', [...(editListing?.bullet_points || []), ''])}>+ Add Bullet</Button>
+                    </div>
+                  </div>
+                  {/* Backend Search Terms */}
+                  <div>
+                    <label className="font-semibold text-blue-700">Backend Search Terms</label>
+                    <textarea
+                      className="border rounded p-2 text-base w-full resize-vertical min-h-[48px] mt-2"
+                      value={editListing?.backend_search_terms || ''}
+                      maxLength={1000}
+                      onChange={e => handleEditField('backend_search_terms', e.target.value)}
+                      placeholder="Enter backend search terms..."
+                    />
+                  </div>
+                  {/* Keywords List */}
+                  <div>
+                    <label className="font-semibold text-blue-700">Keywords List</label>
+                    <textarea
+                      className="border rounded p-2 text-base w-full resize-vertical min-h-[48px] mt-2"
+                      value={Array.isArray(editListing?.keywords_list) ? editListing.keywords_list.join(', ') : (editListing?.keywords_list || '')}
+                      maxLength={1000}
+                      onChange={e => {
+                        const val = e.target.value;
+                        handleEditField('keywords_list', val.split(',').map(s => s.trim()));
+                      }}
+                      placeholder="Enter keywords, separated by commas..."
+                    />
+                  </div>
+                </div>
+                {/* Sticky Save/Cancel */}
+                <div className="fixed bottom-0 left-0 w-full bg-white border-t py-4 flex justify-end gap-4 z-20 px-8">
+                  <Button type="button" variant="outline" onClick={() => setEditListing(null)}>Cancel</Button>
+                  <Button type="button" onClick={handleSaveListing} disabled={isSavingListing}>{isSavingListing ? 'Saving...' : 'Save'}</Button>
+                </div>
+              </>
+            ) : (
+              // Table view
+              <div className="overflow-auto h-full">
+                <table className="min-w-full border-separate border-spacing-0 text-base bg-white rounded-xl shadow-xl">
+                  <thead className="sticky top-0 z-10 bg-white">
+                    <tr>
+                      {listingsForFile[0] && Object.keys(listingsForFile[0])
+                        .filter(key => !['id', '_id', 'user_id', 'userId', 'file_id', 'fileId', 'raw_csv_source', 'rawCsvSource', 'processing'].includes(key))
+                        .map((key) => (
+                          <th
+                            key={key}
+                            className={`px-4 py-3 font-semibold text-left border-b bg-white ${['asin','sku','_id'].includes(key) ? 'w-[120px] font-mono' : key === 'product_title' ? 'min-w-[220px] w-[300px]' : key === 'product_description' ? 'min-w-[320px] w-[400px]' : key === 'bullet_points' ? 'min-w-[320px] w-[400px]' : 'min-w-[120px]'} sticky top-0`}
+                          >
+                            {key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                          </th>
+                        ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {listingsForFile.map((listing, idx) => (
+                      <tr
+                        key={listing._id || idx}
+                        className={`even:bg-gray-50 hover:bg-gray-100 cursor-pointer transition-colors`}
+                        onClick={async () => {
+                          try {
+                            const data = await listingsApi.getListingById(listing._id);
+                            const enriched = Array.isArray(data) ? data[0] : data;
+                            setSelectedListing(enriched);
+                            setEditListing(enriched); // Immediately enter edit mode
+                          } catch (error) {
+                            toast({ title: 'Error', description: error.message || 'Failed to fetch listing details', variant: 'destructive' });
+                          }
+                        }}
+                      >
+                        {Object.keys(listing)
+                          .filter(key => !['id', '_id', 'user_id', 'userId', 'file_id', 'fileId', 'raw_csv_source', 'rawCsvSource', 'processing'].includes(key))
+                          .map((key) => {
+                            const isLong = ['product_title','product_description','bullet_points'].includes(key);
+                            const value = listing[key];
+                            return (
+                              <td
+                                key={key}
+                                className={`px-4 py-3 align-top ${['asin','sku','_id'].includes(key) ? 'font-mono text-xs' : 'text-base'} max-w-[400px] whitespace-pre-wrap`}
+                                style={{ verticalAlign: 'top' }}
+                              >
+                                <div
+                                  className={`line-clamp-3 ${isLong ? 'text-gray-900' : ''}`}
+                                  title={typeof value === 'string' ? value.replace(/<[^>]+>/g, '') : ''}
+                                >
+                                  {['product_description','bullet_points'].includes(key)
+                                    ? <span>{typeof value === 'string' ? parse(value) : Array.isArray(value) ? value.join(', ') : String(value ?? '')}</span>
+                                    : value}
+                                </div>
+                              </td>
+                            );
+                          })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 };
