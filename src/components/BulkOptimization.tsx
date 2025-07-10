@@ -304,7 +304,13 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
     setSelectedListing(null);
     setEditListing(null);
     try {
-      const fileId = listingMap[filename];
+      let fileId = listingMap[filename];
+      if (!fileId) {
+        // Reload sources and map, then try again
+        await loadCsvSources();
+        await loadListingMap();
+        fileId = listingMap[filename];
+      }
       if (!fileId) {
         toast({ title: 'Error', description: 'File ID not found for this filename', variant: 'destructive' });
         setListingsForFile([]);
