@@ -28,6 +28,29 @@ interface CsvSource {
   created_at?: string;
 }
 
+// Add a helper function to render red highlights from HTML
+function renderRedHighlights(html: string) {
+  return parse(html, {
+    replace: domNode => {
+      if (
+        domNode.type === 'tag' &&
+        domNode.name === 'span' &&
+        domNode.attribs &&
+        domNode.attribs.style &&
+        domNode.attribs.style.includes('color:red')
+      ) {
+        // Safely handle children
+        // @ts-ignore
+        return <span style={{ color: 'red' }}>{Array.isArray(domNode.children) ? domNode.children.map(child => {
+          if (typeof child === 'string') return child;
+          // @ts-ignore
+          return child.data ? child.data : '';
+        }) : null}</span>;
+      }
+    }
+  });
+}
+
 export const BulkOptimization = () => {
   const [file, setFile] = useState<File | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -614,13 +637,19 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                       <label className="font-semibold text-blue-700">Product Title</label>
                       <span className="text-xs text-gray-500">{(editListing?.product_title || '').length}/200</span>
                     </div>
-                    <input
-                      className="border rounded p-2 text-base w-full"
-                      value={editListing?.product_title || ''}
-                      maxLength={200}
-                      onChange={e => handleEditField('product_title', e.target.value)}
-                      placeholder="Enter product title..."
-                    />
+                    {editListing ? (
+                      <input
+                        className="border rounded p-2 text-base w-full"
+                        value={editListing?.product_title || ''}
+                        maxLength={200}
+                        onChange={e => handleEditField('product_title', e.target.value)}
+                        placeholder="Enter product title..."
+                      />
+                    ) : (
+                      <div className="prose prose-base max-w-none bg-gray-50 border rounded p-2">
+                        {renderRedHighlights(selectedListing?.product_title || '')}
+                      </div>
+                    )}
                   </div>
                   {/* Description */}
                   <div>
@@ -644,17 +673,23 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                     <div className="space-y-4">
                       {(editListing?.bullet_points || []).map((bp: string, idx: number) => (
                         <div key={idx} className="w-full">
-                          <textarea
-                            className="border rounded p-2 text-base w-full resize-vertical min-h-[48px]"
-                            value={bp}
-                            maxLength={200}
-                            onChange={e => {
-                              const newBullets = [...editListing.bullet_points];
-                              newBullets[idx] = e.target.value;
-                              handleEditField('bullet_points', newBullets);
-                            }}
-                            placeholder={`Bullet ${idx + 1}`}
-                          />
+                          {editListing ? (
+                            <textarea
+                              className="border rounded p-2 text-base w-full resize-vertical min-h-[48px]"
+                              value={bp}
+                              maxLength={200}
+                              onChange={e => {
+                                const newBullets = [...editListing.bullet_points];
+                                newBullets[idx] = e.target.value;
+                                handleEditField('bullet_points', newBullets);
+                              }}
+                              placeholder={`Bullet ${idx + 1}`}
+                            />
+                          ) : (
+                            <div className="prose prose-base max-w-none bg-gray-50 border rounded p-2">
+                              {renderRedHighlights(bp)}
+                            </div>
+                          )}
                           <div className="flex gap-2 mt-1">
                             <Button type="button" size="icon" variant="ghost" onClick={() => {
                               const newBullets = editListing.bullet_points.filter((_: any, i: number) => i !== idx);

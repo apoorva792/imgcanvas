@@ -14,6 +14,8 @@ import { SPApiIntegration } from "./pages/SPApiIntegration";
 import NotFound from "./pages/NotFound";
 import LinkScraper from "./pages/LinkScraper";
 import { WebSocketProvider } from "./contexts/WebSocketContext";
+import { ForgotPasswordForm } from "./components/auth/ForgotPasswordForm";
+import { ResetPasswordForm } from "./components/auth/ForgotPasswordForm";
 
 const queryClient = new QueryClient();
 
@@ -26,6 +28,8 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <Routes>
+              <Route path="/forgot-password" element={<ForgotPasswordForm onSwitchToLogin={() => { window.location.href = '/'; }} />} />
+              <Route path="/reset-password" element={<ResetPasswordForm onSwitchToLogin={() => { window.location.href = '/'; }} />} />
               <Route path="/" element={
                 <ProtectedRoute>
                   <Layout />

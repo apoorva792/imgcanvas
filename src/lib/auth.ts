@@ -13,4 +13,19 @@ export const refreshToken = async () => {
   sessionStorage.setItem('access_token', data.access_token);
   sessionStorage.setItem('refresh_token', data.refresh_token);
   return data.access_token;
+};
+
+export const updatePassword = async (newPassword: string) => {
+  const response = await fetch(`${API_CONFIG.BASE_URL}/users/update-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ new_password: newPassword })
+  });
+  
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.message || 'Failed to update password');
+  }
+  
+  return response.json();
 }; 
