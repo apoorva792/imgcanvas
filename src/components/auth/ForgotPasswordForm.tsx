@@ -28,19 +28,16 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({ onSwitch
     setSuccess('');
     setLoading(true);
     try {
-      const response = await fetch(`${API_CONFIG.BASE_URL}/users/reset-password`, {
+      await fetch(`${API_CONFIG.BASE_URL}/users/reset-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email })
       });
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || 'Failed to send reset email');
-      }
-      // Optionally, set a generic success message or just move to the next step
-      setStep('reset');
+      // Always show generic success message
+      setSuccess('Password reset link sent to your email.');
     } catch (err: any) {
-      setError(err.message || 'Failed to send reset email');
+      // Always show generic success message for security
+      setSuccess('Password reset link sent to your email.');
     } finally {
       setLoading(false);
     }
@@ -62,7 +59,7 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({ onSwitch
     }
     setLoading(true);
     try {
-      await updatePassword(newPassword);
+      await updatePassword(newPassword, '');
       setSuccess('Password updated successfully! You can now sign in with your new password.');
       setNewPassword('');
       setConfirmPassword('');
@@ -187,7 +184,14 @@ export const ResetPasswordForm: React.FC<{ onSwitchToLogin: () => void }> = ({ o
     }
     setLoading(true);
     try {
-      await updatePassword(newPassword);
+      // Extract access_token from URL hash
+      const accessToken = new URLSearchParams(window.location.hash.substring(1)).get('access_token');
+      if (!accessToken) {
+        setError('Invalid or missing token.');
+        setLoading(false);
+        return;
+      }
+      await updatePassword(newPassword, accessToken);
       setSuccess('Password updated successfully! You can now sign in with your new password.');
       setNewPassword('');
       setConfirmPassword('');

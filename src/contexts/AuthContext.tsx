@@ -11,7 +11,7 @@ interface User {
 interface AuthContextType {
   user: User | null;
   login: (email: string, password: string) => Promise<void>;
-  signup: (email: string, password: string, name?: string) => Promise<void>;
+  signup: (email: string, password: string, name?: string) => Promise<{ status: 'success' | 'already_registered' | 'error', message: string }>;
   loginWithPasskey: () => Promise<void>;
   registerPasskey: () => Promise<void>;
   logout: () => void;
@@ -134,22 +134,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const signup = async (email: string, password: string, name?: string) => {
+  const signup = async (email: string, password: string, name?: string): Promise<{ status: 'success' | 'already_registered' | 'error', message: string }> => {
     setLoading(true);
     try {
       const res = await fetch(`${API_CONFIG.BASE_URL}/users/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ email, password, name })
       });
-      if (!res.ok) {
+      if (res.ok) {
+        // Assume backend sends verification email on success
+        return { status: 'success', message: 'Verification email sent. Please verify your email to login.' };
+      } else {
         const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.message || 'Signup failed');
+        if (errorData.message && errorData.message.toLowerCase().includes('already registered')) {
+          return { status: 'already_registered', message: 'User registered, login.' };
+        }
+        return { status: 'error', message: errorData.message || 'Signup failed' };
       }
-      // Optionally, auto-login after signup
-      await login(email, password);
     } catch (error: any) {
-      throw new Error(error.message || 'Signup failed');
+      return { status: 'error', message: error.message || 'Signup failed' };
     } finally {
       setLoading(false);
     }

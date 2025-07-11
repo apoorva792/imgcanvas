@@ -17,12 +17,13 @@ export const SignupForm: React.FC<SignupFormProps> = ({ onSwitchToLogin }) => {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
-  const [showPasskeySetup, setShowPasskeySetup] = useState(false);
-  const { signup, registerPasskey, loading } = useAuth();
+  const [modalMessage, setModalMessage] = useState<string | null>(null);
+  const { signup, loading } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setModalMessage(null);
 
     if (password !== confirmPassword) {
       setError('Passwords do not match');
@@ -35,53 +36,32 @@ export const SignupForm: React.FC<SignupFormProps> = ({ onSwitchToLogin }) => {
     }
 
     try {
-      await signup(email, password, name);
-      setShowPasskeySetup(true);
+      const result = await signup(email, password, name);
+      if (result.status === 'success') {
+        setModalMessage('Verify your email to login.');
+      } else if (result.status === 'already_registered') {
+        setModalMessage('User registered, login.');
+      } else {
+        setError(result.message);
+      }
     } catch (err) {
       setError('Failed to create account');
     }
   };
 
-  const handlePasskeySetup = async () => {
-    try {
-      await registerPasskey();
-      setShowPasskeySetup(false);
-    } catch (err) {
-      setError('Failed to set up passkey');
-    }
-  };
-
-  if (showPasskeySetup) {
+  // Remove passkey setup UI for now
+  if (modalMessage) {
     return (
       <Card className="w-full max-w-md mx-auto">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold text-center">Set up Passkey</CardTitle>
-          <CardDescription className="text-center">
-            Secure your account with biometric authentication
-          </CardDescription>
+          <CardTitle className="text-2xl font-bold text-center">Sign Up</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          {error && (
-            <Alert variant="destructive">
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
-
-          <div className="text-center space-y-4">
-            <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
-              <Fingerprint className="h-8 w-8 text-primary" />
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Set up a passkey to sign in quickly and securely using your fingerprint, face, or device PIN.
-            </p>
-          </div>
-
-          <Button onClick={handlePasskeySetup} className="w-full" disabled={loading}>
-            {loading ? 'Setting up...' : 'Set up Passkey'}
-          </Button>
-
-          <Button variant="outline" onClick={onSwitchToLogin} className="w-full">
-            Skip for now
+          <Alert>
+            <AlertDescription>{modalMessage}</AlertDescription>
+          </Alert>
+          <Button onClick={onSwitchToLogin} className="w-full mt-4">
+            Go to Login
           </Button>
         </CardContent>
       </Card>
