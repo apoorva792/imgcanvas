@@ -67,6 +67,9 @@ export const BulkOptimization = () => {
   const [editListing, setEditListing] = useState<any | null>(null);
   const [isSavingListing, setIsSavingListing] = useState(false);
   const [showJsonPreview, setShowJsonPreview] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const filesPerPage = 5;
+  const [visibleCount, setVisibleCount] = useState(5);
 
   React.useEffect(() => {
     connect();
@@ -369,6 +372,21 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
     }
   };
 
+  // Compute paginated sources (most recent first)
+  const sortedSources = [...csvSources].sort((a, b) => {
+    if (a.created_at && b.created_at) {
+      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    }
+    return 0;
+  });
+  const paginatedSources = sortedSources.slice(0, visibleCount);
+  const hasMore = visibleCount < sortedSources.length;
+
+  // Reset visibleCount to 5 when csvSources changes
+  useEffect(() => {
+    setVisibleCount(5);
+  }, [csvSources]);
+
   return (
     <div className="space-y-6">
       {/* Upload Section */}
@@ -473,7 +491,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
               </div>
               
               <div className="grid gap-4">
-                {csvSources.map((source) => {
+                {paginatedSources.map((source) => {
                   const progress = fileProgress[source.filename];
                   const isUploading = uploadingFilename === source.filename && !progress?.status;
                   const isComplete = progress && progress.status === 'completed';
@@ -531,6 +549,14 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                   );
                 })}
               </div>
+              {/* View Older Button */}
+              {hasMore && (
+                <div className="flex justify-center mt-4">
+                  <Button size="sm" variant="outline" onClick={() => setVisibleCount(c => c + 5)}>
+                    View Older
+                  </Button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="text-center py-8 text-gray-500">
