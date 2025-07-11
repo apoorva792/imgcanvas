@@ -15,11 +15,11 @@ export const refreshToken = async () => {
   return data.access_token;
 };
 
-export const updatePassword = async (newPassword: string, token: string) => {
+export const updatePassword = async (newPassword: string, accessToken: string, refreshToken: string) => {
   const response = await fetch(`${API_CONFIG.BASE_URL}/users/update-password`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ token, new_password: newPassword })
+    body: JSON.stringify({ new_password: newPassword, access_token: accessToken, refresh_token: refreshToken })
   });
   
   if (!response.ok) {

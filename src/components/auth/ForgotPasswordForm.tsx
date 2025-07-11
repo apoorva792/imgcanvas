@@ -59,7 +59,7 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({ onSwitch
     }
     setLoading(true);
     try {
-      await updatePassword(newPassword, '');
+      await updatePassword(newPassword, '', '');
       setSuccess('Password updated successfully! You can now sign in with your new password.');
       setNewPassword('');
       setConfirmPassword('');
@@ -184,14 +184,16 @@ export const ResetPasswordForm: React.FC<{ onSwitchToLogin: () => void }> = ({ o
     }
     setLoading(true);
     try {
-      // Extract access_token from URL hash
-      const accessToken = new URLSearchParams(window.location.hash.substring(1)).get('access_token');
-      if (!accessToken) {
-        setError('Invalid or missing token.');
+      // Extract tokens from URL (hash or query)
+      const urlParams = new URLSearchParams(window.location.hash.substring(1) || window.location.search.substring(1));
+      const accessToken = urlParams.get('access_token');
+      const refreshToken = urlParams.get('refresh_token');
+      if (!accessToken || !refreshToken) {
+        setError('Invalid or missing token(s).');
         setLoading(false);
         return;
       }
-      await updatePassword(newPassword, accessToken);
+      await updatePassword(newPassword, accessToken, refreshToken);
       setSuccess('Password updated successfully! You can now sign in with your new password.');
       setNewPassword('');
       setConfirmPassword('');

@@ -9,7 +9,7 @@ import { listingsApi } from '@/lib/api';
 import { Progress } from '@/components/ui/progress';
 import { useWebSocket } from '@/contexts/WebSocketContext';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
-import parse from 'html-react-parser';
+import parse, { domToReact } from 'html-react-parser';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetClose } from '@/components/ui/sheet';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
@@ -39,14 +39,11 @@ function renderRedHighlights(html: string) {
         domNode.attribs.style &&
         domNode.attribs.style.includes('color:red')
       ) {
-        // Safely handle children
-        // @ts-ignore
-        return <span style={{ color: 'red' }}>{Array.isArray(domNode.children) ? domNode.children.map(child => {
-          if (typeof child === 'string') return child;
-          // @ts-ignore
-          return child.data ? child.data : '';
-        }) : null}</span>;
+        // Use domToReact for children to preserve nested structure
+        return <span style={{ color: 'red' }}>{domToReact(domNode.children as any)}</span>;
       }
+      // For all other nodes, return undefined to keep them as-is
+      return undefined;
     }
   });
 }
@@ -638,12 +635,11 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                       <span className="text-xs text-gray-500">{(editListing?.product_title || '').length}/200</span>
                     </div>
                     {editListing ? (
-                      <input
-                        className="border rounded p-2 text-base w-full"
+                      <ReactQuill
+                        theme="snow"
                         value={editListing?.product_title || ''}
-                        maxLength={200}
-                        onChange={e => handleEditField('product_title', e.target.value)}
-                        placeholder="Enter product title..."
+                        onChange={val => handleEditField('product_title', val)}
+                        className="bg-white rounded"
                       />
                     ) : (
                       <div className="prose prose-base max-w-none bg-gray-50 border rounded p-2">
@@ -674,16 +670,15 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                       {(editListing?.bullet_points || []).map((bp: string, idx: number) => (
                         <div key={idx} className="w-full">
                           {editListing ? (
-                            <textarea
-                              className="border rounded p-2 text-base w-full resize-vertical min-h-[48px]"
+                            <ReactQuill
+                              theme="snow"
                               value={bp}
-                              maxLength={200}
-                              onChange={e => {
+                              onChange={val => {
                                 const newBullets = [...editListing.bullet_points];
-                                newBullets[idx] = e.target.value;
+                                newBullets[idx] = val;
                                 handleEditField('bullet_points', newBullets);
                               }}
-                              placeholder={`Bullet ${idx + 1}`}
+                              className="bg-white rounded min-h-[48px]"
                             />
                           ) : (
                             <div className="prose prose-base max-w-none bg-gray-50 border rounded p-2">
@@ -794,9 +789,13 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                                   className={`line-clamp-3 ${isLong ? 'text-gray-900' : ''}`}
                                   title={typeof value === 'string' ? value.replace(/<[^>]+>/g, '') : ''}
                                 >
-                                  {['product_description','bullet_points'].includes(key)
-                                    ? <span>{typeof value === 'string' ? parse(value) : Array.isArray(value) ? value.join(', ') : String(value ?? '')}</span>
-                                    : value}
+                                  {key === 'product_title' && typeof value === 'string'
+                                    ? renderRedHighlights(value)
+                                    : key === 'bullet_points' && Array.isArray(value)
+                                      ? value.map((bp, i) => <div key={i}>{renderRedHighlights(bp)}</div>)
+                                      : ['product_description'].includes(key)
+                                        ? <span>{typeof value === 'string' ? parse(value) : Array.isArray(value) ? value.join(', ') : String(value ?? '')}</span>
+                                        : value}
                                 </div>
                               </td>
                             );
