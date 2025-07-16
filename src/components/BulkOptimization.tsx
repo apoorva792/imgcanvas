@@ -49,6 +49,13 @@ function renderRedHighlights(html: string) {
   });
 }
 
+// Utility to strip HTML tags
+function stripHtml(html: string) {
+  const tmp = document.createElement('div');
+  tmp.innerHTML = html;
+  return tmp.textContent || tmp.innerText || '';
+}
+
 // Helper to robustly find fileId by filename (returns array)
 const findFileIds = (filename: string, map: Record<string, string[]>) => {
   if (map[filename]) return map[filename];
@@ -341,11 +348,20 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
     if (!editListing || !editListing._id) return;
     setIsSavingListing(true);
     try {
-      await listingsApi.updateListing(editListing._id, editListing);
+      // Prepare data: strip HTML from product_title and bullet_points, keep product_description as HTML
+      const updateData = {
+        ...editListing,
+        product_title: editListing.product_title ? stripHtml(editListing.product_title) : '',
+        bullet_points: Array.isArray(editListing.bullet_points)
+          ? editListing.bullet_points.map((bp: string) => stripHtml(bp))
+          : [],
+        // product_description remains as HTML
+      };
+      await listingsApi.updateListing(editListing._id, updateData);
       toast({ title: 'Saved', description: 'Listing updated successfully.' });
       // Update the listings in the table
-      setListingsForFile((prev) => prev.map(l => l._id === editListing._id ? editListing : l));
-      setSelectedListing(editListing);
+      setListingsForFile((prev) => prev.map(l => l._id === editListing._id ? { ...editListing, ...updateData } : l));
+      setSelectedListing({ ...editListing, ...updateData });
       setEditListing(null);
     } catch (error: any) {
       toast({ title: 'Error', description: error.message || 'Failed to save listing', variant: 'destructive' });
