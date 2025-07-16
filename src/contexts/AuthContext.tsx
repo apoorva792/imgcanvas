@@ -106,7 +106,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       if (!res.ok) {
         const errorData = await res.json().catch(() => ({}));
-        throw new Error(errorData.message || 'Login failed');
+        console.log('Login response error:', { status: res.status, errorData }); // Debug log
+        // Provide more specific error messages
+        if (res.status === 401) {
+          if (errorData.message && errorData.message.toLowerCase().includes('password')) {
+            throw new Error('Wrong password');
+          } else if (errorData.message && errorData.message.toLowerCase().includes('user not found')) {
+            throw new Error('User not found');
+          } else {
+            throw new Error('Wrong password');
+          }
+        } else {
+          throw new Error(errorData.message || 'Login failed');
+        }
       }
       const data = await res.json();
       let userData;
@@ -144,11 +156,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       if (res.ok) {
         // Assume backend sends verification email on success
-        return { status: 'success', message: 'Verification email sent. Please verify your email to login.' };
+        return { status: 'success', message: 'Verification link sent to your email' };
       } else {
         const errorData = await res.json().catch(() => ({}));
+        console.log('Signup response error:', { status: res.status, errorData }); // Debug log
         if (errorData.message && errorData.message.toLowerCase().includes('already registered')) {
-          return { status: 'already_registered', message: 'User registered, login.' };
+          return { status: 'already_registered', message: 'User already registered' };
         }
         return { status: 'error', message: errorData.message || 'Signup failed' };
       }

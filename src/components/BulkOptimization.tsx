@@ -25,6 +25,7 @@ interface OptimizedListing {
 
 interface CsvSource {
   filename: string;
+  file_id?: string;
   created_at?: string;
 }
 
@@ -48,6 +49,19 @@ function renderRedHighlights(html: string) {
   });
 }
 
+// Helper to robustly find fileId by filename (returns array)
+const findFileIds = (filename: string, map: Record<string, string[]>) => {
+  if (map[filename]) return map[filename];
+  const normalized = filename.trim().toLowerCase();
+  for (const key of Object.keys(map)) {
+    if (key.trim().toLowerCase() === normalized) return map[key];
+  }
+  for (const key of Object.keys(map)) {
+    if (key.includes(filename) || filename.includes(key)) return map[key];
+  }
+  return undefined;
+};
+
 export const BulkOptimization = () => {
   const [file, setFile] = useState<File | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -55,7 +69,7 @@ export const BulkOptimization = () => {
   const [csvSources, setCsvSources] = useState<CsvSource[]>([]);
   const [isLoadingSources, setIsLoadingSources] = useState(false);
   const [selectedSource, setSelectedSource] = useState<string | null>(null);
-  const [listingMap, setListingMap] = useState<Record<string, string>>({});
+  const [listingMap, setListingMap] = useState<Record<string, string[]>>({});
   const { toast } = useToast();
   const [fileProgress, setFileProgress] = useState<Record<string, { processed: number; total: number; status: string }>>({});
   const [uploadingFilename, setUploadingFilename] = useState<string | null>(null);
@@ -86,10 +100,33 @@ export const BulkOptimization = () => {
     fileProgressRef.current = fileProgress;
   }, [fileProgress]);
 
+  // Combine both API responses into a single mapping function
+  const refreshSourcesAndMap = async () => {
+    const sourcesResp = await listingsApi.getCsvSources();
+    const listingsResp = await listingsApi.getAllListings();
+    // Build a robust map here using both responses
+    const map: Record<string, string[]> = {};
+    sourcesResp.sources.forEach((src: any) => {
+      if (src.filename && src.file_id) {
+        if (!map[src.filename]) map[src.filename] = [];
+        map[src.filename].push(src.file_id);
+      }
+    });
+    // Optionally, merge in listingsResp.listings if needed (if file_id/_id is missing from sources)
+    listingsResp.listings?.forEach((listing: any) => {
+      if (listing.filename && listing._id) {
+        if (!map[listing.filename]) map[listing.filename] = [];
+        if (!map[listing.filename].includes(listing._id)) map[listing.filename].push(listing._id);
+      }
+    });
+    setCsvSources(sourcesResp.sources);
+    setListingMap(map);
+    return map;
+  };
+
   // Load CSV sources on component mount
   useEffect(() => {
-    loadCsvSources();
-    loadListingMap();
+    refreshSourcesAndMap();
   }, []);
 
   // Fetch status for all files once on mount or when csvSources or listingMap change
@@ -97,10 +134,10 @@ export const BulkOptimization = () => {
     if (csvSources.length > 0) {
       csvSources.forEach(async (source) => {
         if (!source.filename) return;
-        const fileId = listingMap[source.filename];
-        if (!fileId) return;
+        const fileIds = listingMap[source.filename];
+        if (!fileIds || fileIds.length === 0) return;
         try {
-          const status = await listingsApi.getFileStatus(source.filename, fileId);
+          const status = await listingsApi.getFileStatus(source.filename, fileIds[0]); // Assuming we use the first file_id for status
           setFileProgress((prev) => ({ ...prev, [source.filename]: status }));
         } catch {}
       });
@@ -113,8 +150,7 @@ export const BulkOptimization = () => {
       console.log('WebSocket message received:', message);
       if (message.action === 'task_completed' && message.file_id) {
         // Refresh sources so UI updates immediately
-        loadCsvSources();
-        loadListingMap();
+        refreshSourcesAndMap();
         // Log all filenames for debugging
         console.log('Current csvSources:', csvSourcesRef.current.map(s => s.filename));
         // Try to match file_id to filename
@@ -140,61 +176,6 @@ export const BulkOptimization = () => {
     return unsubscribe;
   }, [addListener]);
 
-  const loadCsvSources = async () => {
-    setIsLoadingSources(true);
-    try {
-      const response = await listingsApi.getCsvSources();
-      setCsvSources(response.sources);
-      // Build filename-to-fileId map from sources
-      const map: Record<string, string> = {};
-      response.sources.forEach((src: any) => {
-        if (src.filename && src.file_id) {
-          map[src.filename] = src.file_id;
-        }
-      });
-      setListingMap(map);
-    } catch (error: any) {
-      toast({
-        title: "Error loading sources",
-        description: error.message || "Failed to load uploaded CSV files",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoadingSources(false);
-    }
-  };
-
-  const loadListingMap = async () => {
-    try {
-      const data = await listingsApi.getAllListings();
-      // data.listings is assumed to be an array of listings with _id and filename
-      const map: Record<string, string> = {};
-      if (data && Array.isArray(data.listings)) {
-        data.listings.forEach((listing: any) => {
-          if (listing.filename && listing._id) {
-            map[listing.filename] = listing._id;
-          }
-        });
-      }
-      setListingMap(map);
-    } catch {}
-  };
-
-  const handleFileUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = event.target.files?.[0];
-    if (selectedFile) {
-      if (selectedFile.type !== 'text/csv' && !selectedFile.name.endsWith('.csv')) {
-        toast({
-          title: "Invalid file type",
-          description: "Please upload a CSV file.",
-          variant: "destructive",
-        });
-        return;
-      }
-      setFile(selectedFile);
-    }
-  }, [toast]);
-
   const processFile = async () => {
     if (!file) return;
     setIsProcessing(true);
@@ -206,11 +187,11 @@ export const BulkOptimization = () => {
         description: `Successfully uploaded ${response.total_listings} listings. Processing has started.`,
       });
       setUploadingFilename(file.name);
-      await loadCsvSources();
-      await loadListingMap();
+      const newMap = await refreshSourcesAndMap();
       // Get the new fileId for the uploaded file
-      const newFileId = listingMap[file.name];
-      if (newFileId) {
+      const newFileIds = findFileIds(file.name, newMap);
+      if (newFileIds && newFileIds.length > 0) {
+        const newFileId = newFileIds[0];
         const status = await listingsApi.getFileStatus(file.name, newFileId);
         setFileProgress((prev) => ({ ...prev, [file.name]: status }));
       }
@@ -264,8 +245,9 @@ export const BulkOptimization = () => {
         });
         return;
       }
-      const fileId = listingMap[filename];
-      if (!fileId) {
+      const newMap = await refreshSourcesAndMap();
+      const fileIds = findFileIds(filename, newMap);
+      if (!fileIds || fileIds.length === 0) {
         toast({
           title: 'Download failed',
           description: 'File ID not found for this filename',
@@ -273,7 +255,7 @@ export const BulkOptimization = () => {
         });
         return;
       }
-      const blob = await listingsApi.downloadCsvById(filename, fileId);
+      const blob = await listingsApi.downloadCsvById(filename, fileIds[0]); // Assuming we use the first file_id for download
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -308,13 +290,13 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
   };
 
   const handleDeleteListing = async (filename: string) => {
-    const listingId = listingMap[filename];
-    if (!listingId) return;
+    const newMap = await refreshSourcesAndMap();
+    const fileIds = findFileIds(filename, newMap);
+    if (!fileIds || fileIds.length === 0) return;
     try {
-      await listingsApi.deleteListing(listingId);
+      await listingsApi.deleteListing(fileIds[0]); // Assuming we use the first file_id for deletion
       toast({ title: 'Deleted', description: `${filename} deleted.` });
-      await loadCsvSources();
-      await loadListingMap();
+      await refreshSourcesAndMap();
     } catch (error: any) {
       toast({ title: 'Delete failed', description: error.message || 'Failed to delete listing', variant: 'destructive' });
     }
@@ -327,12 +309,12 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
     setSelectedListing(null);
     setEditListing(null);
     try {
-      let fileId = listingMap[filename];
+      let fileIds = findFileIds(filename, listingMap);
+      let fileId = fileIds ? fileIds[0] : undefined; // Use the first fileId for now
       if (!fileId) {
-        // Reload sources and map, then try again
-        await loadCsvSources();
-        await loadListingMap();
-        fileId = listingMap[filename];
+        const newMap = await refreshSourcesAndMap();
+        fileIds = findFileIds(filename, newMap);
+        fileId = fileIds ? fileIds[0] : undefined;
       }
       if (!fileId) {
         toast({ title: 'Error', description: 'File ID not found for this filename', variant: 'destructive' });
@@ -386,6 +368,22 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
   useEffect(() => {
     setVisibleCount(5);
   }, [csvSources]);
+
+  // Restore handleFileUpload function
+  const handleFileUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFile = event.target.files?.[0];
+    if (selectedFile) {
+      if (selectedFile.type !== 'text/csv' && !selectedFile.name.endsWith('.csv')) {
+        toast({
+          title: "Invalid file type",
+          description: "Please upload a CSV file.",
+          variant: "destructive",
+        });
+        return;
+      }
+      setFile(selectedFile);
+    }
+  }, [toast]);
 
   return (
     <div className="space-y-6">
@@ -465,7 +463,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
               </CardDescription>
             </div>
             <Button 
-              onClick={loadCsvSources} 
+              onClick={refreshSourcesAndMap} 
               disabled={isLoadingSources}
               variant="outline"
               className="flex items-center space-x-2"
@@ -496,7 +494,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                   const isUploading = uploadingFilename === source.filename && !progress?.status;
                   const isComplete = progress && progress.status === 'completed';
                   return (
-                    <div key={source.filename} className="flex items-center justify-between p-4 border rounded-lg">
+                    <div key={source.file_id || source.filename} className="flex items-center justify-between p-4 border rounded-lg">
                       <div className="flex items-center space-x-3">
                         <FileText className="h-5 w-5 text-blue-500" />
                         <div>

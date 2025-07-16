@@ -37,28 +37,34 @@ export const SignupForm: React.FC<SignupFormProps> = ({ onSwitchToLogin }) => {
 
     try {
       const result = await signup(email, password, name);
+      console.log('Signup result:', result); // Debug log
       if (result.status === 'success') {
-        setModalMessage('Verify your email to login.');
+        setModalMessage('Verification link sent to your email');
       } else if (result.status === 'already_registered') {
-        setModalMessage('User registered, login.');
+        setModalMessage('User already registered');
       } else {
         setError(result.message);
       }
     } catch (err) {
+      console.log('Signup error:', err); // Debug log
       setError('Failed to create account');
     }
   };
 
-  // Remove passkey setup UI for now
+  // Show modal message for successful signup or already registered
   if (modalMessage) {
     return (
       <Card className="w-full max-w-md mx-auto">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold text-center">Sign Up</CardTitle>
+          <CardTitle className="text-2xl font-bold text-center">
+            {modalMessage.includes('Verification') ? 'Check Your Email' : 'Account Status'}
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Alert>
-            <AlertDescription>{modalMessage}</AlertDescription>
+          <Alert className={modalMessage.includes('already registered') ? 'border-orange-200 bg-orange-50' : 'border-green-200 bg-green-50'}>
+            <AlertDescription className={modalMessage.includes('already registered') ? 'text-orange-800' : 'text-green-800'}>
+              {modalMessage}
+            </AlertDescription>
           </Alert>
           <Button onClick={onSwitchToLogin} className="w-full mt-4">
             Go to Login

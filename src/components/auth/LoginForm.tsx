@@ -24,8 +24,20 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup, onSwitch
 
     try {
       await login(email, password);
-    } catch (err) {
-      setError('Invalid email or password');
+    } catch (err: any) {
+      console.log('Login error:', err); // Debug log
+      // Check for specific error messages from the backend
+      if (err.message && err.message.toLowerCase().includes('password')) {
+        setError('Wrong password');
+      } else if (err.message && err.message.toLowerCase().includes('user not found')) {
+        setError('User not found');
+      } else if (err.message && err.message.toLowerCase().includes('wrong password')) {
+        setError('Wrong password');
+      } else if (err.message && err.message.toLowerCase().includes('invalid credentials')) {
+        setError('Invalid credentials');
+      } else {
+        setError(err.message || 'Invalid email or password');
+      }
     }
   };
 
