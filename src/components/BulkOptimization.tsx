@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Upload, Download, CheckCircle, AlertCircle, FileText, RefreshCcw, Trash2, X } from 'lucide-react';
+import { Upload, Download, CheckCircle, AlertCircle, FileText, RefreshCcw, Trash2, X, Filter as FilterIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { listingsApi } from '@/lib/api';
 import { Progress } from '@/components/ui/progress';
@@ -91,6 +91,7 @@ export const BulkOptimization = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const filesPerPage = 5;
   const [visibleCount, setVisibleCount] = useState(5);
+  const [showOnlyWithRestrictedKeywords, setShowOnlyWithRestrictedKeywords] = useState(false);
 
   React.useEffect(() => {
     connect();
@@ -283,9 +284,9 @@ export const BulkOptimization = () => {
   };
 
   const downloadSampleTemplate = () => {
-    const sampleData = `seller-sku,asin1,item-name,item-description,title,description
-SKU-001,B08XYZ123,Basic Kitchen Knife Set,Professional grade kitchen knife set with wooden block,Basic Kitchen Knife Set,Professional grade kitchen knife set with wooden block
-SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case,Wireless Earbuds,Bluetooth wireless earbuds with charging case`;
+    const sampleData = `seller-sku,asin1,item-name,item-description
+SKU-001,B08XYZ123,Basic Kitchen Knife Set,Professional grade kitchen knife set with wooden block
+SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case`;
 
     const blob = new Blob([sampleData], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
@@ -783,23 +784,43 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
             ) : (
               // Table view
               <div className="overflow-auto h-full">
+                {/* Filter Toggle Button */}
+                {/* Remove the old filter toggle button above the table */}
                 <table className="min-w-full border-separate border-spacing-0 text-base bg-white rounded-xl shadow-xl">
                   <thead className="sticky top-0 z-10 bg-white">
                     <tr>
                       {listingsForFile[0] && Object.keys(listingsForFile[0])
                         .filter(key => !['id', '_id', 'user_id', 'userId', 'file_id', 'fileId', 'raw_csv_source', 'rawCsvSource', 'processing'].includes(key))
-                        .map((key) => (
-                          <th
-                            key={key}
-                            className={`px-4 py-3 font-semibold text-left border-b bg-white ${['asin','sku','_id'].includes(key) ? 'w-[120px] font-mono' : key === 'product_title' ? 'min-w-[220px] w-[300px]' : key === 'product_description' ? 'min-w-[320px] w-[400px]' : key === 'bullet_points' ? 'min-w-[320px] w-[400px]' : 'min-w-[120px]'} sticky top-0`}
-                          >
-                            {key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
-                          </th>
-                        ))}
+                        .map((key) => {
+                          return (
+                            <th
+                              key={key}
+                              className={`px-4 py-3 font-semibold text-left border-b bg-white ${['asin','sku','_id'].includes(key) ? 'w-[120px] font-mono' : key === 'product_title' ? 'min-w-[220px] w-[300px]' : key === 'product_description' ? 'min-w-[320px] w-[400px]' : key === 'bullet_points' ? 'min-w-[320px] w-[400px]' : 'min-w-[120px]'} sticky top-0`}
+                            >
+                              <span className="inline-flex items-center gap-0.5 align-middle">
+                                {key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                                {key === 'restricted_keywords' && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setShowOnlyWithRestrictedKeywords(v => !v)}
+                                    className={`ml-1 p-0.5 rounded flex items-center justify-center ${showOnlyWithRestrictedKeywords ? 'bg-blue-100 text-blue-600' : 'text-gray-400 hover:text-blue-500'}`}
+                                    title={showOnlyWithRestrictedKeywords ? 'Show All' : 'Show Only With Restricted Keywords'}
+                                    style={{ lineHeight: 0 }}
+                                  >
+                                    <FilterIcon size={15} style={{ verticalAlign: 'middle', display: 'inline-block' }} fill={showOnlyWithRestrictedKeywords ? '#2563eb' : 'none'} />
+                                  </button>
+                                )}
+                              </span>
+                            </th>
+                          );
+                        })}
                     </tr>
                   </thead>
                   <tbody>
-                    {listingsForFile.map((listing, idx) => (
+                    {(showOnlyWithRestrictedKeywords
+                      ? listingsForFile.filter(listing => Array.isArray(listing.restricted_keywords) ? listing.restricted_keywords.length > 0 && listing.restricted_keywords.some((kw: string) => kw && kw.trim() !== '') : listing.restricted_keywords && listing.restricted_keywords.trim && listing.restricted_keywords.trim() !== '')
+                      : listingsForFile
+                    ).map((listing, idx) => (
                       <tr
                         key={listing._id || idx}
                         className={`even:bg-gray-50 hover:bg-gray-100 cursor-pointer transition-colors`}

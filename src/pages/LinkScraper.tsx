@@ -184,7 +184,7 @@ const LinkScraper: React.FC = () => {
           originalBullets={selectedListing.bullet_points || []}
           originalDescription={selectedListing.description || ''}
           originalImage={selectedListing.image_url || ''}
-          improvedTitle={enrichedData.title || enrichedData.product_title || 'Enhanced Title'}
+          improvedTitle={enrichedData.product_title || enrichedData.title || 'Enhanced Title'}
           improvedBullets={enrichedData.bullet_points || []}
           improvedDescription={enrichedData.description || enrichedData.product_description || ''}
           improvedImage={enrichedData.image_url || selectedListing.image_url || ''}
