@@ -41,8 +41,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             )}
           </div>
           
-          {/* Right side - Animated Search Bar */}
-          <div className="w-1/2 bg-gradient-to-br from-yellow-400 via-yellow-500 to-orange-400 flex items-center justify-center p-8">
+          {/* Right side - Clean animated search bar */}
+          <div className="w-1/2 bg-white relative flex items-center justify-center p-8">
             <AnimatedSearchBar />
           </div>
         </div>

@@ -1,86 +1,36 @@
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Search } from 'lucide-react';
 
-const searchQueries = [
-  "How to list products on Amazon",
-  "Check my listing score",
-  "Check product business metrics",
-  "How to list 500 products on Amazon in 10 minutes"
-];
-
 export const AnimatedSearchBar: React.FC = () => {
-  const [currentQueryIndex, setCurrentQueryIndex] = useState(0);
-  const [displayedText, setDisplayedText] = useState('');
-  const [isTyping, setIsTyping] = useState(true);
-
-  useEffect(() => {
-    const currentQuery = searchQueries[currentQueryIndex];
-    
-    if (isTyping) {
-      if (displayedText.length < currentQuery.length) {
-        const timeout = setTimeout(() => {
-          setDisplayedText(currentQuery.slice(0, displayedText.length + 1));
-        }, 50);
-        return () => clearTimeout(timeout);
-      } else {
-        const timeout = setTimeout(() => {
-          setIsTyping(false);
-        }, 2000);
-        return () => clearTimeout(timeout);
-      }
-    } else {
-      if (displayedText.length > 0) {
-        const timeout = setTimeout(() => {
-          setDisplayedText(displayedText.slice(0, -1));
-        }, 30);
-        return () => clearTimeout(timeout);
-      } else {
-        setCurrentQueryIndex((prev) => (prev + 1) % searchQueries.length);
-        setIsTyping(true);
-      }
-    }
-  }, [displayedText, isTyping, currentQueryIndex]);
-
   return (
-    <div className="w-full max-w-md">
-      <div className="text-center mb-8">
-        <img 
-          src="/alister-logo.png" 
-          alt="A-Lister" 
-          className="h-16 mx-auto mb-4"
-          onError={(e) => {
-            const target = e.target as HTMLImageElement;
-            target.style.display = 'none';
-          }}
-        />
-        <h2 className="text-2xl font-bold text-white mb-2">A-Lister</h2>
-        <p className="text-white/90">Your Amazon listing optimization assistant</p>
+    <div className="w-full max-w-lg mx-auto flex flex-col items-center justify-center space-y-8">
+      {/* Tagline */}
+      <div className="text-center">
+        <h2 className="text-2xl font-medium text-gray-800 leading-relaxed">
+          Your Amazon listing optimization assistant
+        </h2>
       </div>
       
-      <div className="relative">
-        <div className="bg-white rounded-lg shadow-lg p-4 flex items-center space-x-3">
-          <Search className="text-gray-400 h-5 w-5" />
-          <div className="flex-1 min-h-[24px] flex items-center">
-            <span className="text-gray-700">{displayedText}</span>
-            <span className="animate-pulse text-gray-700 ml-1">|</span>
+      {/* Search Bar */}
+      <div className="relative w-full max-w-md">
+        <div className="relative bg-white rounded-2xl shadow-lg border border-gray-100 hover:shadow-xl transition-shadow duration-300">
+          <div className="flex items-center p-4 space-x-3">
+            <Search className="text-gray-400 h-5 w-5 flex-shrink-0" />
+            <input
+              type="text"
+              placeholder="Check my listing score"
+              className="flex-1 bg-transparent outline-none text-gray-700 placeholder-gray-400 text-base"
+              readOnly
+            />
           </div>
         </div>
-        
-        <div className="mt-6 text-center">
-          <div className="flex justify-center space-x-2">
-            {searchQueries.map((_, index) => (
-              <div
-                key={index}
-                className={`w-2 h-2 rounded-full transition-colors duration-300 ${
-                  index === currentQueryIndex 
-                    ? 'bg-white' 
-                    : 'bg-white/50'
-                }`}
-              />
-            ))}
-          </div>
-        </div>
+      </div>
+      
+      {/* Decorative elements */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="absolute top-1/4 right-1/4 w-32 h-32 bg-orange-100 rounded-full blur-3xl opacity-30"></div>
+        <div className="absolute bottom-1/3 left-1/4 w-24 h-24 bg-orange-50 rounded-full blur-2xl opacity-40"></div>
       </div>
     </div>
   );
