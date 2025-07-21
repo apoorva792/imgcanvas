@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -5,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/contexts/AuthContext';
-import { Mail, Lock, User, Fingerprint } from 'lucide-react';
+import { Mail, Lock, User } from 'lucide-react';
 
 interface SignupFormProps {
   onSwitchToLogin: () => void;
@@ -37,7 +38,7 @@ export const SignupForm: React.FC<SignupFormProps> = ({ onSwitchToLogin }) => {
 
     try {
       const result = await signup(email, password, name);
-      console.log('Signup result:', result); // Debug log
+      console.log('Signup result:', result);
       if (result.status === 'success') {
         setModalMessage('Verification link sent to your email');
       } else if (result.status === 'already_registered') {
@@ -46,15 +47,14 @@ export const SignupForm: React.FC<SignupFormProps> = ({ onSwitchToLogin }) => {
         setError(result.message);
       }
     } catch (err) {
-      console.log('Signup error:', err); // Debug log
+      console.log('Signup error:', err);
       setError('Failed to create account');
     }
   };
 
-  // Show modal message for successful signup or already registered
   if (modalMessage) {
     return (
-      <Card className="w-full max-w-md mx-auto">
+      <Card className="w-full max-w-md mx-auto border-0 shadow-none">
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-bold text-center">
             {modalMessage.includes('Verification') ? 'Check Your Email' : 'Account Status'}
@@ -66,7 +66,7 @@ export const SignupForm: React.FC<SignupFormProps> = ({ onSwitchToLogin }) => {
               {modalMessage}
             </AlertDescription>
           </Alert>
-          <Button onClick={onSwitchToLogin} className="w-full mt-4">
+          <Button onClick={onSwitchToLogin} className="w-full bg-secondary hover:bg-secondary/80 text-white mt-4">
             Go to Login
           </Button>
         </CardContent>
@@ -75,7 +75,7 @@ export const SignupForm: React.FC<SignupFormProps> = ({ onSwitchToLogin }) => {
   }
 
   return (
-    <Card className="w-full max-w-md mx-auto">
+    <Card className="w-full max-w-md mx-auto border-0 shadow-none">
       <CardHeader className="space-y-1">
         <CardTitle className="text-2xl font-bold text-center">Create account</CardTitle>
         <CardDescription className="text-center">
@@ -154,7 +154,7 @@ export const SignupForm: React.FC<SignupFormProps> = ({ onSwitchToLogin }) => {
             </div>
           </div>
 
-          <Button type="submit" className="w-full" disabled={loading}>
+          <Button type="submit" className="w-full bg-secondary hover:bg-secondary/80 text-white" disabled={loading}>
             {loading ? 'Creating account...' : 'Create Account'}
           </Button>
         </form>
@@ -164,7 +164,7 @@ export const SignupForm: React.FC<SignupFormProps> = ({ onSwitchToLogin }) => {
           <button
             type="button"
             onClick={onSwitchToLogin}
-            className="text-primary hover:underline font-medium"
+            className="text-secondary hover:underline font-medium"
           >
             Sign in
           </button>

@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -5,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/contexts/AuthContext';
-import { Mail, Lock, Fingerprint, HelpCircle } from 'lucide-react';
+import { Mail, Lock, HelpCircle } from 'lucide-react';
 
 interface LoginFormProps {
   onSwitchToSignup: () => void;
@@ -16,7 +17,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup, onSwitch
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const { login, loginWithPasskey, loading } = useAuth();
+  const { login, loading } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,8 +26,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup, onSwitch
     try {
       await login(email, password);
     } catch (err: any) {
-      console.log('Login error:', err); // Debug log
-      // Check for specific error messages from the backend
+      console.log('Login error:', err);
       if (err.message && err.message.toLowerCase().includes('password')) {
         setError('Wrong password');
       } else if (err.message && err.message.toLowerCase().includes('user not found')) {
@@ -41,17 +41,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup, onSwitch
     }
   };
 
-  const handlePasskeyLogin = async () => {
-    setError('');
-    try {
-      await loginWithPasskey();
-    } catch (err) {
-      setError('Passkey authentication failed');
-    }
-  };
-
   return (
-    <Card className="w-full max-w-md mx-auto">
+    <Card className="w-full max-w-md mx-auto border-0 shadow-none">
       <CardHeader className="space-y-1">
         <CardTitle className="text-2xl font-bold text-center">Welcome back</CardTitle>
         <CardDescription className="text-center">
@@ -102,14 +93,14 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup, onSwitch
             <button
               type="button"
               onClick={onSwitchToForgotPassword}
-              className="text-sm text-primary hover:underline flex items-center gap-1"
+              className="text-sm text-secondary hover:underline flex items-center gap-1"
             >
               <HelpCircle className="h-4 w-4" />
               Forgot Password?
             </button>
           </div>
 
-          <Button type="submit" className="w-full" disabled={loading}>
+          <Button type="submit" className="w-full bg-secondary hover:bg-secondary/80 text-white" disabled={loading}>
             {loading ? 'Signing in...' : 'Sign In'}
           </Button>
         </form>
@@ -119,7 +110,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup, onSwitch
           <button
             type="button"
             onClick={onSwitchToSignup}
-            className="text-primary hover:underline font-medium"
+            className="text-secondary hover:underline font-medium"
           >
             Sign up
           </button>
