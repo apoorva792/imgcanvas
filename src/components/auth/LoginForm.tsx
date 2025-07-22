@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/contexts/AuthContext';
 import { Mail, Lock, HelpCircle } from 'lucide-react';
+import { useNavigate } from "react-router-dom";
 
 interface LoginFormProps {
   onSwitchToSignup: () => void;
@@ -18,6 +19,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup, onSwitch
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const { login, loading } = useAuth();
+  const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,6 +27,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup, onSwitch
 
     try {
       await login(email, password);
+      navigate('/optimize');
     } catch (err: any) {
       console.log('Login error:', err);
       if (err.message && err.message.toLowerCase().includes('password')) {
@@ -67,7 +70,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup, onSwitch
                 placeholder="Enter your email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="pl-10"
+                className="pl-11 h-12 rounded-[10px] border border-gray-200 shadow focus:shadow-md focus:border-purple-500 focus:ring-2 focus:ring-purple-300 transition-all text-base"
                 required
               />
             </div>
@@ -83,13 +86,13 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup, onSwitch
                 placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="pl-10"
+                className="pl-11 h-12 rounded-[10px] border border-gray-200 shadow focus:shadow-md focus:border-purple-500 focus:ring-2 focus:ring-purple-300 transition-all text-base"
                 required
               />
             </div>
           </div>
 
-          <div className="flex justify-end">
+          <div className="flex justify-end -mt-1 mb-1">
             <button
               type="button"
               onClick={onSwitchToForgotPassword}
@@ -100,7 +103,11 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup, onSwitch
             </button>
           </div>
 
-          <Button type="submit" className="w-full bg-secondary hover:bg-secondary/80 text-white" disabled={loading}>
+          <Button
+            type="submit"
+            className="w-full h-12 rounded-[10px] bg-gradient-to-r from-yellow-400 to-orange-400 shadow-md hover:shadow-xl hover:scale-[1.04] hover:brightness-105 transition-all text-white font-semibold text-lg focus:outline-none focus:ring-2 focus:ring-yellow-300 disabled:opacity-60"
+            disabled={loading}
+          >
             {loading ? 'Signing in...' : 'Sign In'}
           </Button>
         </form>

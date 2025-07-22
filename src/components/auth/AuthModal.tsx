@@ -4,7 +4,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { LoginForm } from './LoginForm';
 import { SignupForm } from './SignupForm';
 import { ForgotPasswordForm } from './ForgotPasswordForm';
-import { AnimatedSearchBar } from './AnimatedSearchBar';
+import { TypewriterSearchBar } from './TypewriterSearchBar';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -25,8 +25,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-6xl p-0 border-0 bg-white">
-        <div className="flex min-h-[600px]">
+      <DialogContent className="w-screen h-screen max-w-none p-0 border-0 bg-white flex items-center justify-center">
+        <div className="flex w-full h-full">
           {/* Left side - Auth Form */}
           <div className="w-1/2 p-8 flex items-center justify-center">
             {mode === 'login' ? (
@@ -40,10 +40,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <ForgotPasswordForm onSwitchToLogin={handleSwitchToLogin} />
             )}
           </div>
-          
-          {/* Right side - Clean animated search bar */}
+          {/* Right side - Animated typewriter search bar */}
           <div className="w-1/2 bg-white relative flex items-center justify-center p-8">
-            <AnimatedSearchBar />
+            <TypewriterSearchBar />
           </div>
         </div>
       </DialogContent>

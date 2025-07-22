@@ -16,6 +16,7 @@ import LinkScraper from "./pages/LinkScraper";
 import { WebSocketProvider } from "./contexts/WebSocketContext";
 import { ForgotPasswordForm } from "./components/auth/ForgotPasswordForm";
 import { ResetPasswordForm } from "./components/auth/ForgotPasswordForm";
+import { AuthPage } from "./components/auth/AuthPage";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +29,7 @@ const App = () => (
           <Sonner />
           <BrowserRouter>
             <Routes>
+              <Route path="/login" element={<AuthPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordForm onSwitchToLogin={() => { window.location.href = '/'; }} />} />
               <Route path="/reset-password" element={<ResetPasswordForm onSwitchToLogin={() => { window.location.href = '/'; }} />} />
               <Route path="/" element={

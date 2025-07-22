@@ -10,6 +10,7 @@ import LoadingAnimation from '@/components/LoadingAnimation';
 import ValidationScorecard from '@/components/ValidationScorecard';
 import { listingsApi } from '@/lib/api';
 import { useToast } from '@/components/ui/use-toast';
+import axios from 'axios';
 
 // Utility to extract ASIN from Amazon URL
 function extractASIN(url: string): string | null {
@@ -33,6 +34,7 @@ const LinkScraper: React.FC = () => {
   const [enrichReady, setEnrichReady] = useState(false);
   const [enrichedData, setEnrichedData] = useState<any>(null);
   const [enrichedId, setEnrichedId] = useState<string | null>(null);
+  const [externalLoading, setExternalLoading] = useState(false);
 
   // Sort listings by created_at descending (if available)
   const sortedListings = [...scrapedListings].sort((a, b) => {
@@ -81,7 +83,10 @@ const LinkScraper: React.FC = () => {
     try {
       const result = await listingsApi.scrapeListing(asin);
       const listingRes = await listingsApi.getScrapedListing(result.id);
-      setSelectedListing(listingRes.data);
+      setSelectedListing({
+        ...listingRes.data,
+        bullet_points: listingRes.data.bullet_points || listingRes.data.bullets || listingRes.data.bulletPoints || [],
+      });
       setShowSingleView(true);
       setUrl('');
     } catch (err: any) {
@@ -102,7 +107,10 @@ const LinkScraper: React.FC = () => {
   };
 
   const handleEnrich = async (listing: any) => {
-    setSelectedListing(listing);
+    setSelectedListing({
+      ...listing,
+      bullet_points: listing.bullet_points || listing.bullets || listing.bulletPoints || [],
+    });
     setEnrichLoading(true);
     setEnrichError(null);
     setEnrichReady(false);
@@ -150,19 +158,46 @@ const LinkScraper: React.FC = () => {
   const handleFetchEnriched = async (id?: string) => {
     const targetId = id || enrichedId;
     if (!targetId) return;
-    
     try {
-      const enriched = await listingsApi.getListingById(targetId);
-      const enrichedListing = Array.isArray(enriched) ? enriched[0] : enriched;
-      setEnrichedData(enrichedListing);
+      // Only setShowComparison here, do not setEnrichedData
       setShowComparison(true);
     } catch (err: any) {
       setEnrichError(err.message || 'Still processing, please try again soon.');
     }
   };
 
+  // Fetch improved listing from external endpoint when comparison view is triggered
+  useEffect(() => {
+    const fetchImprovedListing = async () => {
+      if (showComparison && enrichedId) {
+        setExternalLoading(true);
+        try {
+          const response = await axios.get(`https://dk2uo2upmi.execute-api.ap-southeast-2.amazonaws.com/dev/listings/get_listings/${enrichedId}`);
+          const improved = response.data;
+          setEnrichedData({
+            ...improved,
+            bullet_points: Array.isArray(improved.bullet_points) ? improved.bullet_points : [],
+          });
+        } catch (err) {
+          setEnrichError('Failed to fetch improved listing from external endpoint.');
+        } finally {
+          setExternalLoading(false);
+        }
+      }
+    };
+    fetchImprovedListing();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showComparison, enrichedId]);
+
   // Show comparison view
-  if (showComparison && selectedListing && enrichedData) {
+  if (showComparison && selectedListing) {
+    if (externalLoading || !enrichedData) {
+      return (
+        <div className="w-full bg-background min-h-screen px-4 md:px-8 py-6 flex items-center justify-center">
+          <LoadingAnimation message="Loading enhanced listing..." />
+        </div>
+      );
+    }
     return (
       <div className="w-full bg-background min-h-screen px-4 md:px-8 py-6">
         <div className="mb-6">
@@ -171,22 +206,20 @@ const LinkScraper: React.FC = () => {
             Back to Listings
           </Button>
         </div>
-        
         <div className="mb-8">
           <h1 className="text-2xl font-semibold text-foreground mb-2">
             Listing Enhancement Results
           </h1>
           <p className="text-muted-foreground">Compare your original listing with the AI-enhanced version</p>
         </div>
-
         <ListingComparison
           originalTitle={selectedListing.title}
           originalBullets={selectedListing.bullet_points || []}
           originalDescription={selectedListing.description || ''}
           originalImage={selectedListing.image_url || ''}
-          improvedTitle={enrichedData.product_title || enrichedData.title || 'Enhanced Title'}
+          improvedTitle={enrichedData.product_title || ''}
           improvedBullets={enrichedData.bullet_points || []}
-          improvedDescription={enrichedData.description || enrichedData.product_description || ''}
+          improvedDescription={enrichedData.product_description || ''}
           improvedImage={enrichedData.image_url || selectedListing.image_url || ''}
         />
       </div>

@@ -128,20 +128,15 @@ const ListingComparison: React.FC<ListingComparisonProps> = ({
                   className="w-full h-48 object-contain rounded border bg-muted"
                 />
                 <div>
-                  <h3 className="font-semibold text-lg mb-3">
-                    {showDiffs && originalTitle !== improvedTitle ? 
-                      renderDiffText(originalTitle, improvedTitle) : 
-                      improvedTitle
-                    }
-                  </h3>
+                  <h3 className="font-semibold text-lg mb-3"
+                    dangerouslySetInnerHTML={{ __html: improvedTitle }}
+                  />
                   {improvedBullets.length > 0 && (
                     <ul className="space-y-2">
                       {improvedBullets.map((bullet, i) => (
                         <li key={i} className="flex items-start text-sm">
                           <span className="w-1 h-1 bg-foreground rounded-full mt-2 mr-3 flex-shrink-0"></span>
-                          <span className={i >= originalBullets.length && showDiffs ? 'bg-green-100 text-green-800 px-1 rounded' : 'text-muted-foreground'}>
-                            {bullet}
-                          </span>
+                          <span className="text-muted-foreground" dangerouslySetInnerHTML={{ __html: bullet }} />
                         </li>
                       ))}
                     </ul>
@@ -149,12 +144,9 @@ const ListingComparison: React.FC<ListingComparisonProps> = ({
                 </div>
               </div>
               {improvedDescription && (
-                <div className="text-sm text-muted-foreground pt-4 border-t">
-                  {showDiffs && originalDescription !== improvedDescription ? 
-                    renderDiffText(originalDescription, improvedDescription) : 
-                    improvedDescription
-                  }
-                </div>
+                <div className="text-sm text-muted-foreground pt-4 border-t"
+                  dangerouslySetInnerHTML={{ __html: improvedDescription }}
+                />
               )}
             </CardContent>
           </Card>
