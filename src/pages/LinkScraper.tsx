@@ -140,13 +140,9 @@ const LinkScraper: React.FC = () => {
     try {
       const result = await listingsApi.addSingleListing(payload);
       setEnrichedId(result.id);
-      setEnrichReady(true);
       toast({ title: 'Listing enriched successfully', description: 'Fetching enhanced listing...' });
-      
-      // Auto-fetch the enriched listing
-      setTimeout(() => {
-        handleFetchEnriched(result.id);
-      }, 2000);
+      // Immediately show comparison view after enrichment
+      handleFetchEnriched(result.id);
     } catch (err: any) {
       setEnrichError(err.message || 'Failed to enrich listing');
       toast({ title: 'Enhancement failed', description: err.message || 'Failed to enrich listing', variant: 'destructive' });
@@ -172,7 +168,16 @@ const LinkScraper: React.FC = () => {
       if (showComparison && enrichedId) {
         setExternalLoading(true);
         try {
-          const response = await axios.get(`https://dk2uo2upmi.execute-api.ap-southeast-2.amazonaws.com/dev/listings/get_listings/${enrichedId}`);
+          const token = sessionStorage.getItem('access_token');
+          const response = await axios.get(
+            `https://dk2uo2upmi.execute-api.ap-southeast-2.amazonaws.com/dev/listings/get_listings/${enrichedId}`,
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+              },
+            }
+          );
           const improved = response.data;
           setEnrichedData({
             ...improved,

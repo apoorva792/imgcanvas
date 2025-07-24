@@ -4,10 +4,15 @@ import { refreshToken } from '@/lib/auth';
 // Helper function to get auth headers
 const getAuthHeaders = () => {
   const token = sessionStorage.getItem('access_token');
-  return {
+  if (!token) {
+    throw new Error('Not authenticated. Please log in again.');
+  }
+  const headers = {
     'Authorization': `Bearer ${token}`,
     'Content-Type': 'application/json',
   };
+  console.log('getAuthHeaders:', headers);
+  return headers;
 };
 
 // Helper function to handle API responses
@@ -113,8 +118,10 @@ export const listingsApi = {
 
   // Get listing by ID
   getListingById: async (listingId: string) => {
+    const headers = getAuthHeaders();
+    console.log('getListingById headers:', headers);
     const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/get_listings/${listingId}`, {
-      headers: getAuthHeaders(),
+      headers,
     });
     
     return handleResponse(response);
@@ -152,6 +159,9 @@ export const listingsApi = {
   // Add Single Listing (Manual)
   addSingleListing: async (listingData: any) => {
     const token = sessionStorage.getItem('access_token');
+    if (!token) {
+      throw new Error('Not authenticated. Please log in again.');
+    }
     const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/listing`, {
       method: 'POST',
       headers: {
@@ -265,6 +275,9 @@ export const listingsApi = {
   // Get all scraped listings (paginated)
   getAllScrapedListings: async (page: number = 1, pageSize: number = 10) => {
     const token = sessionStorage.getItem('access_token');
+    if (!token) {
+      throw new Error('Not authenticated. Please log in again.');
+    }
     const params = new URLSearchParams({
       page: String(page),
       page_size: String(pageSize),
