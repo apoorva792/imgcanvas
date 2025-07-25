@@ -153,36 +153,40 @@ export const BulkOptimization = () => {
   }, [csvSources, listingMap]);
 
   // Subscribe to WebSocket for task_completed
-  React.useEffect(() => {
-    const unsubscribe = addListener((message) => {
-      console.log('WebSocket message received:', message);
-      if (message.action === 'task_completed' && message.file_id) {
-        // Refresh sources so UI updates immediately
-        refreshSourcesAndMap();
-        // Log all filenames for debugging
-        console.log('Current csvSources:', csvSourcesRef.current.map(s => s.filename));
-        // Try to match file_id to filename
-        let matchedFilename = message.file_id;
-        // If not found, try to match by stripping path or extension
-        if (!csvSourcesRef.current.some(s => s.filename === matchedFilename)) {
-          matchedFilename = csvSourcesRef.current.find(s => s.filename.includes(message.file_id))?.filename || message.file_id;
-        }
-        console.log('Matched filename for update:', matchedFilename);
-        // Mark the file as completed in fileProgress
+ React.useEffect(() => {
+  const unsubscribe = addListener(async (message) => {
+    console.log('WebSocket message received:', message);
+
+    if (message.action === 'task_completed' && message.file_id) {
+      // Refresh sources and get new map
+      const newMap = await refreshSourcesAndMap();
+
+      // Try to find the matching filename for the file_id
+      let matchedFilename = Object.keys(newMap).find(filename =>
+        newMap[filename].includes(message.file_id)
+      ) || message.file_id;
+
+      console.log('Matched filename for update:', matchedFilename);
+
+      try {
+        // Fetch latest status from server
+        const status = await listingsApi.getFileStatus(matchedFilename, message.file_id);
+
         setFileProgress((prev) => ({
           ...prev,
-          [matchedFilename]: {
-            ...(prev[matchedFilename] || {}),
-            status: 'completed',
-            processed: (prev[matchedFilename]?.total || 1),
-            total: (prev[matchedFilename]?.total || 1),
-          },
+          [matchedFilename]: status,
         }));
-        console.log('Updated fileProgress:', matchedFilename, fileProgressRef.current[matchedFilename]);
+
+        console.log('Updated fileProgress:', matchedFilename, status);
+      } catch (error) {
+        console.error('Failed   to fetch file status after task_completed:', error);
       }
-    });
-    return unsubscribe;
-  }, [addListener]);
+    }
+  });
+
+  return unsubscribe;
+}, [addListener]);
+
 
   const processFile = async () => {
     if (!file) return;
