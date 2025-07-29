@@ -26,22 +26,42 @@ const handleResponse = async (response: Response) => {
 
 // Fetch wrapper that retries once on 401 by refreshing token
 const fetchWithAuthRetry = async (input: RequestInfo, init?: RequestInit, retry = true): Promise<Response> => {
-  let response = await fetch(input, init);
-  if (response.status === 401 && retry) {
-    try {
-      await refreshToken();
-      // Update Authorization header with new token
-      const token = sessionStorage.getItem('access_token');
-      if (init && init.headers) {
-        (init.headers as any)['Authorization'] = `Bearer ${token}`;
+  // Create an AbortController for timeout
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), API_CONFIG.TIMEOUT);
+
+  try {
+    // Add the abort signal to the request
+    const requestInit = {
+      ...init,
+      signal: controller.signal,
+    };
+
+    let response = await fetch(input, requestInit);
+    clearTimeout(timeoutId);
+
+    if (response.status === 401 && retry) {
+      try {
+        await refreshToken();
+        // Update Authorization header with new token
+        const token = sessionStorage.getItem('access_token');
+        if (requestInit && requestInit.headers) {
+          (requestInit.headers as any)['Authorization'] = `Bearer ${token}`;
+        }
+        response = await fetch(input, requestInit);
+      } catch {
+        sessionStorage.clear();
+        throw new Error('Session expired. Please log in again.');
       }
-      response = await fetch(input, init);
-    } catch {
-      sessionStorage.clear();
-      throw new Error('Session expired. Please log in again.');
     }
+    return response;
+  } catch (error) {
+    clearTimeout(timeoutId);
+    if (error instanceof Error && error.name === 'AbortError') {
+      throw new Error(`Request timed out after ${API_CONFIG.TIMEOUT / 1000} seconds`);
+    }
+    throw error;
   }
-  return response;
 };
 
 // Listings API service

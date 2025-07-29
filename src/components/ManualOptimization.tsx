@@ -59,13 +59,10 @@ export const ManualOptimization = () => {
   // Step 1: Submit title/description to backend
   const handleEnrich = async () => {
     if (!productTitle.trim() || !productDescription.trim()) {
-      toast({
-        title: 'Missing information',
-        description: 'Please provide both product title and description.',
-        variant: 'destructive',
-      });
+      toast({ title: 'Error', description: 'Please fill in both title and description', variant: 'destructive' });
       return;
     }
+
     setIsLoading(true);
     try {
       // Build the request body as specified
@@ -78,12 +75,30 @@ export const ManualOptimization = () => {
       };
       
       console.log('Uploading single listing with data:', requestBody);
-      const response = await listingsApi.addSingleListing(requestBody);
+      
+      // Add timeout handling and better error messages
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('Request timed out. Please try again.')), 30000);
+      });
+      
+      const apiPromise = listingsApi.addSingleListing(requestBody);
+      
+      const response = await Promise.race([apiPromise, timeoutPromise]);
+      
       setListingId(response.id);
       setStep(2);
       toast({ title: 'Listing submitted!', description: response.message });
     } catch (error: any) {
-      toast({ title: 'Error', description: error.message, variant: 'destructive' });
+      console.error('Enrich error:', error);
+      let errorMessage = error.message;
+      
+      if (error.message.includes('timeout')) {
+        errorMessage = 'The request took too long. The server might be busy. Please try again in a few minutes.';
+      } else if (error.message.includes('Failed to fetch')) {
+        errorMessage = 'Network error. Please check your connection and try again.';
+      }
+      
+      toast({ title: 'Error', description: errorMessage, variant: 'destructive' });
     } finally {
       setIsLoading(false);
     }
@@ -300,9 +315,24 @@ export const ManualOptimization = () => {
                 disabled={isLoading}
                 className="px-10 py-3 text-lg font-semibold rounded-lg shadow transition-all bg-blue-600 hover:bg-blue-700 focus:ring-2 focus:ring-blue-400 text-white disabled:opacity-60"
               >
-                {isLoading ? 'Submitting...' : 'Enrich Listing'}
+                {isLoading ? (
+                  <div className="flex items-center gap-2">
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                    <span>Processing...</span>
+                  </div>
+                ) : (
+                  'Enrich Listing'
+                )}
               </Button>
             </div>
+            {isLoading && (
+              <div className="text-center mt-4">
+                <p className="text-sm text-gray-600 mb-2">This may take up to 30 seconds...</p>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div className="bg-blue-600 h-2 rounded-full animate-pulse" style={{ width: '100%' }}></div>
+                </div>
+              </div>
+            )}
           </div>
         </motion.div>
       )}

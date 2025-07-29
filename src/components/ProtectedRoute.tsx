@@ -1,7 +1,6 @@
 
 import React from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { AuthModal } from '@/components/auth/AuthModal';
 import { Navigate } from "react-router-dom";
 
 interface ProtectedRouteProps {
