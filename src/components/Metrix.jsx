@@ -79,7 +79,7 @@ export default function Metrix() {
             <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
               Real Impact in Real Time
             </h2>
-            <p className="text-lg sm:text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+            <p className="text-xl sm:text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
               Customers depend on our platform to handle more data analysis than any other
               Amazon scraping engine, delivering insights at unprecedented scale.
             </p>
@@ -141,7 +141,7 @@ export default function Metrix() {
             transition={{ duration: 0.5, delay: 0.4 }}
             className="text-center"
           >
-            <button className="group relative inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-orange-500 to-orange-600 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 overflow-hidden">
+            {/* <button className="group relative inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-orange-500 to-orange-600 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 overflow-hidden">
               <span className="absolute inset-0 bg-gradient-to-r from-orange-600 to-orange-700 opacity-0 group-hover:opacity-100 transition-opacity duration-200"></span>
               <span className="relative flex items-center space-x-2">
                 <span>Contact Us</span>
@@ -154,7 +154,7 @@ export default function Metrix() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
               </span>
-            </button>
+            </button> */}
           </motion.div>
         </div>
       </div>

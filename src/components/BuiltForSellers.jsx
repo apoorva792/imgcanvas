@@ -339,7 +339,7 @@ export default function BuiltForSellers() {
   };
 
   return (
-    <section ref={sectionRef} className="py-12 sm:py-16 lg:py-20 xl:py-24 bg-gray-50 overflow-hidden">
+    <section ref={sectionRef} className="py-10 sm:py-12 lg:py-16 xl:py-24 bg-gray-50 overflow-hidden">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
         {/* Header */}
         <div className="text-center mb-12 sm:mb-16">
@@ -351,12 +351,12 @@ export default function BuiltForSellers() {
           <h2 className={`text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold text-gray-900 mb-4 sm:mb-6 transition-all duration-1000 ${isVisible ? 'animate-slideInUp' : 'opacity-0 translate-y-8'}`} style={{ animationDelay: '0.2s' }}>
             <span className="inline-block">Powerful Features,</span>{' '}
             <span className="inline-block text-orange-500 relative">
-              What Alister Does Best
+              What aLister Does Best
               <div className="absolute -bottom-1 sm:-bottom-2 left-0 w-full h-2 sm:h-3 bg-orange-200 -skew-x-12 -z-10 animate-expandWidth" style={{ animationDelay: '0.8s' }}></div>
             </span>
           </h2>
           
-          <p className={`text-base sm:text-lg lg:text-xl text-gray-600 max-w-3xl mx-auto transition-all duration-1000 ${isVisible ? 'animate-fadeInUp' : 'opacity-0 translate-y-4'}`} style={{ animationDelay: '0.4s' }}>
+          <p className={`text-base sm:text-xl lg:text-2xl text-gray-600 py-2 max-w-3xl mx-auto transition-all duration-1000 ${isVisible ? 'animate-fadeInUp' : 'opacity-0 translate-y-4'}`} style={{ animationDelay: '0.4s' }}>
             Built for growth-stage sellers who move fast.
           </p>
         </div>
@@ -386,13 +386,14 @@ export default function BuiltForSellers() {
                 <div className="absolute inset-0 bg-gradient-to-br from-white to-gray-50 rounded-2xl animate-float" style={{ animationDelay: `${index * 0.5}s` }}></div>
                 
                 {/* Video Placeholder */}
-                <div className="relative mb-4 sm:mb-6 z-10">
+                {/* <div className="relative mb-4 sm:mb-6 z-10">
                   <VideoPlaceholder 
                     type={feature.videoPlaceholder} 
                     isHovered={hoveredCard === index}
                     gradient={feature.gradient}
                   />
-                </div>
+                </div> */}
+
 
                 {/* Content */}
                 <div className="relative space-y-3 sm:space-y-4 z-10">
@@ -429,9 +430,9 @@ export default function BuiltForSellers() {
 
         {/* Bottom CTA */}
         <div className={`text-center mt-12 sm:mt-16 transition-all duration-1000 ${isVisible ? 'animate-fadeInUp' : 'opacity-0 translate-y-8'}`} style={{ animationDelay: '1.2s' }}>
-          <p className="text-sm sm:text-base text-gray-600 mb-4 sm:mb-6">
+          {/* <p className="text-sm sm:text-base text-gray-600 mb-4 sm:mb-6">
             Our new feature helps you export your data in desired formats.
-          </p>
+          </p> */}
           <button className="group bg-orange-500 hover:bg-orange-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-orange-500/25 animate-pulse hover:animate-none">
             Try All Features
             <Zap className="inline-block ml-2 w-4 h-4 sm:w-5 sm:h-5 group-hover:rotate-12 transition-transform duration-300" />

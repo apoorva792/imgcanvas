@@ -117,18 +117,18 @@ export default function AlisterHeroSection() {
 
                         <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold leading-tight text-gray-900">
                             <span className={`inline-block ${isVisible ? 'animate-slideInLeft' : 'opacity-0 -translate-x-full'}`}>
-                                AI-Powered Listings
+                                Create Winning  
                             </span>
                             <br />
                             <span className={`inline-block ${isVisible ? 'animate-slideInLeft' : 'opacity-0 -translate-x-full'}`} style={{ animationDelay: '0.3s' }}>
-                                Optimized in
+                                Amazon Listings
                             </span>
 
                             <span className="inline-block w-2 sm:w-3"></span> {/* <- spacer between spans */}
 
                             <span className="text-orange-500 relative inline-block">
                                 <span className={`${isVisible ? 'animate-typeWriter' : 'opacity-0'}`} style={{ animationDelay: '0.6s' }}>
-                                     Seconds.
+                                     10x Faster with AI
                                 </span>
                                 <div
                                     className={`absolute -bottom-1 sm:-bottom-2 left-0 w-full h-2 sm:h-3 bg-orange-200 -skew-x-12 -z-10 ${isVisible ? 'animate-expandWidth' : 'w-0'}`}
@@ -141,7 +141,7 @@ export default function AlisterHeroSection() {
                         <p className={`text-base sm:text-lg text-gray-600 leading-relaxed max-w-lg ${isVisible ? 'animate-fadeInUp' : 'opacity-0 translate-y-8'}`} style={{ animationDelay: '0.9s' }}>
                             <span className={`inline-block ${isVisible ? 'animate-fadeInWord' : 'opacity-0'}`} style={{ animationDelay: '1.0s' }}>Create high-converting</span>{' '}
                             <span className={`inline-block ${isVisible ? 'animate-fadeInWord' : 'opacity-0'}`} style={{ animationDelay: '1.1s' }}> Amazon listings</span>{' '}
-                            <span className={`inline-block ${isVisible ? 'animate-fadeInWord' : 'opacity-0'}`} style={{ animationDelay: '1.2s' }}>with Alister.</span>{' '}
+                            <span className={`inline-block ${isVisible ? 'animate-fadeInWord' : 'opacity-0'}`} style={{ animationDelay: '1.2s' }}>with aLister.</span>{' '}
                             <span className={`inline-block ${isVisible ? 'animate-fadeInWord' : 'opacity-0'}`} style={{ animationDelay: '1.3s' }}> From product</span>{' '}
                             <span className={`inline-block ${isVisible ? 'animate-fadeInWord' : 'opacity-0'}`} style={{ animationDelay: '1.4s' }}>data to A9</span>{' '}
                             <span className={`inline-block ${isVisible ? 'animate-fadeInWord' : 'opacity-0'}`} style={{ animationDelay: '1.5s' }}>Search-rich titles,</span>{' '}
@@ -180,12 +180,12 @@ export default function AlisterHeroSection() {
                         {/* Action Buttons */}
                         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
                             <button className="group bg-orange-500 hover:bg-orange-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-orange-500/25 text-sm sm:text-base" onClick={()=>{navigate("/app/optimize")}}>
-                                 Generate Listing 
+                                 Try aLister For Free
                                 <ArrowRight className="inline-block ml-2 w-4 sm:w-5 h-4 sm:h-5 group-hover:translate-x-1 transition-transform" />
                             </button>
                             <button className="group border-2 border-gray-300 hover:border-orange-300 text-gray-700 hover:text-orange-600 px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 hover:bg-orange-50 flex items-center justify-center text-sm sm:text-base">
                                 <Play className="w-3 sm:w-4 h-3 sm:h-4 mr-2" />
-                                 Watch Demo
+                                  Book A Demo
                                 <ArrowRight className="inline-block ml-2 w-4 sm:w-5 h-4 sm:h-5 group-hover:translate-x-1 transition-transform" />
                             </button>
                         </div>
@@ -245,13 +245,13 @@ export default function AlisterHeroSection() {
 
                             {/* Main Metric */}
                             <div className="mb-6 sm:mb-8">
-                                <div className="flex items-baseline space-x-2 mb-2">
+                                {/* <div className="flex items-baseline space-x-2 mb-2">
                                     <span className="text-gray-500 text-xs sm:text-sm">Reviews</span>
                                     <span className="text-green-500 text-xs sm:text-sm font-medium flex items-center">
                                         <TrendingUp className="w-3 h-3 mr-1" />
                                         +18.5%
                                     </span>
-                                </div>
+                                </div> */}
                                 <div className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 mb-1">
                                     {animatedValue.toLocaleString()}
                                 </div>
@@ -304,7 +304,7 @@ export default function AlisterHeroSection() {
                         </div>
 
                         {/* Floating Stats Cards - Hidden on mobile */}
-                        <div className="hidden sm:block absolute -top-2 lg:-top-4 -right-2 lg:-right-4 bg-white rounded-xl lg:rounded-2xl p-3 lg:p-4 shadow-xl border border-gray-100 animate-bounce">
+                        {/* <div className="hidden sm:block absolute -top-2 lg:-top-4 -right-2 lg:-right-4 bg-white rounded-xl lg:rounded-2xl p-3 lg:p-4 shadow-xl border border-gray-100 animate-bounce">
                             <div className="flex items-center space-x-2 lg:space-x-3">
                                 <div className="w-8 lg:w-10 h-8 lg:h-10 bg-green-100 rounded-lg flex items-center justify-center">
                                     <TrendingUp className="w-4 lg:w-5 h-4 lg:h-5 text-green-600" />
@@ -314,9 +314,9 @@ export default function AlisterHeroSection() {
                                     <p className="text-gray-900 font-bold text-sm lg:text-lg">98.5%</p>
                                 </div>
                             </div>
-                        </div>
+                        </div> */}
 
-                        <div className="hidden sm:block absolute -bottom-4 lg:-bottom-6 -left-4 lg:-left-6 bg-white rounded-xl lg:rounded-2xl p-3 lg:p-4 shadow-xl border border-gray-100 animate-pulse">
+                        {/* <div className="hidden sm:block absolute -bottom-4 lg:-bottom-6 -left-4 lg:-left-6 bg-white rounded-xl lg:rounded-2xl p-3 lg:p-4 shadow-xl border border-gray-100 animate-pulse">
                             <div className="flex items-center space-x-2 lg:space-x-3">
                                 <div className="w-8 lg:w-10 h-8 lg:h-10 bg-blue-100 rounded-lg flex items-center justify-center">
                                     <FileText className="w-4 lg:w-5 h-4 lg:h-5 text-blue-600" />
@@ -326,7 +326,7 @@ export default function AlisterHeroSection() {
                                     <p className="text-gray-900 font-bold text-sm lg:text-lg">20K+</p>
                                 </div>
                             </div>
-                        </div>
+                        </div> */}
 
                         {/* Functional Side Navigation Icons */}
                     </div>

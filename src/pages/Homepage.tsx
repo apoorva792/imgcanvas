@@ -11,13 +11,15 @@ import { Header } from '@/components/Header'
 const Homepage = () => {
     return (
         <div>
-            <Header/>
+            {/* <Header/> */}
+            {/* <NavbarSection/> */}
+            <Navbar/>
             <HeroSection />
             <BuiltForSellers />
             <Metrix />
             <Features />
             <FAQ />
-            <HIWVideo />
+            {/* <HIWVideo /> */}
         </div>
     )
 }
