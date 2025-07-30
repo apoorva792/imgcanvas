@@ -4,7 +4,7 @@ export const API_CONFIG = {
   BASE_URL: import.meta.env.VITE_API_URL || (() => {
     throw new Error('VITE_API_URL environment variable is required. Please set it in your .env file.');
   })(),
-  TIMEOUT: 30000, // 30 seconds
+  TIMEOUT: 120000, // 2 minutes - increased for AI processing
 };
 
 // App Configuration

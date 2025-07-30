@@ -27,7 +27,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup, onSwitch
 
     try {
       await login(email, password);
-      navigate('/optimize');
+      navigate('/app/optimize');
     } catch (err: any) {
       console.log('Login error:', err);
       if (err.message && err.message.toLowerCase().includes('password')) {
