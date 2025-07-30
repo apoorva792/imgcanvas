@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Zap, Key, TrendingUp, Brain, Globe, BarChart3, Play, Pause } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 export default function BuiltForSellers() {
   const [isVisible, setIsVisible] = useState(false);
@@ -7,6 +8,7 @@ export default function BuiltForSellers() {
   const [animatedCards, setAnimatedCards] = useState(new Set());
   const sectionRef = useRef(null);
   const cardRefs = useRef([]);
+  const navigate = useNavigate();
 
   const features = [
     {
@@ -433,7 +435,7 @@ export default function BuiltForSellers() {
           {/* <p className="text-sm sm:text-base text-gray-600 mb-4 sm:mb-6">
             Our new feature helps you export your data in desired formats.
           </p> */}
-          <button className="group bg-orange-500 hover:bg-orange-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-orange-500/25 animate-pulse hover:animate-none">
+          <button className="group bg-orange-500 hover:bg-orange-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-orange-500/25 animate-pulse hover:animate-none" onClick={()=>{navigate("/app")}}>
             Try All Features
             <Zap className="inline-block ml-2 w-4 h-4 sm:w-5 sm:h-5 group-hover:rotate-12 transition-transform duration-300" />
           </button>
