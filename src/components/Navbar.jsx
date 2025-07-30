@@ -10,9 +10,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useNavigate } from 'react-router-dom';
 
 const Navbar = () => {
 const { user, logout } = useAuth();
+const navigate= useNavigate()
 
   return (
     <header className="bg-white border-b border-gray-200 px-6 py-4">
@@ -29,7 +31,7 @@ const { user, logout } = useAuth();
             <Settings className="h-4 w-4" />
           </Button> */}
           {!user&&            
-          <button className="bg-gradient-to-r from-orange-500 to-yellow-400 text-white px-6 py-2 rounded-lg hover:from-orange-600 hover:to-yellow-500 transition-all duration-200 shadow-md hover:shadow-lg">
+          <button className="bg-gradient-to-r from-orange-500 to-yellow-400 text-white px-6 py-2 rounded-lg hover:from-orange-600 hover:to-yellow-500 transition-all duration-200 shadow-md hover:shadow-lg" onClick={()=>{navigate("/login")}}>
               SignUp/Start Free Trial
             </button>}
           
