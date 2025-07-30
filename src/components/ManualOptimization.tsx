@@ -76,14 +76,7 @@ export const ManualOptimization = () => {
       
       console.log('Uploading single listing with data:', requestBody);
       
-      // Add timeout handling and better error messages
-      const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => reject(new Error('Request timed out. Please try again.')), 30000);
-      });
-      
-      const apiPromise = listingsApi.addSingleListing(requestBody);
-      
-      const response = await Promise.race([apiPromise, timeoutPromise]);
+      const response = await listingsApi.addSingleListing(requestBody);
       
       setListingId(response.id);
       setStep(2);
