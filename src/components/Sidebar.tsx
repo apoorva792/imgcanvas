@@ -14,11 +14,11 @@ import { cn } from '@/lib/utils';
 
 const navigation = [
   { name: 'Dashboard (Coming Soon)', href: '/', icon: LayoutDashboard },
-  { name: 'Optimize Listings', href: '/optimize', icon: Zap },
-  { name: 'Upload Reports', href: '/reports', icon: Upload },
-  { name: 'Compare Reports', href: '/compare', icon: GitCompare },
-  { name: 'Amazon Link Scraper', href: '/link-scraper', icon: LinkIcon },
-  { name: 'SP-API (Coming Soon)', href: '/sp-api', icon: Settings },
+  { name: 'Optimize Listings', href: '/app/optimize', icon: Zap },
+  { name: 'Upload Reports', href: '/app/reports', icon: Upload },
+  { name: 'Compare Reports', href: '/app/compare', icon: GitCompare },
+  { name: 'Amazon Link Scraper', href: '/app/link-scraper', icon: LinkIcon },
+  { name: 'SP-API (Coming Soon)', href: '/app/sp-api', icon: Settings },
 ];
 
 export const Sidebar = ({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) => {
