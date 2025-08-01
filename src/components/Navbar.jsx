@@ -35,7 +35,7 @@ const navigate= useNavigate()
               SignUp/Start Free Trial
             </button>}
           
-          <DropdownMenu>
+          {/* <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="flex items-center space-x-2">
                 <User className="h-4 w-4" />
@@ -62,7 +62,7 @@ const navigate= useNavigate()
                 Sign out
               </DropdownMenuItem>
             </DropdownMenuContent>
-          </DropdownMenu>
+          </DropdownMenu> */}
         </div>
       </div>
     </header>
