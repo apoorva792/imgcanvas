@@ -94,24 +94,7 @@ const extractFileIdFromKey = (fileKey: string) => {
   return parts[parts.length - 1];
 };
 
-/**
- * BulkOptimization Component
- * 
- * FIXED BUGS:
- * 1. ✅ Next/prev navigation bug - Now uses memoized filteredListings consistently
- * 2. ✅ Bullet points editing/saving mismatch - Proper HTML stripping and normalization
- * 3. ✅ stripHtml() mutation during edit - Consistent data handling
- * 4. ✅ fileProgress initialization issues - Added latest status checks
- * 5. ✅ downloadCsvByFilename re-finding fileId - Uses existing listingMap
- * 6. ✅ renderRedHighlights coverage - Enhanced to handle multiple red color formats
- * 7. ✅ Navigation data freshness - Now fetches fresh data on Next/Prev navigation
- * 
- * IMPROVEMENTS:
- * 1. ✅ Normalized listing structure on load
- * 2. ✅ Used useMemo for filtered listings performance
- * 3. ✅ Better error handling and user feedback
- * 4. ✅ Added loading states for navigation
- */
+
 export const BulkOptimization = () => {
   const [file, setFile] = useState<File | null>(null);
   const [fakeProgressMap, setFakeProgressMap] = React.useState<Record<string, number>>({});
@@ -187,7 +170,6 @@ export const BulkOptimization = () => {
 
   // Combine both API responses into a single mapping function
   const refreshSourcesAndMap = async () => {
-<<<<<<< HEAD
     try {
       console.log('Fetching CSV sources...');
       const sourcesResp = await listingsApi.getCsvSources();
@@ -225,7 +207,6 @@ export const BulkOptimization = () => {
       console.error('Error in refreshSourcesAndMap:', error);
       return {};
     }
-=======
     const sourcesResp = await listingsApi.getCsvSources();
     const listingsResp = await listingsApi.getAllListings();
     // Build a robust map here using both responses
@@ -252,7 +233,6 @@ export const BulkOptimization = () => {
     setCsvSources(sourcesResp.sources);
     setListingMap(map);
     return map;
->>>>>>> Surya-test
   };
 
   // Load CSV sources on component mount
@@ -1180,19 +1160,11 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                     <span className="text-sm text-gray-500">
                       {currentListingIndex + 1} of {filteredListings.length}
                     </span>
-<<<<<<< HEAD
-                                         <Button 
-                       type="button" 
-                       variant="outline" 
-                       onClick={handleNextListing}
-                      disabled={currentListingIndex >= filteredListings.length - 1 || isNavigating}
-=======
                     <Button
                       type="button"
                       variant="outline"
                       onClick={handleNextListing}
-                      disabled={currentListingIndex >= getFilteredListings().length - 1}
->>>>>>> Surya-test
+                      disabled={currentListingIndex >= filteredListings.length - 1 || isNavigating}
                       className="flex items-center gap-2"
                     >
                       {isNavigating ? 'Loading...' : 'Next'}
