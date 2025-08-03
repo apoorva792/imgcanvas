@@ -176,7 +176,7 @@ export default function AlisterHeroSection() {
 
                         {/* Action Buttons */}
                         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-                            <button className="group bg-orange-500 hover:bg-orange-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-orange-500/25 text-sm sm:text-base" onClick={()=>{navigate("/app/optimize")}}>
+                            <button className="group bg-orange-500 hover:bg-orange-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-orange-500/25 text-sm sm:text-base" onClick={()=>{navigate("/app/dashboard")}}>
                                  Try aLister For Free
                                 <ArrowRight className="inline-block ml-2 w-4 sm:w-5 h-4 sm:h-5 group-hover:translate-x-1 transition-transform" />
                             </button>
@@ -333,7 +333,7 @@ export default function AlisterHeroSection() {
                 </div>
 
                 {/* Mobile Stats Cards - Shown only on mobile */}
-                <div className="grid grid-cols-2 gap-4 mt-8 sm:hidden">
+                {/* <div className="grid grid-cols-2 gap-4 mt-8 sm:hidden">
                     <div className="bg-white rounded-xl p-4 shadow-lg border border-gray-100">
                         <div className="flex items-center space-x-3">
                             <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
@@ -356,7 +356,7 @@ export default function AlisterHeroSection() {
                             </div>
                         </div>
                     </div>
-                </div>
+                </div> */}
             </div>
 
             <style jsx>{`

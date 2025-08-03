@@ -18,6 +18,8 @@ import { ForgotPasswordForm } from "./components/auth/ForgotPasswordForm";
 import { ResetPasswordForm } from "./components/auth/ForgotPasswordForm";
 import { AuthPage } from "./components/auth/AuthPage";
 import Homepage from "./pages/Homepage";
+import './index.css'; // or 'globals.css'
+
 
 const queryClient = new QueryClient();
 
@@ -40,7 +42,7 @@ const App = () => (
                   <Layout />
                 </ProtectedRoute>
               }>
-                <Route index element={<Dashboard />} />
+                <Route path="dashboard" element={<Dashboard />} />
                 <Route path="optimize" element={<OptimizeListings />} />
                 <Route path="reports" element={<BusinessReports />} />
                 <Route path="compare" element={<CompareReports />} />

@@ -12,6 +12,7 @@ import TextareaAutosize from 'react-textarea-autosize';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { motion } from 'framer-motion';
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '@/components/ui/carousel';
+import ValidationScorecard from './ValidationScorecard';
 
 interface Listing {
   _id: string;
@@ -29,7 +30,7 @@ export const ManualOptimization = () => {
   const [productDescription, setProductDescription] = useState('');
   const [sku, setSku] = useState('');
   const [asin, setAsin] = useState('');
-  const [listingId, setListingId] = useState<string | null>(null);
+  const [listingId, setListingId] = useState<any | null>(null);
   const [listing, setListing] = useState<Listing | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
@@ -73,35 +74,12 @@ export const ManualOptimization = () => {
         description: productDescription,
         raw_csv_source: null,
       };
-      
-      console.log('Uploading single listing with data:', requestBody);
-      
-      const response = await listingsApi.addSingleListing(requestBody);
-      
-      setListingId(response.id);
-      setStep(2);
-      toast({ title: 'Listing submitted!', description: response.message });
-    } catch (error: any) {
-      console.error('Enrich error:', error);
-      let errorMessage = error.message;
-      
-      if (error.message.includes('timeout')) {
-        errorMessage = 'The request took too long. The server might be busy. Please try again in a few minutes.';
-      } else if (error.message.includes('Failed to fetch')) {
-        errorMessage = 'Network error. Please check your connection and try again.';
-      }
-      
-      toast({ title: 'Error', description: errorMessage, variant: 'destructive' });
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
-  // Step 2: Fetch enriched listing and show keywords
-  const fetchEnrichedListing = async () => {
-    if (!listingId) return;
-    setIsLoading(true);
-    try {
+      console.log('Uploading single listing with data:', requestBody);
+
+      const response = await listingsApi.addSingleListing(requestBody);
+
+      setListingId(response.id);
       const data = await listingsApi.getListingById(listingId);
       const enriched = Array.isArray(data) ? data[0] : data;
       setListing({
@@ -113,7 +91,30 @@ export const ManualOptimization = () => {
         keywords_list: Array.isArray(enriched.keywords_list) ? enriched.keywords_list : [],
         processing: enriched.processing,
       });
-      setStep(3);
+      setStep(2);
+      toast({ title: 'Listing submitted!', description: response.message });
+    } catch (error: any) {
+      console.error('Enrich error:', error);
+      let errorMessage = error.message;
+
+      if (error.message.includes('timeout')) {
+        errorMessage = 'The request took too long. The server might be busy. Please try again in a few minutes.';
+      } else if (error.message.includes('Failed to fetch')) {
+        errorMessage = 'Network error. Please check your connection and try again.';
+      }
+
+      toast({ title: 'Error', description: errorMessage, variant: 'destructive' });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Step 2: Fetch enriched listing and show keywords
+  const fetchEnrichedListing = async () => {
+    if (!listingId) return;
+    setIsLoading(true);
+    try {
+
     } catch (error: any) {
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
     } finally {
@@ -123,7 +124,15 @@ export const ManualOptimization = () => {
 
   // Step 3: Save updated listing
   const handleSave = async () => {
-    if (!listingId || !listing) return;
+    if (!listingId ) 
+      {
+        console.log("missing the listing ID ")
+        return;
+      }
+    else if(!listing){
+      console.log("missing Listing data")
+      return;
+    }
     setIsLoading(true);
     try {
       // Format bullet points as individual fields (only include non-empty ones)
@@ -161,7 +170,7 @@ export const ManualOptimization = () => {
     const csvContent = [
       'Field,Content',
       `Title,"${listing.product_title}"`,
-      ...[0,1,2,3,4].map(i => `Bullet ${i+1},"${listing.bullet_points[i] || ''}"`),
+      ...[0, 1, 2, 3, 4].map(i => `Bullet ${i + 1},"${listing.bullet_points[i] || ''}"`),
       `Description,"${listing.product_description}"`,
       `Backend Terms,"${listing.backend_search_terms}"`
     ].join('\n');
@@ -217,25 +226,70 @@ export const ManualOptimization = () => {
   const visibleListings = sortedManualListings.slice(0, visibleManualCount);
   const hasMoreListings = sortedManualListings.length > visibleManualCount;
 
+  const [progress, setProgress] = React.useState(0);
+  React.useEffect(() => {
+    if (isLoading) {
+      setProgress(0);
+      const interval = setInterval(() => {
+        setProgress(prev => {
+          if (prev >= 95) return prev;
+          return prev + 1;
+        });
+      }, 200);
+
+      return () => clearInterval(interval);
+    } else {
+      setProgress(100);
+    }
+  }, [isLoading]);
+
+  const handleOpenListingAsStep = async (listing: any) => {
+    if (!listing?._id) return;
+
+    setIsLoading(true);
+    setListingId(listing._id)
+    try {
+      const data = await listingsApi.getListingById(listing._id);
+      console.log(data)
+      const enriched = data
+      setListing({
+        _id: enriched._id,
+        product_title: enriched.product_title || '',
+        product_description: enriched.product_description || '',
+        bullet_points: Array.isArray(enriched.bullet_points) ? enriched.bullet_points : [],
+        backend_search_terms: enriched.backend_search_terms || '',
+        keywords_list: Array.isArray(enriched.keywords_list) ? enriched.keywords_list : [],
+        processing: enriched.processing,
+      });
+      setListingId(enriched._id)
+      console.log(listingId)
+      setStep(2);
+    } catch (error: any) {
+      toast({ title: 'Error loading listing', description: error.message, variant: 'destructive' });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="max-w-5xl mx-auto px-2 md:px-0 py-12">
       {/* Stepper */}
       <div className="flex flex-col items-center justify-center mb-12">
         <div className="flex items-center justify-center mb-4">
-          {[1, 2, 3].map((n) => (
+          {[1, 2].map((n) => (
             <React.Fragment key={n}>
-              <div className={`flex flex-col items-center ${step === n ? 'text-blue-600' : 'text-gray-400'}`}> 
+              <div className={`flex flex-col items-center ${step === n ? 'text-blue-600' : 'text-gray-400'}`}>
                 <div className={`w-10 h-10 flex items-center justify-center rounded-full border-2 ${step === n ? 'border-blue-600 bg-blue-50' : 'border-gray-300 bg-white'} font-bold text-lg`}>{n}</div>
                 <span className="text-xs mt-2 font-semibold uppercase tracking-wide">
-                  {n === 1 ? 'Product Info' : n === 2 ? 'Enrich' : 'Review'}
+                  {n === 1 ? 'Product Info' : 'Review'}
                 </span>
               </div>
-              {n !== 3 && <div className="w-16 h-1 bg-gray-200 mx-4 rounded" />}
+              {n !== 2 && <div className="w-16 h-1 bg-gray-200 mx-4 rounded" />}
             </React.Fragment>
           ))}
         </div>
         {/* Step label, visually separated */}
-        <div className="text-muted-foreground text-sm md:text-base font-semibold uppercase tracking-wide mt-2 mb-2 letter-spacing-wider" style={{letterSpacing: '0.08em'}}>Step {step}: {step === 1 ? 'Product Information' : step === 2 ? 'Enrich Listing' : 'Review & Save'}</div>
+        <div className="text-muted-foreground text-sm md:text-base font-semibold uppercase tracking-wide mt-2 mb-2 letter-spacing-wider" style={{ letterSpacing: '0.08em' }}>Step {step}: {step === 1 ? 'Product Information' : step === 2 ? 'Enrich Listing' : 'Review & Save'}</div>
       </div>
 
       {/* Step 1: Product Input */}
@@ -322,16 +376,23 @@ export const ManualOptimization = () => {
               <div className="text-center mt-4">
                 <p className="text-sm text-gray-600 mb-2">This may take up to 30 seconds...</p>
                 <div className="w-full bg-gray-200 rounded-full h-2">
-                  <div className="bg-blue-600 h-2 rounded-full animate-pulse" style={{ width: '100%' }}></div>
+                  <div
+                    className="h-2 rounded-full transition-all duration-300"
+                    style={{
+                      width: `${progress}%`,
+                      backgroundColor: '#fbbd23', // your requested color
+                    }}
+                  />
                 </div>
               </div>
             )}
+
           </div>
         </motion.div>
       )}
 
       {/* Step 2: Show keywords only with Show Keywords button */}
-      {step === 2 && listingId && (
+      {/* {step === 2 && listingId && (
         <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
           <div className="bg-white rounded-2xl shadow-lg p-6 md:p-10 space-y-8 mt-8">
             <div>
@@ -345,15 +406,15 @@ export const ManualOptimization = () => {
             </div>
           </div>
         </motion.div>
-      )}
+      )} */}
 
       {/* Step 3: Show keywords, enriched fields, allow editing */}
-      {step === 3 && listing && (
+      {step === 2 && listing && (
         <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
           <div className="bg-white rounded-2xl shadow-lg p-6 md:p-10 space-y-8 mt-8">
             <div>
               <h2 className="text-2xl font-bold mb-1">Enriched Listing</h2>
-              <div className="text-muted-foreground text-xs uppercase tracking-wide font-semibold mb-4">Step 3: Review & Save</div>
+              <div className="text-muted-foreground text-xs uppercase tracking-wide font-semibold mb-4">Step 2: Review & Save</div>
             </div>
             {/* Tabs for Structured Output and Amazon Preview */}
             <div className="w-full">
@@ -379,11 +440,11 @@ export const ManualOptimization = () => {
                     <div>
                       <label className="text-muted-foreground text-xs uppercase tracking-wide font-semibold mb-2 block">Bullet Points</label>
                       <div className="space-y-2">
-                        {[0,1,2,3,4].map((i) => (
+                        {[0, 1, 2, 3, 4].map((i) => (
                           <div key={i}>
-                            <label htmlFor={`bullet-${i+1}`} className="text-sm text-gray-600">Bullet {i+1}</label>
+                            <label htmlFor={`bullet-${i + 1}`} className="text-sm text-gray-600">Bullet {i + 1}</label>
                             <Textarea
-                              id={`bullet-${i+1}`}
+                              id={`bullet-${i + 1}`}
                               value={listing.bullet_points[i] || ''}
                               onChange={(e) => {
                                 const newBullets = [...listing.bullet_points];
@@ -422,6 +483,12 @@ export const ManualOptimization = () => {
                         className="h-10 px-4 text-base rounded-lg border focus:ring-2 focus:ring-blue-400 w-full"
                       />
                     </div>
+                    <ValidationScorecard
+                title={listing.product_title}
+                bulletPoints={listing.bullet_points || []}
+                description={listing.product_description || ''}
+                imageUrl={generatedImages[0] || ''}
+              />
                   </div>
                 </div>
               )}
@@ -518,7 +585,7 @@ export const ManualOptimization = () => {
                     <Button
                       variant={'outline'}
                       size="sm"
-                      onClick={() => setModalListing(listing)}
+                      onClick={() => handleOpenListingAsStep(listing)}
                       className="ml-4"
                     >
                       View
@@ -540,7 +607,7 @@ export const ManualOptimization = () => {
 
       {/* Modal for viewing a manual listing */}
       <Dialog open={!!modalListing} onOpenChange={(open) => !open && setModalListing(null)}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto bg-gray-50">
           {modalListing && (
             <>
               <DialogHeader>

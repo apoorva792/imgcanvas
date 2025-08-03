@@ -44,7 +44,7 @@ export const Dashboard = () => {
 
       {/* Quick Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate('/optimize')}>
+        <Card className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate('/app/optimize')}>
           <CardHeader>
             <CardTitle className="flex items-center">
               <Zap className="mr-2 h-5 w-5 text-blue-600" />
@@ -59,7 +59,7 @@ export const Dashboard = () => {
           </CardContent>
         </Card>
 
-        <Card className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate('/reports')}>
+        <Card className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate('/app/reports')}>
           <CardHeader>
             <CardTitle className="flex items-center">
               <Upload className="mr-2 h-5 w-5 text-green-600" />
@@ -74,7 +74,7 @@ export const Dashboard = () => {
           </CardContent>
         </Card>
 
-        <Card className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate('/compare')}>
+        <Card className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate('/app/compare')}>
           <CardHeader>
             <CardTitle className="flex items-center">
               <BarChart3 className="mr-2 h-5 w-5 text-purple-600" />

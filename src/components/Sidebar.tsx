@@ -13,7 +13,7 @@ import {
 import { cn } from '@/lib/utils';
 
 const navigation = [
-  { name: 'Dashboard (Coming Soon)', href: '/', icon: LayoutDashboard },
+  { name: 'Dashboard (Coming Soon)', href: '/app/dashboard', icon: LayoutDashboard },
   { name: 'Optimize Listings', href: '/app/optimize', icon: Zap },
   { name: 'Upload Reports', href: '/app/reports', icon: Upload },
   { name: 'Compare Reports', href: '/app/compare', icon: GitCompare },
