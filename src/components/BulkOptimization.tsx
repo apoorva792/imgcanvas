@@ -121,6 +121,7 @@ export const BulkOptimization = () => {
   const [visibleCount, setVisibleCount] = useState(5);
   const [showOnlyWithRestrictedKeywords, setShowOnlyWithRestrictedKeywords] = useState(false);
   const [currentListingIndex, setCurrentListingIndex] = useState<number>(-1);
+  const [originalListingIndex, setOriginalListingIndex] = useState<number>(-1);
 
   // Get filtered listings based on current filter - memoized for performance
   const filteredListings = useMemo(() => {
@@ -140,11 +141,12 @@ export const BulkOptimization = () => {
     if (currentListingIndex >= 0) {
       if (currentListingIndex >= filteredListings.length) {
         setCurrentListingIndex(-1);
+        setOriginalListingIndex(-1);
         setEditListing(null);
         setSelectedListing(null);
       }
     }
-  }, [filteredListings, currentListingIndex]);
+  }, [filteredListings, currentListingIndex, showOnlyWithRestrictedKeywords]);
 
   // Force ReactQuill to update when editListing changes
   useEffect(() => {
@@ -552,11 +554,24 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
       };
       await listingsApi.updateListing(editListing._id, updateData);
       toast({ title: 'Saved', description: 'Listing updated successfully.' });
+      
       // Update the listings in the table
       setListingsForFile((prev) => prev.map(l => l._id === editListing._id ? { ...editListing, ...updateData } : l));
       setSelectedListing({ ...editListing, ...updateData });
       // Keep the user in edit mode instead of going back to table
       setEditListing({ ...editListing, ...updateData });
+      
+      // Update the filtered index if the listing is no longer in the filtered list
+      const updatedListing = { ...editListing, ...updateData };
+      const stillInFiltered = showOnlyWithRestrictedKeywords ? 
+        (Array.isArray(updatedListing.restricted_keywords) && updatedListing.restricted_keywords.length > 0 && updatedListing.restricted_keywords.some((kw: string) => kw && kw.trim() !== '')) ||
+        (typeof updatedListing.restricted_keywords === 'string' && updatedListing.restricted_keywords.trim() !== '') :
+        true;
+      
+      if (!stillInFiltered && showOnlyWithRestrictedKeywords) {
+        // If the listing is no longer in the filtered list, reset the filtered index
+        setCurrentListingIndex(-1);
+      }
     } catch (error: any) {
       toast({ title: 'Error', description: error.message || 'Failed to save listing', variant: 'destructive' });
     } finally {
@@ -566,105 +581,105 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
 
   // Navigate to next listing with fresh data fetch
   const handleNextListing = async () => {
+    if (currentListingIndex < 0 || currentListingIndex >= filteredListings.length - 1) return;
+    
     const nextIndex = currentListingIndex + 1;
-    if (nextIndex < filteredListings.length) {
-      const nextListing = filteredListings[nextIndex];
+    const nextListing = filteredListings[nextIndex];
+    
+    setIsNavigating(true);
+    try {
+      // Fetch fresh data for the next listing
+      console.log('Fetching fresh data for listing:', nextListing._id);
+      const freshData = await listingsApi.getListingById(nextListing._id);
+      console.log('Fresh data received:', freshData);
       
-      setIsNavigating(true);
-      try {
-        // Fetch fresh data for the next listing
-        console.log('Fetching fresh data for listing:', nextListing._id);
-        const freshData = await listingsApi.getListingById(nextListing._id);
-        console.log('Fresh data received:', freshData);
-        
-        // Normalize the fresh data with proper bullet points handling
-        const normalizedListing = {
-          ...freshData,
-          bullet_points: Array.isArray(freshData.bullet_points) 
-            ? freshData.bullet_points.map(bp => typeof bp === 'string' ? bp : String(bp || ''))
-            : typeof freshData.bullet_points === 'string' 
-              ? [freshData.bullet_points]
-              : [],
-          product_title: freshData.product_title || '',
-          product_description: freshData.product_description || '',
-          backend_search_terms: freshData.backend_search_terms || '',
-          keywords_list: Array.isArray(freshData.keywords_list) ? freshData.keywords_list : [],
-          restricted_keywords: freshData.restricted_keywords || [],
-        };
-        
-        console.log('Normalized listing bullet points:', normalizedListing.bullet_points);
-        
-        // Update state directly - no need for complex state resets
-        setSelectedListing(normalizedListing);
-        setEditListing(normalizedListing);
-        setCurrentListingIndex(nextIndex);
-        
-        // Update the listing in the cached array with fresh data
-        setListingsForFile(prev => 
-          prev.map(l => l._id === nextListing._id ? normalizedListing : l)
-        );
-        
-      } catch (error) {
-        console.error('Failed to fetch fresh listing data:', error);
-        // Fallback to cached data if fetch fails
-        setSelectedListing(nextListing);
-        setEditListing(nextListing);
-        setCurrentListingIndex(nextIndex);
-      } finally {
-        setIsNavigating(false);
-      }
+      // Normalize the fresh data with proper bullet points handling
+      const normalizedListing = {
+        ...freshData,
+        bullet_points: Array.isArray(freshData.bullet_points) 
+          ? freshData.bullet_points.map(bp => typeof bp === 'string' ? bp : String(bp || ''))
+          : typeof freshData.bullet_points === 'string' 
+            ? [freshData.bullet_points]
+            : [],
+        product_title: freshData.product_title || '',
+        product_description: freshData.product_description || '',
+        backend_search_terms: freshData.backend_search_terms || '',
+        keywords_list: Array.isArray(freshData.keywords_list) ? freshData.keywords_list : [],
+        restricted_keywords: freshData.restricted_keywords || [],
+      };
+      
+      console.log('Normalized listing bullet points:', normalizedListing.bullet_points);
+      
+      // Update state directly - no need for complex state resets
+      setSelectedListing(normalizedListing);
+      setEditListing(normalizedListing);
+      setCurrentListingIndex(nextIndex);
+      
+      // Update the listing in the cached array with fresh data
+      setListingsForFile(prev => 
+        prev.map(l => l._id === nextListing._id ? normalizedListing : l)
+      );
+      
+    } catch (error) {
+      console.error('Failed to fetch fresh listing data:', error);
+      // Fallback to cached data if fetch fails
+      setSelectedListing(nextListing);
+      setEditListing(nextListing);
+      setCurrentListingIndex(nextIndex);
+    } finally {
+      setIsNavigating(false);
     }
   };
 
   // Navigate to previous listing with fresh data fetch
   const handlePreviousListing = async () => {
+    if (currentListingIndex <= 0) return;
+    
     const prevIndex = currentListingIndex - 1;
-    if (prevIndex >= 0) {
-      const prevListing = filteredListings[prevIndex];
+    const prevListing = filteredListings[prevIndex];
+    
+    setIsNavigating(true);
+    try {
+      // Fetch fresh data for the previous listing
+      console.log('Fetching fresh data for listing:', prevListing._id);
+      const freshData = await listingsApi.getListingById(prevListing._id);
+      console.log('Fresh data received:', freshData);
       
-      setIsNavigating(true);
-      try {
-        // Fetch fresh data for the previous listing
-        console.log('Fetching fresh data for listing:', prevListing._id);
-        const freshData = await listingsApi.getListingById(prevListing._id);
-        console.log('Fresh data received:', freshData);
-        
-        // Normalize the fresh data with proper bullet points handling
-        const normalizedListing = {
-          ...freshData,
-          bullet_points: Array.isArray(freshData.bullet_points) 
-            ? freshData.bullet_points.map(bp => typeof bp === 'string' ? bp : String(bp || ''))
-            : typeof freshData.bullet_points === 'string' 
-              ? [freshData.bullet_points]
-              : [],
-          product_title: freshData.product_title || '',
-          product_description: freshData.product_description || '',
-          backend_search_terms: freshData.backend_search_terms || '',
-          keywords_list: Array.isArray(freshData.keywords_list) ? freshData.keywords_list : [],
-          restricted_keywords: freshData.restricted_keywords || [],
-        };
-        
-        console.log('Normalized listing bullet points:', normalizedListing.bullet_points);
-        
-        // Update state directly - no need for complex state resets
-        setSelectedListing(normalizedListing);
-        setEditListing(normalizedListing);
-        setCurrentListingIndex(prevIndex);
-        
-        // Update the listing in the cached array with fresh data
-        setListingsForFile(prev => 
-          prev.map(l => l._id === prevListing._id ? normalizedListing : l)
-        );
-        
-      } catch (error) {
-        console.error('Failed to fetch fresh listing data:', error);
-        // Fallback to cached data if fetch fails
-        setSelectedListing(prevListing);
-        setEditListing(prevListing);
-        setCurrentListingIndex(prevIndex);
-      } finally {
-        setIsNavigating(false);
-      }
+      // Normalize the fresh data with proper bullet points handling
+      const normalizedListing = {
+        ...freshData,
+        bullet_points: Array.isArray(freshData.bullet_points) 
+          ? freshData.bullet_points.map(bp => typeof bp === 'string' ? bp : String(bp || ''))
+          : typeof freshData.bullet_points === 'string' 
+            ? [freshData.bullet_points]
+            : [],
+        product_title: freshData.product_title || '',
+        product_description: freshData.product_description || '',
+        backend_search_terms: freshData.backend_search_terms || '',
+        keywords_list: Array.isArray(freshData.keywords_list) ? freshData.keywords_list : [],
+        restricted_keywords: freshData.restricted_keywords || [],
+      };
+      
+      console.log('Normalized listing bullet points:', normalizedListing.bullet_points);
+      
+      // Update state directly - no need for complex state resets
+      setSelectedListing(normalizedListing);
+      setEditListing(normalizedListing);
+      setCurrentListingIndex(prevIndex);
+      
+      // Update the listing in the cached array with fresh data
+      setListingsForFile(prev => 
+        prev.map(l => l._id === prevListing._id ? normalizedListing : l)
+      );
+      
+    } catch (error) {
+      console.error('Failed to fetch fresh listing data:', error);
+      // Fallback to cached data if fetch fails
+      setSelectedListing(prevListing);
+      setEditListing(prevListing);
+      setCurrentListingIndex(prevIndex);
+    } finally {
+      setIsNavigating(false);
     }
   };
 
@@ -1172,7 +1187,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                     </Button>
                   </div>
                   <div className="flex items-center gap-4">
-                    <Button type="button" variant="outline" onClick={() => { setEditListing(null); setCurrentListingIndex(-1); }}>Cancel</Button>
+                    <Button type="button" variant="outline" onClick={() => { setEditListing(null); setCurrentListingIndex(-1); setOriginalListingIndex(-1); }}>Cancel</Button>
                     <Button type="button" onClick={handleSaveListing} disabled={isSavingListing}>{isSavingListing ? 'Saving...' : 'Save'}</Button>
                   </div>
                 </div>
@@ -1227,6 +1242,9 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                           const filteredIndex = filteredListings.findIndex(l => l._id === listing._id);
                           // Only set index if found in filtered list, otherwise reset
                           setCurrentListingIndex(filteredIndex >= 0 ? filteredIndex : 0);
+                          // Also set the original index for reference
+                          const originalIndex = listingsForFile.findIndex(l => l._id === listing._id);
+                          setOriginalListingIndex(originalIndex >= 0 ? originalIndex : 0);
                         }}
                       >
                         {Object.keys(listing)
