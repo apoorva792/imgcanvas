@@ -2,6 +2,7 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { TrackedButton } from './ButtonTracker';
 
 interface ScrapedListingViewProps {
   title: string;
@@ -42,13 +43,13 @@ const ScrapedListingView: React.FC<ScrapedListingViewProps> = ({
               className="w-full h-80 object-contain rounded border bg-muted"
             />
           </div>
-          
+
           <div className="flex-1 space-y-4">
             <div>
               <h2 className="text-2xl font-semibold text-foreground leading-tight mb-4">
                 {title}
               </h2>
-              
+
               {bullet_points && bullet_points.length > 0 && (
                 <div className="space-y-2">
                   <h3 className="font-medium text-foreground">Key Features</h3>
@@ -79,9 +80,17 @@ const ScrapedListingView: React.FC<ScrapedListingViewProps> = ({
         {/* Action buttons */}
         <div className="flex flex-wrap gap-3 pt-4 border-t">
           {onEnrich && (
-            <Button onClick={onEnrich} size="lg" className="flex-1 min-w-48">
+            <TrackedButton
+              trackingName="enhance_listing_click"
+              trackingContext={{
+                section: 'ScrapedListingView'
+              }}
+              onClick={onEnrich}
+              size="lg"
+              className="flex-1 min-w-48"
+            >
               Enhance Listing
-            </Button>
+            </TrackedButton>
           )}
           {onSave && (
             <Button onClick={onSave} size="lg" variant="secondary" className="flex-1 min-w-36">

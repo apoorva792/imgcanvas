@@ -13,6 +13,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { motion } from 'framer-motion';
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '@/components/ui/carousel';
 import ValidationScorecard from './ValidationScorecard';
+import { TrackedButton ,trackError} from "./ButtonTracker";
+
 
 interface Listing {
   _id: string;
@@ -94,6 +96,8 @@ export const ManualOptimization = () => {
       setStep(2);
       toast({ title: 'Listing submitted!', description: response.message });
     } catch (error: any) {
+      trackError(error, { location: 'handleEnrich', type: 'Manual Optimization' });
+
       console.error('Enrich error:', error);
       let errorMessage = error.message;
 
@@ -124,12 +128,11 @@ export const ManualOptimization = () => {
 
   // Step 3: Save updated listing
   const handleSave = async () => {
-    if (!listingId ) 
-      {
-        console.log("missing the listing ID ")
-        return;
-      }
-    else if(!listing){
+    if (!listingId) {
+      console.log("missing the listing ID ")
+      return;
+    }
+    else if (!listing) {
       console.log("missing Listing data")
       return;
     }
@@ -158,6 +161,7 @@ export const ManualOptimization = () => {
       toast({ title: 'Listing saved!', description: 'Your optimized listing has been saved successfully.' });
     } catch (error: any) {
       console.error('Save error:', error);
+      trackError(error, { location: 'handleSave', type: 'Manual Optimization' });
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
     } finally {
       setIsLoading(false);
@@ -196,6 +200,8 @@ export const ManualOptimization = () => {
       a.click();
       window.URL.revokeObjectURL(url);
     } catch (error: any) {
+      trackError(error, { location: 'handleDownloadListing', type: 'Manual Optimization' });
+
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
     } finally {
       setIsDownloading(false);
@@ -211,6 +217,7 @@ export const ManualOptimization = () => {
       setGeneratedImages(data.generated_image_links || []);
       setShowImagesModal(true);
     } catch (error: any) {
+      trackError(error, { location: 'handleFenerateImages', type: 'Manual Optimization' });
       toast({ title: 'Error', description: error.message || 'Failed to generate images', variant: 'destructive' });
     } finally {
       setIsLoading(false);
@@ -265,11 +272,14 @@ export const ManualOptimization = () => {
       console.log(listingId)
       setStep(2);
     } catch (error: any) {
+      trackError(error, { location: 'handleOpenListingAsStep', type: 'Manual Optimization' });
       toast({ title: 'Error loading listing', description: error.message, variant: 'destructive' });
     } finally {
       setIsLoading(false);
     }
   };
+
+
 
   return (
     <div className="max-w-5xl mx-auto px-2 md:px-0 py-12">
@@ -357,7 +367,11 @@ export const ManualOptimization = () => {
               </div>
             </form>
             <div className="flex justify-center mt-12">
-              <Button
+              <TrackedButton
+                trackingName="enrich_listing_click"
+                trackingContext={{
+                  section: 'EnrichmentForm'
+                }}
                 onClick={handleEnrich}
                 disabled={isLoading}
                 className="px-10 py-3 text-lg font-semibold rounded-lg shadow transition-all bg-blue-600 hover:bg-blue-700 focus:ring-2 focus:ring-blue-400 text-white disabled:opacity-60"
@@ -370,7 +384,7 @@ export const ManualOptimization = () => {
                 ) : (
                   'Enrich Listing'
                 )}
-              </Button>
+              </TrackedButton>
             </div>
             {isLoading && (
               <div className="text-center mt-4">
@@ -484,11 +498,11 @@ export const ManualOptimization = () => {
                       />
                     </div>
                     <ValidationScorecard
-                title={listing.product_title}
-                bulletPoints={listing.bullet_points || []}
-                description={listing.product_description || ''}
-                imageUrl={generatedImages[0] || ''}
-              />
+                      title={listing.product_title}
+                      bulletPoints={listing.bullet_points || []}
+                      description={listing.product_description || ''}
+                      imageUrl={generatedImages[0] || ''}
+                    />
                   </div>
                 </div>
               )}
@@ -550,16 +564,42 @@ export const ManualOptimization = () => {
               )}
             </div>
             <div className="flex justify-center mt-8 gap-4">
-              <Button onClick={handleSave} disabled={isLoading} className="px-8 py-2 text-base font-semibold rounded-lg shadow transition-all bg-blue-600 hover:bg-blue-700 focus:ring-2 focus:ring-blue-400 text-white disabled:opacity-60">
+              <TrackedButton
+                trackingName="save_listing_click"
+                trackingContext={{
+                  section: 'ListingForm'
+                }}
+                onClick={handleSave}
+                disabled={isLoading}
+                className="px-8 py-2 text-base font-semibold rounded-lg shadow transition-all bg-blue-600 hover:bg-blue-700 focus:ring-2 focus:ring-blue-400 text-white disabled:opacity-60"
+              >
                 {isLoading ? 'Saving...' : 'Save Listing'}
-              </Button>
-              <Button onClick={exportListing} variant="outline" className="px-8 py-2 text-base font-semibold rounded-lg border-blue-600 text-blue-700 hover:bg-blue-50">
+              </TrackedButton>
+              <TrackedButton
+                trackingName="export_csv_click"
+                trackingContext={{
+                  section: 'ListingForm'
+                }}
+                onClick={exportListing}
+                variant="outline"
+                className="px-8 py-2 text-base font-semibold rounded-lg border-blue-600 text-blue-700 hover:bg-blue-50"
+              >
                 Export CSV
-              </Button>
-              <Button onClick={handleGenerateImages} disabled={isLoading || !imageUrl || !listing._id} className="px-8 py-2 text-base font-semibold rounded-lg shadow transition-all bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-400 text-white disabled:opacity-60 flex items-center gap-2">
+              </TrackedButton>
+              <TrackedButton
+                trackingName="generate_images_click"
+                trackingContext={{
+                  section: 'ImageGeneration',
+                  listingId: listing._id,
+                  imageAvailable: !!imageUrl
+                }}
+                onClick={handleGenerateImages}
+                disabled={isLoading || !imageUrl || !listing._id}
+                className="px-8 py-2 text-base font-semibold rounded-lg shadow transition-all bg-yellow-500 hover:bg-yellow-600 focus:ring-2 focus:ring-yellow-400 text-white disabled:opacity-60 flex items-center gap-2"
+              >
                 <Zap className="h-5 w-5" />
                 {isLoading ? 'Generating...' : 'Generate Images'}
-              </Button>
+              </TrackedButton>
             </div>
           </div>
         </motion.div>
@@ -582,14 +622,20 @@ export const ManualOptimization = () => {
                 >
                   <div className="flex items-center justify-between px-6 py-4">
                     <span className="font-medium text-base text-gray-900 truncate max-w-[70%]">{title}</span>
-                    <Button
-                      variant={'outline'}
-                      size="sm"
+                    <TrackedButton
+                      trackingName="view_listing_step"
+                      trackingContext={{
+                        listingId: listing.id,
+                        source: listing.source,
+                        section: 'ListingTable'
+                      }}
                       onClick={() => handleOpenListingAsStep(listing)}
+                      variant="outline"
+                      size="sm"
                       className="ml-4"
                     >
                       View
-                    </Button>
+                    </TrackedButton>
                   </div>
                 </div>
               );

@@ -10,6 +10,7 @@ import LoadingAnimation from '@/components/LoadingAnimation';
 import ValidationScorecard from '@/components/ValidationScorecard';
 import { listingsApi } from '@/lib/api';
 import { useToast } from '@/components/ui/use-toast';
+import { TrackedButton, trackError } from '@/components/ButtonTracker';
 import axios from 'axios';
 
 // Utility to extract ASIN from Amazon URL
@@ -61,6 +62,7 @@ const LinkScraper: React.FC = () => {
       const res = await listingsApi.getAllScrapedListings();
       setScrapedListings(res.data || []);
     } catch (err: any) {
+      trackError(err, { location: 'fetchAllScrapedListings', type: 'Amazon Scraper' });
       setError('Failed to fetch scraped listings: ' + (err.message || 'Unknown error'));
     }
     setLoading(false);
@@ -90,6 +92,7 @@ const LinkScraper: React.FC = () => {
       setShowSingleView(true);
       setUrl('');
     } catch (err: any) {
+      trackError(err, { location: 'handleFetch', type: 'Amazon Scraper' });
       setError('Scraping failed: ' + (err.message || 'Unknown error'));
     }
     setLoading(false);
@@ -121,8 +124,8 @@ const LinkScraper: React.FC = () => {
     const bulletPointsText = (listing.bullet_points || []).join('\n');
     const specsText = listing.specs
       ? Object.entries(listing.specs)
-          .map(([key, value]) => `${key}: ${value}`)
-          .join('\n')
+        .map(([key, value]) => `${key}: ${value}`)
+        .join('\n')
       : '';
     const fullDescription = [bulletPointsText, specsText, listing.description || '']
       .filter(Boolean)
@@ -144,6 +147,7 @@ const LinkScraper: React.FC = () => {
       // Immediately show comparison view after enrichment
       handleFetchEnriched(result.id);
     } catch (err: any) {
+      trackError(err, { location: 'handleEnrich', type: 'Amazon Scraper' });
       setEnrichError(err.message || 'Failed to enrich listing');
       toast({ title: 'Enhancement failed', description: err.message || 'Failed to enrich listing', variant: 'destructive' });
     } finally {
@@ -184,6 +188,7 @@ const LinkScraper: React.FC = () => {
             bullet_points: Array.isArray(improved.bullet_points) ? improved.bullet_points : [],
           });
         } catch (err) {
+          trackError(err, { location: 'fetchimporvedListing', type: 'Amazon Scraper' });
           setEnrichError('Failed to fetch improved listing from external endpoint.');
         } finally {
           setExternalLoading(false);
@@ -300,7 +305,7 @@ const LinkScraper: React.FC = () => {
               Paste a public Amazon product URL to analyze and enhance the listing
             </p>
           </div>
-          
+
           <div className="flex gap-3">
             <Input
               type="url"
@@ -310,13 +315,18 @@ const LinkScraper: React.FC = () => {
               onPaste={handlePaste}
               className="flex-1"
             />
-            <Button 
-              onClick={handleFetch} 
+            <TrackedButton
+              trackingName="analyze_listing_click"
+              trackingContext={{
+                section: 'AnalyzerForm',
+                inputUrl: url || 'empty'
+              }}
+              onClick={handleFetch}
               disabled={loading || !url}
               className="px-6"
             >
               {loading ? 'Analyzing...' : 'Analyze Listing'}
-            </Button>
+            </TrackedButton>
           </div>
           {error && (
             <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-3">

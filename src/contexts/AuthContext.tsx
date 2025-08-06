@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { API_CONFIG } from '@/config';
 import { useWebSocket } from './WebSocketContext';
+import { trackError } from '@/components/ButtonTracker';
 
 interface User {
   id: string;
@@ -140,7 +141,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Connect WebSocket after login
       webSocket.connect();
     } catch (error: any) {
+      trackError(error, { location: 'login', type: 'auth' });
       throw new Error(error.message || 'Login failed');
+
     } finally {
       setLoading(false);
     }
@@ -166,6 +169,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return { status: 'error', message: errorData.message || 'Signup failed' };
       }
     } catch (error: any) {
+      trackError(error, { location: 'signup', type: 'auth' });
       return { status: 'error', message: error.message || 'Signup failed' };
     } finally {
       setLoading(false);
@@ -192,6 +196,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         throw new Error('Passkey login not implemented');
       }
     } catch (error: any) {
+      trackError(error, { location: 'loginwithpasskey', type: 'auth' });
       throw new Error(error.message || 'Passkey authentication failed');
     } finally {
       setLoading(false);
@@ -225,6 +230,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         console.log('Passkey registered successfully');
       }
     } catch (error: any) {
+      trackError(error, { location: 'registerwithpasskey', type: 'auth' });
       throw new Error(error.message || 'Passkey registration failed');
     } finally {
       setLoading(false);

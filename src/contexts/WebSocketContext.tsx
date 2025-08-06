@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useRef, useCallback } from 'react';
+import { trackError } from '@/components/ButtonTracker';
 
 interface WebSocketContextType {
   connect: () => void;
@@ -65,6 +66,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         console.error('[WebSocket] Error:', event);
       };
     } catch (err) {
+      trackError(err, { location: 'Connect', type: 'WebSockets' });
       console.error('[WebSocket] Failed to create connection:', err);
     }
   }, []);

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Bell, Settings, User, LogOut } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { TrackedButton } from "./ButtonTracker";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,9 +32,15 @@ const navigate= useNavigate()
             <Settings className="h-4 w-4" />
           </Button> */}
           {!user&&            
-          <button className="bg-gradient-to-r from-orange-500 to-yellow-400 text-white px-6 py-2 rounded-lg hover:from-orange-600 hover:to-yellow-500 transition-all duration-200 shadow-md hover:shadow-lg" onClick={()=>{navigate("/login")}}>
-              SignUp/Start Free Trial
-            </button>}
+          <TrackedButton
+      trackingName="signup_start_free_trial"
+      trackingContext={{ location: 'HeroSection' }}
+      onClick={() => navigate('/login')}
+      className="bg-gradient-to-r from-orange-500 to-yellow-400 text-white px-6 py-2 rounded-lg hover:from-orange-600 hover:to-yellow-500 transition-all duration-200 shadow-md hover:shadow-lg"
+    >
+      SignUp/Start Free Trial
+    </TrackedButton>
+    }
           
           {/* <DropdownMenu>
             <DropdownMenuTrigger asChild>

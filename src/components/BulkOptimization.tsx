@@ -13,6 +13,9 @@ import parse, { domToReact } from 'html-react-parser';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetClose } from '@/components/ui/sheet';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
+import { useTrackedClick, TrackedButton } from '../components/ButtonTracker';
+import { trackError } from '../components/ButtonTracker';
+
 
 interface OptimizedListing {
   asin: string;
@@ -112,6 +115,7 @@ export const BulkOptimization = () => {
   const [visibleCount, setVisibleCount] = useState(5);
   const [showOnlyWithRestrictedKeywords, setShowOnlyWithRestrictedKeywords] = useState(false);
   const [currentListingIndex, setCurrentListingIndex] = useState<number>(-1);
+  const trackClick = useTrackedClick();
 
   // Get filtered listings based on current filter
   const getFilteredListings = () => {
@@ -233,6 +237,7 @@ export const BulkOptimization = () => {
 
           console.log('Updated fileProgress:', fileKey, status);
         } catch (error) {
+          trackError(error, { location: 'FetchStatusByWebSocketConnection', type: 'Bulk Optimization CSV' });
           console.error('Failed to fetch file status after task_completed:', error);
         }
       }
@@ -297,6 +302,7 @@ export const BulkOptimization = () => {
         fileInput.value = '';
       }
     } catch (error: any) {
+      trackError(error, { location: 'processFile', type: 'Bulk Optimization CSV' });
       toast({
         title: 'Upload failed',
         description: error.message || 'Failed to upload CSV file',
@@ -322,6 +328,7 @@ export const BulkOptimization = () => {
         description: "All enriched listings have been downloaded.",
       });
     } catch (error: any) {
+      trackError(error, { location: 'downloadAllCsv', type: 'Bulk Optimization CSV' });
       toast({
         title: "Download failed",
         description: error.message || "Failed to download CSV file",
@@ -371,6 +378,7 @@ export const BulkOptimization = () => {
         description: `Enriched listings from ${filename} have been downloaded.`,
       });
     } catch (error: any) {
+      trackError(error, { location: 'downloadCsvByFilename', type: 'Bulk Optimization CSV' });
       toast({
         title: 'Download failed',
         description: error.message || 'Failed to download CSV file',
@@ -407,6 +415,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
       toast({ title: 'Deleted', description: `${filename} deleted.` });
       await refreshSourcesAndMap();
     } catch (error: any) {
+      trackError(error, { location: 'handleDeleteListing', type: 'Bulk Optimization CSV' });
       toast({ title: 'Delete failed', description: error.message || 'Failed to delete listing', variant: 'destructive' });
     }
   };
@@ -591,7 +600,16 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
               className="hidden"
               id="csv-upload"
             />
-            <label htmlFor="csv-upload" className="cursor-pointer">
+            <label
+              htmlFor="csv-upload"
+              className="cursor-pointer"
+              onClick={() =>
+                trackClick('csv_upload_click', {
+                  location: 'FileUploadCard',
+                  purpose: 'Uploading CSV data'
+                })
+              }
+            >
               <Upload className="mx-auto h-12 w-12 text-gray-400" />
               <p className="mt-2 text-sm text-gray-600">
                 <span className="font-medium text-blue-600 hover:text-blue-500">
@@ -734,7 +752,13 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                         </div>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <Button
+                        <TrackedButton
+                          trackingName="download_enriched_csv"
+                          trackingContext={{
+                            fileName: source.filename,
+                            fileId: source.file_id,
+                            section: 'EnrichmentTable'
+                          }}
                           onClick={() => downloadCsvByFilename(source.filename, source.file_id)}
                           variant="outline"
                           size="sm"
@@ -743,8 +767,14 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                         >
                           <Download className="h-4 w-4" />
                           <span>Download Enriched</span>
-                        </Button>
-                        <Button
+                        </TrackedButton>
+                        <TrackedButton
+                          trackingName="view_listings_click"
+                          trackingContext={{
+                            fileName: source.filename,
+                            fileId: source.file_id,
+                            section: 'EnrichmentTable'
+                          }}
                           onClick={() => openViewListings(source.filename, source.file_id)}
                           variant="secondary"
                           size="sm"
@@ -753,7 +783,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                         >
                           <FileText className="h-4 w-4" />
                           <span>View Listings</span>
-                        </Button>
+                        </TrackedButton>
                         <button
                           type="button"
                           className="p-2 rounded hover:bg-red-100"

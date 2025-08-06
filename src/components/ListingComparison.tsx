@@ -61,7 +61,7 @@ const ListingComparison: React.FC<ListingComparisonProps> = ({
           className="flex items-center gap-2"
         >
           {showDiffs ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-          {showDiffs ? 'Hide Changes' : 'Show Changes'}
+          {showDiffs ? 'Hide Changes' : 'Show Changes'} 
         </Button>
       </div>
 
