@@ -110,10 +110,7 @@ export default function AlisterHeroSection() {
                 <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 xl:gap-20 items-center">
                     {/* Left Content */}
                     <div className={`space-y-6 sm:space-y-8 order-2 lg:order-1 ${isVisible ? 'animate-fadeIn' : 'opacity-0'}`}>
-                        <div className="inline-flex items-center space-x-2 bg-orange-50 rounded-full px-3 sm:px-4 py-2 border border-orange-200">
-                            <Zap className="w-3 sm:w-4 h-3 sm:h-4 text-orange-500" />
-                            <span className="text-orange-600 text-xs sm:text-sm font-semibold">#1 DATA SCRAPING TOOLS</span>
-                        </div>
+
 
                         <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold leading-tight text-gray-900">
                             <span className={`inline-block ${isVisible ? 'animate-slideInLeft' : 'opacity-0 -translate-x-full'}`}>
@@ -183,7 +180,10 @@ export default function AlisterHeroSection() {
                                  Try aLister For Free
                                 <ArrowRight className="inline-block ml-2 w-4 sm:w-5 h-4 sm:h-5 group-hover:translate-x-1 transition-transform" />
                             </button>
-                            <button className="group border-2 border-gray-300 hover:border-orange-300 text-gray-700 hover:text-orange-600 px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 hover:bg-orange-50 flex items-center justify-center text-sm sm:text-base">
+                            <button 
+                                className="group border-2 border-gray-300 hover:border-orange-300 text-gray-700 hover:text-orange-600 px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 hover:bg-orange-50 flex items-center justify-center text-sm sm:text-base"
+                                onClick={() => window.open('https://calendly.com/apoorva-alaiy/30min', '_blank')}
+                            >
                                 <Play className="w-3 sm:w-4 h-3 sm:h-4 mr-2" />
                                   Book A Demo
                                 <ArrowRight className="inline-block ml-2 w-4 sm:w-5 h-4 sm:h-5 group-hover:translate-x-1 transition-transform" />
