@@ -14,6 +14,7 @@ import { motion } from 'framer-motion';
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '@/components/ui/carousel';
 import ValidationScorecard from './ValidationScorecard';
 import { TrackedButton ,trackError} from "./ButtonTracker";
+import HelpDialog from './HelpDialog';
 
 
 interface Listing {
@@ -45,6 +46,7 @@ export const ManualOptimization = () => {
   const [showImagesModal, setShowImagesModal] = useState(false);
   const [activeTab, setActiveTab] = useState('structured');
   const [visibleManualCount, setVisibleManualCount] = useState(5);
+  const [isShowHelp, setShowHelp] = useState(false);
 
   // Fetch manual listings on mount
   useEffect(() => {
@@ -299,7 +301,14 @@ export const ManualOptimization = () => {
           ))}
         </div>
         {/* Step label, visually separated */}
-        <div className="text-muted-foreground text-sm md:text-base font-semibold uppercase tracking-wide mt-2 mb-2 letter-spacing-wider" style={{ letterSpacing: '0.08em' }}>Step {step}: {step === 1 ? 'Product Information' : step === 2 ? 'Enrich Listing' : 'Review & Save'}</div>
+        <div className="flex flex-col gap-2 text-muted-foreground text-sm md:text-base font-semibold uppercase tracking-wide mt-2 mb-2 letter-spacing-wider" style={{ letterSpacing: '0.08em' }}>Step {step}: {step === 1 ? 'Product Information' : step === 2 ? 'Enrich Listing' : 'Review & Save'}
+                      <Button variant="secondary"
+                        size="sm"
+                        className="flex items-center space-x-4 px-5"
+                        onClick={() => setShowHelp(true)}>
+                        Need Help ?
+                      </Button>
+        </div>
       </div>
 
       {/* Step 1: Product Input */}
@@ -706,6 +715,7 @@ export const ManualOptimization = () => {
           )}
         </DialogContent>
       </Dialog>
+      <HelpDialog isOpen={isShowHelp} onClose={() => setShowHelp(false)} from={"Manual"}/>
     </div>
   );
 };

@@ -93,7 +93,7 @@ export default function AlisterHeroSection() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 relative overflow-hidden">
+        <div className="min-h-auto bg-gray-50 relative overflow-hidden pb-5">
             {/* Subtle Background Pattern */}
             <div className="absolute inset-0 opacity-5">
                 <div className="absolute inset-0" style={{
@@ -106,7 +106,7 @@ export default function AlisterHeroSection() {
             <div className="absolute top-10 sm:top-20 right-10 sm:right-20 w-32 sm:w-64 h-32 sm:h-64 bg-orange-100 rounded-full blur-3xl opacity-30 animate-pulse"></div>
             <div className="absolute bottom-10 sm:bottom-20 left-5 sm:left-10 w-40 sm:w-80 h-40 sm:h-80 bg-orange-50 rounded-full blur-3xl opacity-40 animate-pulse delay-1000"></div>
 
-            <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+            <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:pt-8 pt-8 sm:pt-12">
                 <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 xl:gap-20 items-center">
                     {/* Left Content */}
                     <div className={`space-y-6 sm:space-y-8 order-2 lg:order-1 ${isVisible ? 'animate-fadeIn' : 'opacity-0'}`}>

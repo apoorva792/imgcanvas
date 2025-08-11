@@ -15,6 +15,7 @@ import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { useTrackedClick, TrackedButton } from '../components/ButtonTracker';
 import { trackError } from '../components/ButtonTracker';
+import HelpDialog from './HelpDialog';
 
 
 interface OptimizedListing {
@@ -116,6 +117,7 @@ export const BulkOptimization = () => {
   const [showOnlyWithRestrictedKeywords, setShowOnlyWithRestrictedKeywords] = useState(false);
   const [currentListingIndex, setCurrentListingIndex] = useState<number>(-1);
   const trackClick = useTrackedClick();
+  const [isShowHelp, setShowHelp] = useState(false);
 
   // Get filtered listings based on current filter
   const getFilteredListings = () => {
@@ -575,9 +577,15 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
       {/* Upload Section */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center">
-            <Upload className="mr-2 h-5 w-5" />
-            Upload Product CSV
+          <CardTitle className="flex items-center w-full justify-between">
+            <div className='flex items-center'><Upload className="mr-2 h-5 w-5" />
+              Upload Product CSV</div>
+            <Button variant="secondary"
+              size="sm"
+              className="flex items-center space-x-4 px-5"
+              onClick={() => setShowHelp(true)}>
+              Need Help ?
+            </Button>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -1134,6 +1142,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
           </div>
         </SheetContent>
       </Sheet>
+      <HelpDialog isOpen={isShowHelp} onClose={() => setShowHelp(false)} from={"Bulk"}/>
     </div>
   );
 };

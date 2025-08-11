@@ -12,6 +12,7 @@ import { listingsApi } from '@/lib/api';
 import { useToast } from '@/components/ui/use-toast';
 import { TrackedButton, trackError } from '@/components/ButtonTracker';
 import axios from 'axios';
+import { useAuth } from '@/contexts/AuthContext';
 
 // Utility to extract ASIN from Amazon URL
 function extractASIN(url: string): string | null {
@@ -37,6 +38,7 @@ const LinkScraper: React.FC = () => {
   const [enrichedId, setEnrichedId] = useState<string | null>(null);
   const [externalLoading, setExternalLoading] = useState(false);
 
+  const {user} = useAuth();
   // Sort listings by created_at descending (if available)
   const sortedListings = [...scrapedListings].sort((a, b) => {
     if (a.created_at && b.created_at) {
@@ -56,6 +58,9 @@ const LinkScraper: React.FC = () => {
   }, []);
 
   const fetchAllScrapedListings = async () => {
+    if(!user){
+      return
+    }
     setLoading(true);
     setError('');
     try {
