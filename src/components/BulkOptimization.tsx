@@ -124,11 +124,8 @@ export const BulkOptimization = () => {
   const [visibleCount, setVisibleCount] = useState(5);
   const [showOnlyWithRestrictedKeywords, setShowOnlyWithRestrictedKeywords] = useState(false);
   const [currentListingIndex, setCurrentListingIndex] = useState<number>(-1);
-<<<<<<< HEAD
-  const trackClick = useTrackedClick();
-=======
   const [originalListingIndex, setOriginalListingIndex] = useState<number>(-1);
->>>>>>> 6ee48182a016daf2662c11893b7c81ad0f5ab691
+  const trackClick = useTrackedClick();
 
   // Get filtered listings based on current filter - memoized for performance
   const filteredListings = useMemo(() => {
