@@ -8,13 +8,15 @@ import {
   GitCompare,
   Settings,
   Zap,
-  Link as LinkIcon
+  Link as LinkIcon,
+  Search
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const navigation = [
   { name: 'Dashboard (Coming Soon)', href: '/app/dashboard', icon: LayoutDashboard },
   { name: 'Optimize Listings', href: '/app/optimize', icon: Zap },
+  { name: 'Category & HSN Code Lookup (Coming Soon)', href: '/app/category-lookup', icon: Search },
   { name: 'Upload Reports', href: '/app/reports', icon: Upload },
   { name: 'Compare Reports', href: '/app/compare', icon: GitCompare },
   { name: 'Amazon Link Scraper', href: '/app/link-scraper', icon: LinkIcon },

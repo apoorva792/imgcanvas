@@ -81,8 +81,9 @@ export const ManualOptimization = () => {
 
       const response = await listingsApi.addSingleListing(requestBody);
 
-      setListingId(response.id);
-      const data = await listingsApi.getListingById(listingId);
+      const newListingId = response.id;
+      setListingId(newListingId);
+      const data = await listingsApi.getListingById(newListingId);
       const enriched = Array.isArray(data) ? data[0] : data;
       setListing({
         _id: enriched._id,

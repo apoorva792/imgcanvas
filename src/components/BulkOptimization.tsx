@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -38,13 +38,20 @@ function renderRedHighlights(html: string) {
     replace: domNode => {
       if (
         domNode.type === 'tag' &&
-        domNode.name === 'span' &&
         domNode.attribs &&
-        domNode.attribs.style &&
-        domNode.attribs.style.includes('color:red')
+        domNode.attribs.style
       ) {
-        // Use domToReact for children to preserve nested structure
-        return <span style={{ color: 'red' }}>{domToReact(domNode.children as any)}</span>;
+        const style = domNode.attribs.style;
+        // Check for various red color formats
+        if (style.includes('color:red') || 
+            style.includes('color: red') || 
+            style.includes('color:#ff0000') ||
+            style.includes('color: #ff0000') ||
+            style.includes('color:rgb(255,0,0)') ||
+            style.includes('color: rgb(255,0,0)')) {
+          // Use domToReact for children to preserve nested structure
+          return <span style={{ color: 'red' }}>{domToReact(domNode.children as any)}</span>;
+        }
       }
       // For all other nodes, return undefined to keep them as-is
       return undefined;
@@ -90,6 +97,7 @@ const extractFileIdFromKey = (fileKey: string) => {
   return parts[parts.length - 1];
 };
 
+
 export const BulkOptimization = () => {
   const [file, setFile] = useState<File | null>(null);
   const [fakeProgressMap, setFakeProgressMap] = React.useState<Record<string, number>>({});
@@ -109,32 +117,50 @@ export const BulkOptimization = () => {
   const [selectedListing, setSelectedListing] = useState<any | null>(null);
   const [editListing, setEditListing] = useState<any | null>(null);
   const [isSavingListing, setIsSavingListing] = useState(false);
+  const [isNavigating, setIsNavigating] = useState(false);
   const [showJsonPreview, setShowJsonPreview] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const filesPerPage = 5;
   const [visibleCount, setVisibleCount] = useState(5);
   const [showOnlyWithRestrictedKeywords, setShowOnlyWithRestrictedKeywords] = useState(false);
   const [currentListingIndex, setCurrentListingIndex] = useState<number>(-1);
+<<<<<<< HEAD
   const trackClick = useTrackedClick();
+=======
+  const [originalListingIndex, setOriginalListingIndex] = useState<number>(-1);
+>>>>>>> 6ee48182a016daf2662c11893b7c81ad0f5ab691
 
-  // Get filtered listings based on current filter
-  const getFilteredListings = () => {
+  // Get filtered listings based on current filter - memoized for performance
+  const filteredListings = useMemo(() => {
     return showOnlyWithRestrictedKeywords
-      ? listingsForFile.filter(listing => Array.isArray(listing.restricted_keywords) ? listing.restricted_keywords.length > 0 && listing.restricted_keywords.some((kw: string) => kw && kw.trim() !== '') : listing.restricted_keywords && listing.restricted_keywords.trim && listing.restricted_keywords.trim() !== '')
+      ? listingsForFile.filter(listing => {
+          const keywords = listing.restricted_keywords;
+          if (Array.isArray(keywords)) {
+            return keywords.length > 0 && keywords.some((kw: string) => kw && kw.trim() !== '');
+          }
+          return keywords && typeof keywords === 'string' && keywords.trim() !== '';
+        })
       : listingsForFile;
-  };
+  }, [listingsForFile, showOnlyWithRestrictedKeywords]);
 
   // Reset current listing index when filter changes
   useEffect(() => {
     if (currentListingIndex >= 0) {
-      const filteredListings = getFilteredListings();
       if (currentListingIndex >= filteredListings.length) {
         setCurrentListingIndex(-1);
+        setOriginalListingIndex(-1);
         setEditListing(null);
         setSelectedListing(null);
       }
     }
-  }, [showOnlyWithRestrictedKeywords, listingsForFile]);
+  }, [filteredListings, currentListingIndex, showOnlyWithRestrictedKeywords]);
+
+  // Force ReactQuill to update when editListing changes
+  useEffect(() => {
+    if (editListing) {
+      console.log('editListing changed, bullet points:', editListing.bullet_points);
+    }
+  }, [editListing]);
 
   React.useEffect(() => {
     connect();
@@ -153,6 +179,43 @@ export const BulkOptimization = () => {
 
   // Combine both API responses into a single mapping function
   const refreshSourcesAndMap = async () => {
+    try {
+      console.log('Fetching CSV sources...');
+      const sourcesResp = await listingsApi.getCsvSources();
+      console.log('CSV sources response:', sourcesResp);
+      
+      const listingsResp = await listingsApi.getAllListings();
+      console.log('Listings response:', listingsResp);
+      
+      // Build a robust map here using both responses
+      const map: Record<string, string[]> = {};
+      
+      // Process sources - each source gets its own unique key
+      sourcesResp.sources.forEach((src: any) => {
+        if (src.filename && src.file_id) {
+          const fileKey = createFileKey(src.filename, src.file_id);
+          map[fileKey] = [src.file_id]; // Each file gets its own entry
+        }
+      });
+      
+      // Process listings - ensure we don't duplicate entries
+      listingsResp.listings?.forEach((listing: any) => {
+        if (listing.filename && listing._id) {
+          const fileKey = createFileKey(listing.filename, listing._id);
+          if (!map[fileKey]) {
+            map[fileKey] = [listing._id];
+          }
+        }
+      });
+      
+      console.log('Setting CSV sources:', sourcesResp.sources);
+      setCsvSources(sourcesResp.sources);
+      setListingMap(map);
+      return map;
+    } catch (error) {
+      console.error('Error in refreshSourcesAndMap:', error);
+      return {};
+    }
     const sourcesResp = await listingsApi.getCsvSources();
     const listingsResp = await listingsApi.getAllListings();
     // Build a robust map here using both responses
@@ -183,7 +246,10 @@ export const BulkOptimization = () => {
 
   // Load CSV sources on component mount
   useEffect(() => {
-    refreshSourcesAndMap();
+    setIsLoadingSources(true);
+    refreshSourcesAndMap().finally(() => {
+      setIsLoadingSources(false);
+    });
   }, []);
 
   // Fetch status for all files once on mount or when csvSources or listingMap change
@@ -342,12 +408,12 @@ export const BulkOptimization = () => {
       // If fileId is provided, use it directly; otherwise find the most recent one
       let targetFileId = fileId;
       if (!targetFileId) {
-        const newMap = await refreshSourcesAndMap();
-        const fileIds = findFileIds(filename, newMap);
+        // Use existing listingMap instead of refreshing
+        const fileIds = findFileIds(filename, listingMap);
         if (!fileIds || fileIds.length === 0) {
           toast({
             title: 'Download failed',
-            description: 'File ID not found for this filename',
+            description: 'File ID not found for this filename. Please refresh and try again.',
             variant: 'destructive',
           });
           return;
@@ -358,12 +424,25 @@ export const BulkOptimization = () => {
       const fileKey = createFileKey(filename, targetFileId);
       const progress = fileProgress[fileKey];
       if (!progress || progress.processed !== progress.total) {
-        toast({
-          title: 'Processing not complete',
-          description: 'Please wait until all listings are processed.',
-          variant: 'destructive',
-        });
-        return;
+        // Get latest status before blocking download
+        try {
+          const latestStatus = await listingsApi.getFileStatus(filename, targetFileId);
+          if (latestStatus.processed !== latestStatus.total) {
+            toast({
+              title: 'Processing not complete',
+              description: 'Please wait until all listings are processed.',
+              variant: 'destructive',
+            });
+            return;
+          }
+        } catch (error) {
+          toast({
+            title: 'Status check failed',
+            description: 'Unable to verify processing status.',
+            variant: 'destructive',
+          });
+          return;
+        }
       }
 
       const blob = await listingsApi.downloadCsvById(filename, targetFileId);
@@ -404,9 +483,12 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
   const handleDeleteListing = async (filename: string, fileId?: string) => {
     let targetFileId = fileId;
     if (!targetFileId) {
-      const newMap = await refreshSourcesAndMap();
-      const fileIds = findFileIds(filename, newMap);
-      if (!fileIds || fileIds.length === 0) return;
+      // Use existing listingMap instead of refreshing
+      const fileIds = findFileIds(filename, listingMap);
+      if (!fileIds || fileIds.length === 0) {
+        toast({ title: 'Delete failed', description: 'File ID not found for this filename. Please refresh and try again.', variant: 'destructive' });
+        return;
+      }
       targetFileId = fileIds[fileIds.length - 1]; // Use the most recent fileId
     }
 
@@ -430,20 +512,31 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
     try {
       let targetFileId = fileId;
       if (!targetFileId) {
-        let fileIds = findFileIds(filename, listingMap);
+        // Use existing listingMap instead of refreshing
+        const fileIds = findFileIds(filename, listingMap);
         if (!fileIds || fileIds.length === 0) {
-          const newMap = await refreshSourcesAndMap();
-          fileIds = findFileIds(filename, newMap);
-        }
-        if (!fileIds || fileIds.length === 0) {
-          toast({ title: 'Error', description: 'File ID not found for this filename', variant: 'destructive' });
+          toast({ title: 'Error', description: 'File ID not found for this filename. Please refresh and try again.', variant: 'destructive' });
           setListingsForFile([]);
           return;
         }
         targetFileId = fileIds[fileIds.length - 1]; // Use the most recent fileId
       }
-      const res = await listingsApi.getListingsByFilename(filename, targetFileId);
-      setListingsForFile(res.listings || []);
+             const res = await listingsApi.getListingsByFilename(filename, targetFileId);
+             // Normalize listing structure on load with proper bullet points handling
+             const normalizedListings = (res.listings || []).map((l: any) => ({
+               ...l,
+               bullet_points: Array.isArray(l.bullet_points) 
+                 ? l.bullet_points.map(bp => typeof bp === 'string' ? bp : String(bp || ''))
+                 : typeof l.bullet_points === 'string' 
+                   ? [l.bullet_points]
+                   : [],
+               product_title: l.product_title || '',
+               product_description: l.product_description || '',
+               backend_search_terms: l.backend_search_terms || '',
+               keywords_list: Array.isArray(l.keywords_list) ? l.keywords_list : [],
+               restricted_keywords: l.restricted_keywords || [],
+             }));
+       setListingsForFile(normalizedListings);
     } catch (error: any) {
       toast({ title: 'Error', description: error.message || 'Failed to fetch listings', variant: 'destructive' });
       setListingsForFile([]);
@@ -465,19 +558,32 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
       // Prepare data: strip HTML from product_title and bullet_points, keep product_description as HTML
       const updateData = {
         ...editListing,
-        product_title: editListing.product_title ? stripHtml(editListing.product_title) : '',
+        product_title: editListing.product_title ? stripHtml(editListing.product_title).trim() : '',
         bullet_points: Array.isArray(editListing.bullet_points)
-          ? editListing.bullet_points.map((bp: string) => stripHtml(bp))
+          ? editListing.bullet_points.map((bp: string) => stripHtml(bp).trim()).filter(bp => bp.length > 0)
           : [],
         // product_description remains as HTML
       };
       await listingsApi.updateListing(editListing._id, updateData);
       toast({ title: 'Saved', description: 'Listing updated successfully.' });
+      
       // Update the listings in the table
       setListingsForFile((prev) => prev.map(l => l._id === editListing._id ? { ...editListing, ...updateData } : l));
       setSelectedListing({ ...editListing, ...updateData });
       // Keep the user in edit mode instead of going back to table
       setEditListing({ ...editListing, ...updateData });
+      
+      // Update the filtered index if the listing is no longer in the filtered list
+      const updatedListing = { ...editListing, ...updateData };
+      const stillInFiltered = showOnlyWithRestrictedKeywords ? 
+        (Array.isArray(updatedListing.restricted_keywords) && updatedListing.restricted_keywords.length > 0 && updatedListing.restricted_keywords.some((kw: string) => kw && kw.trim() !== '')) ||
+        (typeof updatedListing.restricted_keywords === 'string' && updatedListing.restricted_keywords.trim() !== '') :
+        true;
+      
+      if (!stillInFiltered && showOnlyWithRestrictedKeywords) {
+        // If the listing is no longer in the filtered list, reset the filtered index
+        setCurrentListingIndex(-1);
+      }
     } catch (error: any) {
       toast({ title: 'Error', description: error.message || 'Failed to save listing', variant: 'destructive' });
     } finally {
@@ -485,39 +591,107 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
     }
   };
 
-  // Navigate to next listing
+  // Navigate to next listing with fresh data fetch
   const handleNextListing = async () => {
-    const filteredListings = getFilteredListings();
+    if (currentListingIndex < 0 || currentListingIndex >= filteredListings.length - 1) return;
+    
     const nextIndex = currentListingIndex + 1;
-    if (nextIndex < filteredListings.length) {
-      try {
-        const nextListing = filteredListings[nextIndex];
-        const data = await listingsApi.getListingById(nextListing._id);
-        const enriched = Array.isArray(data) ? data[0] : data;
-        setSelectedListing(enriched);
-        setEditListing(enriched);
-        setCurrentListingIndex(nextIndex);
-      } catch (error: any) {
-        toast({ title: 'Error', description: error.message || 'Failed to fetch next listing', variant: 'destructive' });
-      }
+    const nextListing = filteredListings[nextIndex];
+    
+    setIsNavigating(true);
+    try {
+      // Fetch fresh data for the next listing
+      console.log('Fetching fresh data for listing:', nextListing._id);
+      const freshData = await listingsApi.getListingById(nextListing._id);
+      console.log('Fresh data received:', freshData);
+      
+      // Normalize the fresh data with proper bullet points handling
+      const normalizedListing = {
+        ...freshData,
+        bullet_points: Array.isArray(freshData.bullet_points) 
+          ? freshData.bullet_points.map(bp => typeof bp === 'string' ? bp : String(bp || ''))
+          : typeof freshData.bullet_points === 'string' 
+            ? [freshData.bullet_points]
+            : [],
+        product_title: freshData.product_title || '',
+        product_description: freshData.product_description || '',
+        backend_search_terms: freshData.backend_search_terms || '',
+        keywords_list: Array.isArray(freshData.keywords_list) ? freshData.keywords_list : [],
+        restricted_keywords: freshData.restricted_keywords || [],
+      };
+      
+      console.log('Normalized listing bullet points:', normalizedListing.bullet_points);
+      
+      // Update state directly - no need for complex state resets
+      setSelectedListing(normalizedListing);
+      setEditListing(normalizedListing);
+      setCurrentListingIndex(nextIndex);
+      
+      // Update the listing in the cached array with fresh data
+      setListingsForFile(prev => 
+        prev.map(l => l._id === nextListing._id ? normalizedListing : l)
+      );
+      
+    } catch (error) {
+      console.error('Failed to fetch fresh listing data:', error);
+      // Fallback to cached data if fetch fails
+      setSelectedListing(nextListing);
+      setEditListing(nextListing);
+      setCurrentListingIndex(nextIndex);
+    } finally {
+      setIsNavigating(false);
     }
   };
 
-  // Navigate to previous listing
+  // Navigate to previous listing with fresh data fetch
   const handlePreviousListing = async () => {
-    const filteredListings = getFilteredListings();
+    if (currentListingIndex <= 0) return;
+    
     const prevIndex = currentListingIndex - 1;
-    if (prevIndex >= 0) {
-      try {
-        const prevListing = filteredListings[prevIndex];
-        const data = await listingsApi.getListingById(prevListing._id);
-        const enriched = Array.isArray(data) ? data[0] : data;
-        setSelectedListing(enriched);
-        setEditListing(enriched);
-        setCurrentListingIndex(prevIndex);
-      } catch (error: any) {
-        toast({ title: 'Error', description: error.message || 'Failed to fetch previous listing', variant: 'destructive' });
-      }
+    const prevListing = filteredListings[prevIndex];
+    
+    setIsNavigating(true);
+    try {
+      // Fetch fresh data for the previous listing
+      console.log('Fetching fresh data for listing:', prevListing._id);
+      const freshData = await listingsApi.getListingById(prevListing._id);
+      console.log('Fresh data received:', freshData);
+      
+      // Normalize the fresh data with proper bullet points handling
+      const normalizedListing = {
+        ...freshData,
+        bullet_points: Array.isArray(freshData.bullet_points) 
+          ? freshData.bullet_points.map(bp => typeof bp === 'string' ? bp : String(bp || ''))
+          : typeof freshData.bullet_points === 'string' 
+            ? [freshData.bullet_points]
+            : [],
+        product_title: freshData.product_title || '',
+        product_description: freshData.product_description || '',
+        backend_search_terms: freshData.backend_search_terms || '',
+        keywords_list: Array.isArray(freshData.keywords_list) ? freshData.keywords_list : [],
+        restricted_keywords: freshData.restricted_keywords || [],
+      };
+      
+      console.log('Normalized listing bullet points:', normalizedListing.bullet_points);
+      
+      // Update state directly - no need for complex state resets
+      setSelectedListing(normalizedListing);
+      setEditListing(normalizedListing);
+      setCurrentListingIndex(prevIndex);
+      
+      // Update the listing in the cached array with fresh data
+      setListingsForFile(prev => 
+        prev.map(l => l._id === prevListing._id ? normalizedListing : l)
+      );
+      
+    } catch (error) {
+      console.error('Failed to fetch fresh listing data:', error);
+      // Fallback to cached data if fetch fails
+      setSelectedListing(prevListing);
+      setEditListing(prevListing);
+      setCurrentListingIndex(prevIndex);
+    } finally {
+      setIsNavigating(false);
     }
   };
 
@@ -538,21 +712,21 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
 
   // Add keyboard navigation
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
+    const handleKeyDown = async (event: KeyboardEvent) => {
       if (!editListing) return;
 
       if (event.key === 'ArrowRight' && !event.ctrlKey && !event.metaKey) {
         event.preventDefault();
-        handleNextListing();
+        await handleNextListing();
       } else if (event.key === 'ArrowLeft' && !event.ctrlKey && !event.metaKey) {
         event.preventDefault();
-        handlePreviousListing();
+        await handlePreviousListing();
       }
     };
 
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [editListing, handleNextListing, handlePreviousListing]);
+  }, [editListing, handleNextListing, handlePreviousListing, filteredListings]);
 
   // Restore handleFileUpload function
   const handleFileUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
@@ -667,12 +841,15 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
             </Button>
           </div>
         </CardHeader>
-        <CardContent>
-          {isLoadingSources ? (
-            <div className="flex items-center justify-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-            </div>
-          ) : csvSources.length > 0 ? (
+                 <CardContent>
+           {isLoadingSources ? (
+             <div className="flex items-center justify-center py-8">
+               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+             </div>
+           ) : (
+             <div>
+
+               {csvSources.length > 0 ? (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-medium">Your Uploaded Files</h3>
@@ -806,13 +983,15 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                 </div>
               )}
             </div>
-          ) : (
-            <div className="text-center py-8 text-gray-500">
-              <FileText className="mx-auto h-12 w-12 text-gray-300 mb-4" />
-              <p>No CSV files uploaded yet</p>
-              <p className="text-sm">Upload a CSV file above to get started</p>
-            </div>
-          )}
+                         ) : (
+                 <div className="text-center py-8 text-gray-500">
+                   <FileText className="mx-auto h-12 w-12 text-gray-300 mb-4" />
+                   <p>No CSV files uploaded yet</p>
+                   <p className="text-sm">Upload a CSV file above to get started</p>
+                 </div>
+               )}
+             </div>
+           )}
         </CardContent>
       </Card>
 
@@ -910,6 +1089,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                     </div>
                     {editListing ? (
                       <ReactQuill
+                        key={`title-${editListing?._id}-${editListing?.product_title?.substring(0, 10)}`}
                         theme="snow"
                         value={editListing?.product_title || ''}
                         onChange={val => handleEditField('product_title', val)}
@@ -928,6 +1108,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                       <span className="text-xs text-gray-500">{(editListing?.product_description || '').replace(/<[^>]+>/g, '').length}/2000</span>
                     </div>
                     <ReactQuill
+                      key={`desc-${editListing?._id}-${editListing?.product_description?.substring(0, 10)}`}
                       theme="snow"
                       value={editListing?.product_description || ''}
                       onChange={val => handleEditField('product_description', val)}
@@ -942,9 +1123,10 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                     </div>
                     <div className="space-y-4">
                       {(editListing?.bullet_points || []).map((bp: string, idx: number) => (
-                        <div key={idx} className="w-full">
+                        <div key={`${editListing?._id}-bullet-${idx}-${bp?.substring(0, 10)}`} className="w-full">
                           {editListing ? (
                             <ReactQuill
+                              key={`quill-${editListing?._id}-${idx}-${bp?.substring(0, 10)}`}
                               theme="snow"
                               value={bp}
                               onChange={val => {
@@ -1015,28 +1197,28 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                       type="button"
                       variant="outline"
                       onClick={handlePreviousListing}
-                      disabled={currentListingIndex <= 0}
+                      disabled={currentListingIndex <= 0 || isNavigating}
                       className="flex items-center gap-2"
                     >
                       <ChevronLeft className="h-4 w-4" />
-                      Previous
+                      {isNavigating ? 'Loading...' : 'Previous'}
                     </Button>
                     <span className="text-sm text-gray-500">
-                      {currentListingIndex + 1} of {getFilteredListings().length}
+                      {currentListingIndex + 1} of {filteredListings.length}
                     </span>
                     <Button
                       type="button"
                       variant="outline"
                       onClick={handleNextListing}
-                      disabled={currentListingIndex >= getFilteredListings().length - 1}
+                      disabled={currentListingIndex >= filteredListings.length - 1 || isNavigating}
                       className="flex items-center gap-2"
                     >
-                      Next
+                      {isNavigating ? 'Loading...' : 'Next'}
                       <ChevronRight className="h-4 w-4" />
                     </Button>
                   </div>
                   <div className="flex items-center gap-4">
-                    <Button type="button" variant="outline" onClick={() => { setEditListing(null); setCurrentListingIndex(-1); }}>Cancel</Button>
+                    <Button type="button" variant="outline" onClick={() => { setEditListing(null); setCurrentListingIndex(-1); setOriginalListingIndex(-1); }}>Cancel</Button>
                     <Button type="button" onClick={handleSaveListing} disabled={isSavingListing}>{isSavingListing ? 'Saving...' : 'Save'}</Button>
                   </div>
                 </div>
@@ -1077,26 +1259,23 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                     </tr>
                   </thead>
                   <tbody>
-                    {(showOnlyWithRestrictedKeywords
-                      ? listingsForFile.filter(listing => Array.isArray(listing.restricted_keywords) ? listing.restricted_keywords.length > 0 && listing.restricted_keywords.some((kw: string) => kw && kw.trim() !== '') : listing.restricted_keywords && listing.restricted_keywords.trim && listing.restricted_keywords.trim() !== '')
-                      : listingsForFile
-                    ).map((listing, idx) => (
+                    {filteredListings.map((listing, idx) => (
                       <tr
                         key={listing._id || idx}
                         className={`even:bg-gray-50 hover:bg-gray-100 cursor-pointer transition-colors`}
-                        onClick={async () => {
-                          try {
-                            const data = await listingsApi.getListingById(listing._id);
-                            const enriched = Array.isArray(data) ? data[0] : data;
-                            setSelectedListing(enriched);
-                            setEditListing(enriched); // Immediately enter edit mode
-                            // Find the correct index in the filtered list
-                            const filteredListings = getFilteredListings();
-                            const filteredIndex = filteredListings.findIndex(l => l._id === listing._id);
-                            setCurrentListingIndex(filteredIndex >= 0 ? filteredIndex : idx);
-                          } catch (error) {
-                            toast({ title: 'Error', description: error.message || 'Failed to fetch listing details', variant: 'destructive' });
-                          }
+                        onClick={() => {
+                          console.log('Table row clicked, listing bullet points:', listing.bullet_points);
+                          // Use the table data directly instead of making another API call
+                          // This ensures data consistency between table and edit view
+                          setSelectedListing(listing);
+                          setEditListing(listing); // Immediately enter edit mode
+                          // Find the correct index in the filtered list
+                          const filteredIndex = filteredListings.findIndex(l => l._id === listing._id);
+                          // Only set index if found in filtered list, otherwise reset
+                          setCurrentListingIndex(filteredIndex >= 0 ? filteredIndex : 0);
+                          // Also set the original index for reference
+                          const originalIndex = listingsForFile.findIndex(l => l._id === listing._id);
+                          setOriginalListingIndex(originalIndex >= 0 ? originalIndex : 0);
                         }}
                       >
                         {Object.keys(listing)

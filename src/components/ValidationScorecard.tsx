@@ -58,13 +58,6 @@ const ValidationScorecard: React.FC<ValidationScorecardProps> = ({
   // Only use the new best practice rules, remove the old/original rules below
   const rules: ValidationRule[] = [
     {
-      id: 'title-symbols',
-      label: 'Title does not contain symbols or emojis',
-      status: containsSymbolsOrEmojis(title) ? 'fail' : 'pass',
-      message: containsSymbolsOrEmojis(title) ? 'Contains symbols or emojis' : 'No symbols or emojis',
-      tooltip: 'Avoid using symbols or emojis in the title for professionalism and compliance.'
-    },
-    {
       id: 'title-150',
       label: 'Title contains 150+ characters',
       status: title.length >= 150 ? 'pass' : 'fail',

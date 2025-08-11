@@ -37,22 +37,16 @@ const fetchWithAuthRetry = async (input: RequestInfo, init?: RequestInit, retry 
       signal: controller.signal,
     };
 
+    console.log('Making request to:', input);
     let response = await fetch(input, requestInit);
     clearTimeout(timeoutId);
 
+    console.log('Response status:', response.status);
+
     if (response.status === 401 && retry) {
-      try {
-        await refreshToken();
-        // Update Authorization header with new token
-        const token = sessionStorage.getItem('access_token');
-        if (requestInit && requestInit.headers) {
-          (requestInit.headers as any)['Authorization'] = `Bearer ${token}`;
-        }
-        response = await fetch(input, requestInit);
-      } catch {
-        sessionStorage.clear();
-        throw new Error('Session expired. Please log in again.');
-      }
+      console.log('Token expired, but refresh token endpoint not available. Please log in again.');
+      sessionStorage.clear();
+      throw new Error('Session expired. Please log in again.');
     }
     return response;
   } catch (error) {
@@ -64,6 +58,154 @@ const fetchWithAuthRetry = async (input: RequestInfo, init?: RequestInit, retry 
   }
 };
 
+// Category API service
+export const categoryApi = {
+  // Upload CSV file for category lookup
+  uploadCsv: async (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    const token = sessionStorage.getItem('access_token');
+    if (!token) {
+      throw new Error('No access token found. Please log in again.');
+    }
+    
+    const headers = {
+      'Authorization': `Bearer ${token}`,
+    };
+    
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/category/upload-csv`, {
+      method: 'POST',
+      headers,
+      body: formData,
+    });
+    
+    return handleResponse(response);
+  },
+
+  // Get CSV sources for category lookup
+  getCsvSources: async () => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/category/csv-sources`, {
+      method: 'GET',
+      headers: getAuthHeaders(),
+    });
+    
+    return handleResponse(response);
+  },
+
+  // Get all category listings
+  getAllListings: async () => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/category/listings`, {
+      method: 'GET',
+      headers: getAuthHeaders(),
+    });
+    
+    return handleResponse(response);
+  },
+
+  // Get file status
+  getFileStatus: async (filename: string, fileId: string) => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/category/file-status/${fileId}`, {
+      method: 'GET',
+      headers: getAuthHeaders(),
+    });
+    
+    return handleResponse(response);
+  },
+
+  // Download CSV by filename and fileId
+  downloadCsvById: async (filename: string, fileId: string) => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/category/download/${fileId}`, {
+      method: 'GET',
+      headers: getAuthHeaders(),
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+    }
+    
+    return response.blob();
+  },
+
+  // Download all category CSV
+  downloadAllCsv: async () => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/category/download-all`, {
+      method: 'GET',
+      headers: getAuthHeaders(),
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+    }
+    
+    return response.blob();
+  },
+
+  // Delete category listing
+  deleteListing: async (fileId: string) => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/category/delete/${fileId}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders(),
+    });
+    
+    return handleResponse(response);
+  },
+
+  // Get listings by filename
+  getListingsByFilename: async (filename: string, fileId: string) => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/category/listings/${fileId}`, {
+      method: 'GET',
+      headers: getAuthHeaders(),
+    });
+    
+    return handleResponse(response);
+  },
+
+  // Add single category listing
+  addSingleListing: async (data: any) => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/category/single-listing`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    
+    return handleResponse(response);
+  },
+
+  // Update category listing
+  updateListing: async (listingId: string, data: any) => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/category/update/${listingId}`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    
+    return handleResponse(response);
+  },
+
+  // Get category listing by ID
+  getListingById: async (listingId: string) => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/category/listing/${listingId}`, {
+      method: 'GET',
+      headers: getAuthHeaders(),
+    });
+    
+    return handleResponse(response);
+  },
+
+  // Get manual category listings
+  getManualListings: async () => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/category/manual-listings`, {
+      method: 'GET',
+      headers: getAuthHeaders(),
+    });
+    
+    return handleResponse(response);
+  },
+};
+
 // Listings API service
 export const listingsApi = {
   // Upload CSV file
@@ -72,16 +214,38 @@ export const listingsApi = {
     formData.append('file', file);
     
     const token = sessionStorage.getItem('access_token');
+    console.log('Upload CSV - Token exists:', !!token);
+    console.log('Upload CSV - API URL:', `${API_CONFIG.BASE_URL}/listings/upload-csv`);
+    console.log('Upload CSV - Token preview:', token ? `${token.substring(0, 20)}...` : 'No token');
+    console.log('Upload CSV - File name:', file.name);
+    console.log('Upload CSV - File size:', file.size);
+    
+    if (!token) {
+      throw new Error('No access token found. Please log in again.');
+    }
+    
+    const headers = {
+      'Authorization': `Bearer ${token}`,
+      // Don't set Content-Type for FormData - browser will set it automatically with boundary
+    };
+    
+    console.log('Upload CSV - Request headers:', headers);
+    
     const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/upload-csv`, {
       method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        // Don't set Content-Type for FormData - browser will set it automatically with boundary
-      },
+      headers,
       body: formData,
     });
     
-    return handleResponse(response);
+    console.log('Upload CSV - Response status:', response.status);
+    console.log('Upload CSV - Response headers:', Object.fromEntries(response.headers.entries()));
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+    }
+    
+    return response.json();
   },
 
   // Get uploaded CSV sources

@@ -8,6 +8,7 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 import { Layout } from "./components/Layout";
 import { Dashboard } from "./pages/Dashboard";
 import { OptimizeListings } from "./pages/OptimizeListings";
+import { CategoryLookup } from "./pages/CategoryLookup";
 import { BusinessReports } from "./pages/BusinessReports";
 import { CompareReports } from "./pages/CompareReports";
 import { SPApiIntegration } from "./pages/SPApiIntegration";
@@ -44,6 +45,7 @@ const App = () => (
               }>
                 <Route path="dashboard" element={<Dashboard />} />
                 <Route path="optimize" element={<OptimizeListings />} />
+                <Route path="category-lookup" element={<CategoryLookup />} />
                 <Route path="reports" element={<BusinessReports />} />
                 <Route path="compare" element={<CompareReports />} />
                 <Route path="sp-api" element={<SPApiIntegration />} />
