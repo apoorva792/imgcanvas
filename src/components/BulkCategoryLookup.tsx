@@ -446,9 +446,7 @@ Smartphone Case,SKU-003`;
             </div>
           ) : (
             <div>
-              <div className="text-xs text-gray-500 mb-2">
-                Debug: csvSources length = {csvSources.length}
-              </div>
+
               {csvSources.length > 0 ? (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
