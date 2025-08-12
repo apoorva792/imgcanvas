@@ -3,6 +3,8 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { TrackedButton } from './ButtonTracker';
+import { useAuth } from '@/contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 interface ScrapedListingViewProps {
   title: string;
@@ -26,6 +28,8 @@ const ScrapedListingView: React.FC<ScrapedListingViewProps> = ({
   const handleImgError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
     e.currentTarget.src = '/placeholder.svg';
   };
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
   return (
     <Card className="w-full">
@@ -80,17 +84,27 @@ const ScrapedListingView: React.FC<ScrapedListingViewProps> = ({
         {/* Action buttons */}
         <div className="flex flex-wrap gap-3 pt-4 border-t">
           {onEnrich && (
-            <TrackedButton
-              trackingName="enhance_listing_click"
-              trackingContext={{
-                section: 'ScrapedListingView'
-              }}
-              onClick={onEnrich}
-              size="lg"
-              className="flex-1 min-w-48"
-            >
-              Enhance Listing
-            </TrackedButton>
+            user ? (
+              <TrackedButton
+                trackingName="enhance_listing_click"
+                trackingContext={{
+                  section: 'ScrapedListingView'
+                }}
+                onClick={onEnrich}
+                size="lg"
+                className="flex-1 min-w-48"
+              >
+                Enhance Listing
+              </TrackedButton>
+            ) : (
+              <Button
+                size="lg"
+                className="flex-1 min-w-48"
+                onClick={() => navigate('/login')} // or open signup dialog
+              >
+                Signup to Enhance
+              </Button>
+            )
           )}
           {onSave && (
             <Button onClick={onSave} size="lg" variant="secondary" className="flex-1 min-w-36">

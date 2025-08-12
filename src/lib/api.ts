@@ -212,7 +212,7 @@ export const listingsApi = {
   uploadCsv: async (file: File) => {
     const formData = new FormData();
     formData.append('file', file);
-    
+
     const token = sessionStorage.getItem('access_token');
     console.log('Upload CSV - Token exists:', !!token);
     console.log('Upload CSV - API URL:', `${API_CONFIG.BASE_URL}/listings/upload-csv`);
@@ -237,23 +237,16 @@ export const listingsApi = {
       body: formData,
     });
     
-    console.log('Upload CSV - Response status:', response.status);
-    console.log('Upload CSV - Response headers:', Object.fromEntries(response.headers.entries()));
-    
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
-    }
-    
-    return response.json();
+    return handleResponse(response);
   },
+
 
   // Get uploaded CSV sources
   getCsvSources: async () => {
     const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/listing-sources`, {
       headers: getAuthHeaders(),
     });
-    
+
     return handleResponse(response);
   },
 
@@ -265,12 +258,12 @@ export const listingsApi = {
         'Authorization': `Bearer ${token}`,
       },
     });
-    
+
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
     }
-    
+
     return response.blob();
   },
 
@@ -282,12 +275,12 @@ export const listingsApi = {
         'Authorization': `Bearer ${token}`,
       },
     });
-    
+
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
     }
-    
+
     return response.blob();
   },
 
@@ -296,7 +289,7 @@ export const listingsApi = {
     const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/get_listings`, {
       headers: getAuthHeaders(),
     });
-    
+
     return handleResponse(response);
   },
 
@@ -307,7 +300,7 @@ export const listingsApi = {
     const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/get_listings/${listingId}`, {
       headers,
     });
-    
+
     return handleResponse(response);
   },
 
@@ -317,7 +310,7 @@ export const listingsApi = {
       method: 'DELETE',
       headers: getAuthHeaders(),
     });
-    
+
     return handleResponse(response);
   },
 
@@ -327,7 +320,7 @@ export const listingsApi = {
       method: 'DELETE',
       headers: getAuthHeaders(),
     });
-    
+
     return handleResponse(response);
   },
 
@@ -336,7 +329,7 @@ export const listingsApi = {
     const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/by-filename?filename=${encodeURIComponent(filename)}&file_id=${encodeURIComponent(fileId)}`, {
       headers: getAuthHeaders(),
     });
-    
+
     return handleResponse(response);
   },
 
@@ -381,13 +374,13 @@ export const listingsApi = {
     console.log('API: Updating listing with ID:', listingId);
     console.log('API: Update data:', updateData);
     console.log('API: Request URL:', `${API_CONFIG.BASE_URL}/listings/update-listing/${listingId}`);
-    
+
     const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/update-listing/${listingId}`, {
       method: 'PATCH',
       headers: getAuthHeaders(),
       body: JSON.stringify(updateData),
     });
-    
+
     console.log('API: Response status:', response.status);
     return handleResponse(response);
   },
@@ -477,6 +470,30 @@ export const listingsApi = {
 };
 
 // Reports API service
+
+export const keyWordApi = {
+  uploadCsvKeywords: async (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const token = sessionStorage.getItem('access_token');
+    const response = await fetchWithAuthRetry(
+      `${API_CONFIG.BASE_URL}/listings/upload-csv-keywords`,
+      {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+        body: formData,
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Failed to upload CSV: ${response.statusText}`);
+    }
+
+    return await response.json();
+  }
+}
 export const reportsApi = {
   // Upload Business Report CSV
   uploadReportCsv: async (file: File) => {

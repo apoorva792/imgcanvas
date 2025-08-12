@@ -7,12 +7,18 @@ import { Upload, FileText, Zap } from 'lucide-react';
 import { BulkOptimization } from '../components/BulkOptimization';
 import { ManualOptimization } from '../components/ManualOptimization';
 
+
 export const OptimizeListings = () => {
+
   return (
     <div className="space-y-8">
-      <div>
-        <h2 className="text-3xl font-bold text-gray-900">Optimize Listings</h2>
-        <p className="text-gray-600 mt-2">Generate AI-optimized Amazon listings for better visibility and sales.</p>
+      <div className='flex justify-between items-center'>
+        <div>
+          <h2 className="text-3xl font-bold text-gray-900">Optimize Listings</h2>
+          <p className="text-gray-600 mt-2">Generate AI-optimized Amazon listings for better visibility and sales.</p>
+        </div>
+
+
       </div>
 
       <Tabs defaultValue="bulk" className="space-y-6 ">
