@@ -23,8 +23,8 @@ const Homepage = () => {
             <Navbar/>
             <HeroSection />
             <BeforeAfterVideo
-          beforeVideo="/src/components/Assests/BeforeandAfterVideos/Screen Recording 2025-08-06 115021.mp4"
-          afterVideo="/src/components/Assests/BeforeandAfterVideos/Screen Recording 2025-08-06 115021.mp4"
+          beforeVideo="/src/components/Assests/BeforeandAfterVideos/before.mp4"
+          afterVideo="/src/components/Assests/BeforeandAfterVideos/after.mp4"
           title="Amazing Transformation Results"
           className="m-2"
         />

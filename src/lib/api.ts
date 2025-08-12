@@ -421,7 +421,7 @@ export const listingsApi = {
   },
 
   // Scrape listing by ASIN
-  scrapeListing: async (asin: string) => {
+  scrapeListing  : async (asin: string) => {
     const token = sessionStorage.getItem('access_token');
     const response = await fetchWithAuthRetry(
       `${API_CONFIG.BASE_URL}/listings/scrape-data?asin=${encodeURIComponent(asin)}`,
@@ -445,7 +445,7 @@ export const listingsApi = {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
-    });
+    });  
     return handleResponse(response);
   },
 

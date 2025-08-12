@@ -10,28 +10,28 @@ const steps = [
         title: 'Submit Product Link',
         description: 'Paste the Amazon product link into the input field and click the Analyze button.',
         color: 'bg-orange-500',
-        icon: <Link className="size-10 text-[#fbbd23] z-10" />,
+        icon: <Link className="size-10 text-orange-500 z-10" />,
     },
     {
         id: 2,
         title: 'View Score & Enhance',
         description: 'Review the product listing with its validation score and click Enhance Listing.',
         color: 'bg-purple-600',
-        icon: <BarChart3 className="Size-10 text-[#fbbd23] z-10" />,
+        icon: <BarChart3 className="Size-10 text-orange-500 z-10" />,
     },
     {
         id: 3,
         title: 'Compare Listings',
         description: 'See a side-by-side comparison of your original and AI-enhanced listings with scores.',
         color: 'bg-blue-600',
-        icon: <Wand2 className="Size-10 text-[#fbbd23] z-10" />,
+        icon: <Wand2 className="Size-10 text-orange-500 z-10" />,
     },
     {
         id: 4,
         title: 'Boost Your Sales',
         description: 'Use the enhanced listing on Amazon to improve SEO and drive more sales.',
         color: 'bg-green-600',
-        icon: <ShoppingCart className="w-7 h-7 text-[#fbbd23] z-10" />,
+        icon: <ShoppingCart className="w-7 h-7 text-orange-500 z-10" />,
     },
 ];
 
@@ -48,23 +48,23 @@ export default function ScrollStackedSteps() {
             {steps.map((step, index) => (
                 <div
                     key={step.id}
-                    className="sticky top-10 py-10 px-8 flex items-center justify-between h-auto z-0 bg-[#f7f7f7] border border-gray-200 shadow-xl w-full max-w-5xl my-10 rounded-2xl transition-all duration-500"
+                    className="sticky top-10 py-10 px-8 flex items-center justify-between h-auto z-0 bg-[#f7f7f7] border border-gray-200 shadow-xl w-full max-w-6xl my-10 rounded-2xl transition-all duration-500"
                     style={{ zIndex: index + 1 }}
                 >
                     {/* Left: Text Content */}
                     <div className="flex flex-col items-start text-left gap-3 max-w-xl">
                         {/* Step Number */}
-                        <div className="text-4xl font-extrabold text-gray-300 tracking-wide">0{step.id}</div>
+                        <div className="text-5xl font-extrabold text-gray-400 tracking-wide">0{step.id}</div>
 
                         {/* Title with gradient badge */}
                         <div
-                            className={`text-white px-6 py-2 rounded-md font-semibold text-xl shadow-md bg-gradient-to-r from-[#fbbd23] to-orange-400`}
+                            className={`text-white px-6 py-2 rounded-md font-semibold text-2xl shadow-md bg-orange-500`}
                         >
                             {step.title}
                         </div>
 
                         {/* Description */}
-                        <p className="text-gray-600 text-base leading-relaxed">{step.description}</p>
+                        <p className="text-gray-600 leading-relaxed text-lg">{step.description}</p>
                     </div>
 
                     {/* Right: Icon with logo and glassmorphism */}
