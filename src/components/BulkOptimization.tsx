@@ -13,6 +13,7 @@ import parse, { domToReact } from 'html-react-parser';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetClose } from '@/components/ui/sheet';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
+import HelpDialog from './HelpDialog';
 
 interface OptimizedListing {
   asin: string;
@@ -112,6 +113,8 @@ export const BulkOptimization = () => {
   const [visibleCount, setVisibleCount] = useState(5);
   const [showOnlyWithRestrictedKeywords, setShowOnlyWithRestrictedKeywords] = useState(false);
   const [currentListingIndex, setCurrentListingIndex] = useState<number>(-1);
+  const [isShowHelp, setIsShowHelp] = useState(false);
+  const setShowHelp = setIsShowHelp;
 
   // Get filtered listings based on current filter
   const getFilteredListings = () => {

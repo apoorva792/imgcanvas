@@ -243,6 +243,52 @@ const BulkKeywordOptimization = () => {
         }
     };
 
+    // Download keywords-only CSV
+    const downloadKeywordsOnly = async (filename: string) => {
+        try {
+            if (!keywordsData || keywordsData.length === 0) {
+                toast({
+                    title: 'No data to download',
+                    description: 'Please load keywords data first.',
+                    variant: 'destructive',
+                });
+                return;
+            }
+            
+            // Create CSV with only the fields we want
+            const csvContent = [
+                ['ASIN', 'SKU', 'Product Title', 'Keywords List', 'Backend Search Terms'].join(','),
+                ...keywordsData.map(listing => [
+                    listing.asin || '',
+                    listing.sku || '',
+                    `"${(listing.product_title || '').replace(/"/g, '""')}"`,
+                    `"${(listing.keywords_list?.join(', ') || '').replace(/"/g, '""')}"`,
+                    `"${(listing.backend_search_terms || '').replace(/"/g, '""')}"`
+                ].join(','))
+            ].join('\n');
+            
+            // Create and download the CSV
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `keywords-only-${filename}`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+            
+            toast({
+                title: 'Download complete',
+                description: `Keywords-only data from ${filename} has been downloaded.`,
+            });
+        } catch (error: any) {
+            toast({
+                title: 'Download failed',
+                description: error.message || 'Failed to download CSV file',
+                variant: 'destructive',
+            });
+        }
+    };
+
     useEffect(() => {
         refreshSourcesAndStatus();
     }, []);
@@ -358,9 +404,7 @@ const BulkKeywordOptimization = () => {
                                                 size="sm"
                                                 variant="outline"
                                                 disabled={!isComplete}
-                                                onClick={() =>
-                                                    listingsApi.downloadCsvById(src.filename, src.file_id)
-                                                }
+                                                onClick={() => downloadKeywordsOnly(src.filename)}
                                             >
                                                 <Download className="h-4 w-4 mr-1" /> Download
                                             </Button>
