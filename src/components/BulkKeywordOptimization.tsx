@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Upload, FileText, RefreshCcw, Download, Loader2, X } from 'lucide-react';
+import { Upload, FileText, RefreshCcw, Download, Loader2, X, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableHeader, TableHead, TableBody, TableRow, TableCell } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
 import { listingsApi, keyWordApi } from '@/lib/api';
+import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 interface CsvSource {
     filename: string;
@@ -14,9 +17,14 @@ interface CsvSource {
 }
 
 interface KeywordListing {
+    _id: string;
     asin: string;
     sku: string;
     keywords_list: string[];
+    product_title?: string;
+    product_description?: string;
+    backend_search_terms?: string;
+    bullet_points?: string[];
 }
 
 const BulkKeywordOptimization = () => {
@@ -30,7 +38,14 @@ const BulkKeywordOptimization = () => {
     const [isLoadingKeywords, setIsLoadingKeywords] = useState(false);
     const [visibleCount, setVisibleCount] = useState(10);
     const [visibleCsvCount, setVisibleCsvCount] = useState(5);
-
+    
+    // New state for modal/sheet functionality
+    const [viewKeywordsModal, setViewKeywordsModal] = useState<{ open: boolean; filename: string | null }>({ open: false, filename: null });
+    const [selectedListing, setSelectedListing] = useState<KeywordListing | null>(null);
+    const [editListing, setEditListing] = useState<KeywordListing | null>(null);
+    const [isSavingListing, setIsSavingListing] = useState(false);
+    const [isNavigating, setIsNavigating] = useState(false);
+    const [currentListingIndex, setCurrentListingIndex] = useState<number>(-1);
 
     const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
@@ -86,18 +101,30 @@ const BulkKeywordOptimization = () => {
         }
     };
 
-    // View keywords for selected file (frontend pagination)
-    // Inside openViewKeywords - reset visibleCount when new file is opened
+    // View keywords for selected file - now opens modal/sheet
     const openViewKeywords = async (filename: string, fileId: string) => {
-        setSelectedFile({ filename, fileId });
+        setViewKeywordsModal({ open: true, filename });
         setIsLoadingKeywords(true);
+        setSelectedListing(null);
+        setEditListing(null);
+        setCurrentListingIndex(-1);
         try {
             const res = await listingsApi.getListingsByFilename(filename, fileId);
             if (!res || !Array.isArray(res.listings)) {
                 throw new Error('Invalid response from server');
             }
-            setKeywordsData(res.listings);
-            setVisibleCount(10); // show first 10 only
+            // Normalize the data to ensure consistent structure
+            const normalizedListings = res.listings.map((listing: any) => ({
+                _id: listing._id || listing.id,
+                asin: listing.asin || '',
+                sku: listing.sku || '',
+                keywords_list: Array.isArray(listing.keywords_list) ? listing.keywords_list : [],
+                product_title: listing.product_title || '',
+                product_description: listing.product_description || '',
+                backend_search_terms: listing.backend_search_terms || '',
+                bullet_points: Array.isArray(listing.bullet_points) ? listing.bullet_points : [],
+            }));
+            setKeywordsData(normalizedListings);
         } catch (error: any) {
             toast({
                 title: 'Error',
@@ -109,6 +136,112 @@ const BulkKeywordOptimization = () => {
         }
     };
 
+    // Handle edit field change
+    const handleEditField = (field: string, value: any) => {
+        setEditListing((prev: any) => ({ ...prev, [field]: value }));
+    };
+
+    // Save edited listing
+    const handleSaveListing = async () => {
+        if (!editListing || !editListing._id) return;
+        setIsSavingListing(true);
+        try {
+            await listingsApi.updateListing(editListing._id, editListing);
+            toast({ title: 'Saved', description: 'Listing updated successfully.' });
+            
+            // Update the listings in the table
+            setKeywordsData((prev) => prev.map(l => l._id === editListing._id ? editListing : l));
+            setSelectedListing(editListing);
+            // Keep the user in edit mode
+            setEditListing(editListing);
+        } catch (error: any) {
+            toast({ title: 'Error', description: error.message || 'Failed to save listing', variant: 'destructive' });
+        } finally {
+            setIsSavingListing(false);
+        }
+    };
+
+    // Navigate to next listing
+    const handleNextListing = async () => {
+        if (currentListingIndex < 0 || currentListingIndex >= keywordsData.length - 1) return;
+        
+        const nextIndex = currentListingIndex + 1;
+        const nextListing = keywordsData[nextIndex];
+        
+        setIsNavigating(true);
+        try {
+            // Fetch fresh data for the next listing
+            const freshData = await listingsApi.getListingById(nextListing._id);
+            
+            // Normalize the fresh data
+            const normalizedListing = {
+                ...freshData,
+                keywords_list: Array.isArray(freshData.keywords_list) ? freshData.keywords_list : [],
+                product_title: freshData.product_title || '',
+                product_description: freshData.product_description || '',
+                backend_search_terms: freshData.backend_search_terms || '',
+                bullet_points: Array.isArray(freshData.bullet_points) ? freshData.bullet_points : [],
+            };
+            
+            setSelectedListing(normalizedListing);
+            setEditListing(normalizedListing);
+            setCurrentListingIndex(nextIndex);
+            
+            // Update the listing in the cached array with fresh data
+            setKeywordsData(prev => 
+                prev.map(l => l._id === nextListing._id ? normalizedListing : l)
+            );
+        } catch (error) {
+            console.error('Failed to fetch fresh listing data:', error);
+            // Fallback to cached data if fetch fails
+            setSelectedListing(nextListing);
+            setEditListing(nextListing);
+            setCurrentListingIndex(nextIndex);
+        } finally {
+            setIsNavigating(false);
+        }
+    };
+
+    // Navigate to previous listing
+    const handlePreviousListing = async () => {
+        if (currentListingIndex <= 0) return;
+        
+        const prevIndex = currentListingIndex - 1;
+        const prevListing = keywordsData[prevIndex];
+        
+        setIsNavigating(true);
+        try {
+            // Fetch fresh data for the previous listing
+            const freshData = await listingsApi.getListingById(prevListing._id);
+            
+            // Normalize the fresh data
+            const normalizedListing = {
+                ...freshData,
+                keywords_list: Array.isArray(freshData.keywords_list) ? freshData.keywords_list : [],
+                product_title: freshData.product_title || '',
+                product_description: freshData.product_description || '',
+                backend_search_terms: freshData.backend_search_terms || '',
+                bullet_points: Array.isArray(freshData.bullet_points) ? freshData.bullet_points : [],
+            };
+            
+            setSelectedListing(normalizedListing);
+            setEditListing(normalizedListing);
+            setCurrentListingIndex(prevIndex);
+            
+            // Update the listing in the cached array with fresh data
+            setKeywordsData(prev => 
+                prev.map(l => l._id === prevListing._id ? normalizedListing : l)
+            );
+        } catch (error) {
+            console.error('Failed to fetch fresh listing data:', error);
+            // Fallback to cached data if fetch fails
+            setSelectedListing(prevListing);
+            setEditListing(prevListing);
+            setCurrentListingIndex(prevIndex);
+        } finally {
+            setIsNavigating(false);
+        }
+    };
 
     useEffect(() => {
         refreshSourcesAndStatus();
@@ -117,13 +250,12 @@ const BulkKeywordOptimization = () => {
     return (
         <div className="space-y-6">
             {/* Upload Section */}
-                                          <div>
-                                <CardTitle className='text-3xl font-bold py-2'>Optimize keywords</CardTitle>
-                                
-                                <CardDescription>
-                                  AI-generated Keywords ready for export or further editing
-                                </CardDescription>
-                              </div>
+            <div>
+                <CardTitle className='text-3xl font-bold py-2'>Optimize keywords</CardTitle>
+                <CardDescription>
+                    AI-generated Keywords ready for export or further editing
+                </CardDescription>
+            </div>
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center">
@@ -214,14 +346,14 @@ const BulkKeywordOptimization = () => {
                                             </p>
                                         </div>
                                         <div className="flex gap-2">
-                                            <Button
-                                                size="sm"
-                                                variant="secondary"
-                                                disabled={!isComplete}
-                                                onClick={() => openViewKeywords(src.filename, src.file_id)}
-                                            >
-                                                View Keywords
-                                            </Button>
+                                                                                         <Button
+                                                 size="sm"
+                                                 variant="default"
+                                                 disabled={!isComplete}
+                                                 onClick={() => openViewKeywords(src.filename, src.file_id)}
+                                             >
+                                                 View Keywords
+                                             </Button>
                                             <Button
                                                 size="sm"
                                                 variant="outline"
@@ -252,60 +384,249 @@ const BulkKeywordOptimization = () => {
                 </CardContent>
             </Card>
 
-            {/* Keywords Table with Frontend Pagination */}
-            {selectedFile && (
-                <Card>
-                    <CardHeader>
-                        <CardTitle>
-                            Keywords for {selectedFile.filename}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        {isLoadingKeywords ? (
-                            <div className="flex justify-center py-8">
-                                <Loader2 className="h-6 w-6 animate-spin text-blue-500" />
-                            </div>
-                        ) : keywordsData.length > 0 ? (
-                            <div className="flex flex-col gap-4">
-                                <Table id="keywords-table">
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>ASIN</TableHead>
-                                            <TableHead>SKU</TableHead>
-                                            <TableHead>Keywords</TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {keywordsData.slice(0, visibleCount).map((listing, idx) => (
-                                            <TableRow key={idx}>
-                                                <TableCell>{listing.asin}</TableCell>
-                                                <TableCell>{listing.sku}</TableCell>
-                                                <TableCell>{listing.keywords_list?.join(', ')}</TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
+                        {/* Keywords Modal/Sheet */}
+            {viewKeywordsModal.open && (
+                <div className="fixed inset-0 z-50 bg-white">
+                    <div className="flex flex-col h-full w-full">
+                        {/* Header */}
+                        <div className="flex items-center justify-between bg-white px-8 py-6 border-b shadow-sm flex-shrink-0">
+                            <div className="font-bold text-2xl text-gray-900">Keywords for {viewKeywordsModal.filename}</div>
+                            <Button 
+                                variant="ghost" 
+                                size="lg" 
+                                className="text-lg hover:bg-gray-100"
+                                onClick={() => setViewKeywordsModal({ open: false, filename: null })}
+                            >
+                                <X className="h-6 w-6" />
+                            </Button>
+                        </div>
 
-                                {visibleCount < keywordsData.length && (
-                                    <div className="flex justify-center mt-4">
-                                        <Button
-                                            size="sm"
-                                            variant="outline"
-                                            onClick={() => setVisibleCount((prev) => Math.min(prev + 10, keywordsData.length))}
-                                        >
-                                            View More ({keywordsData.length - visibleCount} left)
-                                        </Button>
+                                                 {/* Content */}
+                         <div className="flex-1 flex flex-col bg-gray-50 min-h-0">
+                             {isLoadingKeywords ? (
+                                 <div className="flex items-center justify-center py-16">
+                                     <div className="text-center">
+                                         <Loader2 className="h-12 w-12 animate-spin text-secondary mx-auto mb-4" />
+                                         <p className="text-lg text-gray-600">Loading keywords...</p>
+                                     </div>
+                                 </div>
+                             ) : editListing ? (
+                                 // Edit mode
+                                 <div className="flex flex-col h-full">
+                                     <div className="flex-1 overflow-y-auto">
+                                         <div className="max-w-4xl mx-auto p-8 space-y-6">
+                                            {/* Basic Info */}
+                                            <div className="bg-white rounded-lg p-6 shadow-sm border">
+                                                <h3 className="text-lg font-semibold text-gray-900 mb-4">Basic Information</h3>
+                                                <div className="grid grid-cols-2 gap-6">
+                                                    <div>
+                                                        <Label htmlFor="asin" className="text-sm font-medium text-gray-700">ASIN</Label>
+                                                        <Input
+                                                            id="asin"
+                                                            value={editListing.asin || ''}
+                                                            onChange={(e) => handleEditField('asin', e.target.value)}
+                                                            className="mt-2 h-11 text-base"
+                                                            placeholder="Enter ASIN"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <Label htmlFor="sku" className="text-sm font-medium text-gray-700">SKU</Label>
+                                                        <Input
+                                                            id="sku"
+                                                            value={editListing.sku || ''}
+                                                            onChange={(e) => handleEditField('sku', e.target.value)}
+                                                            className="mt-2 h-11 text-base"
+                                                            placeholder="Enter SKU"
+                                                        />
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Product Title */}
+                                            <div className="bg-white rounded-lg p-6 shadow-sm border">
+                                                <Label htmlFor="title" className="text-sm font-medium text-gray-700">Product Title</Label>
+                                                <Input
+                                                    id="title"
+                                                    value={editListing.product_title || ''}
+                                                    onChange={(e) => handleEditField('product_title', e.target.value)}
+                                                    className="mt-2 h-11 text-base"
+                                                    placeholder="Enter product title"
+                                                />
+                                            </div>
+
+                                            {/* Keywords List - Main Focus */}
+                                            <div className="bg-white rounded-lg p-6 shadow-sm border">
+                                                <Label className="text-sm font-medium text-gray-700 mb-3 block">Keywords List</Label>
+                                                <p className="text-xs text-gray-500 mb-4">Add, edit, or remove keywords for this product</p>
+                                                <div className="space-y-3">
+                                                    {editListing.keywords_list?.map((keyword, index) => (
+                                                        <div key={index} className="flex gap-3 items-center">
+                                                            <Input
+                                                                value={keyword}
+                                                                onChange={(e) => {
+                                                                    const newKeywords = [...(editListing.keywords_list || [])];
+                                                                    newKeywords[index] = e.target.value;
+                                                                    handleEditField('keywords_list', newKeywords);
+                                                                }}
+                                                                placeholder={`Keyword ${index + 1}`}
+                                                                className="flex-1 h-11 text-base"
+                                                            />
+                                                            <Button
+                                                                type="button"
+                                                                variant="outline"
+                                                                size="sm"
+                                                                onClick={() => {
+                                                                    const newKeywords = editListing.keywords_list?.filter((_, i) => i !== index) || [];
+                                                                    handleEditField('keywords_list', newKeywords);
+                                                                }}
+                                                                className="h-11 px-4 hover:bg-red-50 hover:text-red-600 hover:border-red-300"
+                                                            >
+                                                                <Trash2 className="h-4 w-4" />
+                                                            </Button>
+                                                        </div>
+                                                    ))}
+                                                                                                         <Button
+                                                         type="button"
+                                                         variant="outline"
+                                                         onClick={() => {
+                                                             const newKeywords = [...(editListing.keywords_list || []), ''];
+                                                             handleEditField('keywords_list', newKeywords);
+                                                         }}
+                                                         className="w-full h-11 border-dashed border-2 hover:border-secondary hover:bg-secondary/10 text-secondary"
+                                                     >
+                                                         + Add New Keyword
+                                                     </Button>
+                                                </div>
+                                            </div>
+
+                                            {/* Backend Search Terms */}
+                                            <div className="bg-white rounded-lg p-6 shadow-sm border">
+                                                <Label htmlFor="backend_terms" className="text-sm font-medium text-gray-700">Backend Search Terms</Label>
+                                                <p className="text-xs text-gray-500 mb-2">Terms used for internal search and categorization</p>
+                                                <Input
+                                                    id="backend_terms"
+                                                    value={editListing.backend_search_terms || ''}
+                                                    onChange={(e) => handleEditField('backend_search_terms', e.target.value)}
+                                                    className="mt-2 h-11 text-base"
+                                                    placeholder="Enter backend search terms"
+                                                />
+                                            </div>
+                                        </div>
                                     </div>
-                                )}
 
-                            </div>
-                        ) : (
-                            <div className="text-center text-gray-500 py-4">
-                                No keywords found for this file.
-                            </div>
-                        )}
-                    </CardContent>
-                </Card>
+                                    {/* Sticky Navigation Bar */}
+                                    <div className="bg-white border-t py-6 flex justify-between items-center px-8 shadow-lg flex-shrink-0">
+                                        <div className="flex items-center gap-4">
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                onClick={() => { 
+                                                    setEditListing(null); 
+                                                    setCurrentListingIndex(-1); 
+                                                }}
+                                                className="flex items-center gap-2 h-12 px-6"
+                                            >
+                                                <ChevronLeft className="h-5 w-5" />
+                                                Back to List
+                                            </Button>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                onClick={handlePreviousListing}
+                                                disabled={currentListingIndex <= 0 || isNavigating}
+                                                className="flex items-center gap-2 h-12 px-6"
+                                            >
+                                                <ChevronLeft className="h-5 w-5" />
+                                                {isNavigating ? 'Loading...' : 'Previous'}
+                                            </Button>
+                                            <span className="text-sm text-gray-500 bg-gray-100 px-4 py-2 rounded-full">
+                                                {currentListingIndex + 1} of {keywordsData.length}
+                                            </span>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                onClick={handleNextListing}
+                                                disabled={currentListingIndex >= keywordsData.length - 1 || isNavigating}
+                                                className="flex items-center gap-2 h-12 px-6"
+                                            >
+                                                {isNavigating ? 'Loading...' : 'Next'}
+                                                <ChevronRight className="h-5 w-5" />
+                                            </Button>
+                                        </div>
+                                        <div className="flex items-center gap-4">
+                                                                                         <Button 
+                                                 type="button" 
+                                                 onClick={handleSaveListing} 
+                                                 disabled={isSavingListing}
+                                                 className="h-12 px-8 bg-secondary hover:bg-secondary/80 text-white font-semibold"
+                                             >
+                                                 {isSavingListing ? 'Saving...' : 'Save Changes'}
+                                             </Button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ) : (
+                                // Table view
+                                <div className="flex-1 flex flex-col bg-white overflow-hidden">
+                                    <div className="p-8 overflow-y-auto">
+                                        <div className="mb-6">
+                                            <h3 className="text-xl font-semibold text-gray-900 mb-2">All Keywords</h3>
+                                            <p className="text-gray-600">Click on any row to edit the listing</p>
+                                        </div>
+                                        <div className="overflow-auto rounded-lg border border-gray-200 shadow-sm">
+                                            <table className="min-w-full divide-y divide-gray-200">
+                                                <thead className="bg-gray-50 sticky top-0">
+                                                    <tr>
+                                                        <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[120px]">ASIN</th>
+                                                        <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[120px]">SKU</th>
+                                                        <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[300px]">Product Title</th>
+                                                        <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[400px]">Keywords List</th>
+                                                        <th className="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider min-w-[250px]">Backend Search Terms</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody className="bg-white divide-y divide-gray-200">
+                                                    {keywordsData.map((listing, idx) => (
+                                                        <tr
+                                                            key={listing._id || idx}
+                                                            className="hover:bg-gray-50 cursor-pointer transition-colors"
+                                                            onClick={() => {
+                                                                setSelectedListing(listing);
+                                                                setEditListing(listing);
+                                                                setCurrentListingIndex(idx);
+                                                            }}
+                                                        >
+                                                            <td className="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-900">
+                                                                {listing.asin || '-'}
+                                                            </td>
+                                                            <td className="px-6 py-4 whitespace-nowrap text-sm font-mono text-gray-900">
+                                                                {listing.sku || '-'}
+                                                            </td>
+                                                            <td className="px-6 py-4 text-sm text-gray-900 max-w-[300px]">
+                                                                <div className="line-clamp-2">
+                                                                    {listing.product_title || '-'}
+                                                                </div>
+                                                            </td>
+                                                            <td className="px-6 py-4 text-sm text-gray-900 max-w-[400px]">
+                                                                <div className="line-clamp-2">
+                                                                    {listing.keywords_list?.join(', ') || '-'}
+                                                                </div>
+                                                            </td>
+                                                            <td className="px-6 py-4 text-sm text-gray-900 max-w-[250px]">
+                                                                <div className="line-clamp-2">
+                                                                    {listing.backend_search_terms || '-'}
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
             )}
         </div>
     );
