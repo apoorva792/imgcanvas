@@ -112,6 +112,9 @@ export const BeforeAfterVideo = ({
             loop
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}
+            onError={(e) => console.error('Before video error:', e)}
+            onLoadStart={() => console.log('Before video loading started')}
+            onLoadedData={() => console.log('Before video loaded successfully')}
           />
 
           {/* After Video */}
@@ -126,6 +129,9 @@ export const BeforeAfterVideo = ({
             playsInline
             loop
             autoPlay 
+            onError={(e) => console.error('After video error:', e)}
+            onLoadStart={() => console.log('After video loading started')}
+            onLoadedData={() => console.log('After video loaded successfully')}
           />
 
           {/* Divider Line with Glow */}

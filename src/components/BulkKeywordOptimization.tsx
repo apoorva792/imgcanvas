@@ -38,7 +38,7 @@ const BulkKeywordOptimization = () => {
     const [isLoadingKeywords, setIsLoadingKeywords] = useState(false);
     const [visibleCount, setVisibleCount] = useState(10);
     const [visibleCsvCount, setVisibleCsvCount] = useState(5);
-    
+
     // New state for modal/sheet functionality
     const [viewKeywordsModal, setViewKeywordsModal] = useState<{ open: boolean; filename: string | null }>({ open: false, filename: null });
     const [selectedListing, setSelectedListing] = useState<KeywordListing | null>(null);
@@ -296,12 +296,12 @@ const BulkKeywordOptimization = () => {
     return (
         <div className="space-y-6">
             {/* Upload Section */}
-            <div>
-                <CardTitle className='text-3xl font-bold py-2'>Optimize keywords</CardTitle>
-                <CardDescription>
-                    AI-generated Keywords ready for export or further editing
-                </CardDescription>
-            </div>
+                                          <div>
+                                <CardTitle className='text-3xl font-bold py-2'>Optimize keywords</CardTitle>
+                                <CardDescription>
+                                  AI-generated Keywords ready for export or further editing
+                                </CardDescription>
+                              </div>
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center">
@@ -392,14 +392,14 @@ const BulkKeywordOptimization = () => {
                                             </p>
                                         </div>
                                         <div className="flex gap-2">
-                                                                                         <Button
-                                                 size="sm"
+                                            <Button
+                                                size="sm"
                                                  variant="default"
-                                                 disabled={!isComplete}
-                                                 onClick={() => openViewKeywords(src.filename, src.file_id)}
-                                             >
-                                                 View Keywords
-                                             </Button>
+                                                disabled={!isComplete}
+                                                onClick={() => openViewKeywords(src.filename, src.file_id)}
+                                            >
+                                                View Keywords
+                                            </Button>
                                             <Button
                                                 size="sm"
                                                 variant="outline"
@@ -447,7 +447,7 @@ const BulkKeywordOptimization = () => {
 
                                                  {/* Content */}
                          <div className="flex-1 flex flex-col bg-gray-50 min-h-0">
-                             {isLoadingKeywords ? (
+                        {isLoadingKeywords ? (
                                  <div className="flex items-center justify-center py-16">
                                      <div className="text-center">
                                          <Loader2 className="h-12 w-12 animate-spin text-secondary mx-auto mb-4" />
@@ -496,7 +496,7 @@ const BulkKeywordOptimization = () => {
                                                     className="mt-2 h-11 text-base"
                                                     placeholder="Enter product title"
                                                 />
-                                            </div>
+                            </div>
 
                                             {/* Keywords List - Main Focus */}
                                             <div className="bg-white rounded-lg p-6 shadow-sm border">
@@ -515,10 +515,10 @@ const BulkKeywordOptimization = () => {
                                                                 placeholder={`Keyword ${index + 1}`}
                                                                 className="flex-1 h-11 text-base"
                                                             />
-                                                            <Button
+                                        <Button
                                                                 type="button"
                                                                 variant="outline"
-                                                                size="sm"
+                                            size="sm"
                                                                 onClick={() => {
                                                                     const newKeywords = editListing.keywords_list?.filter((_, i) => i !== index) || [];
                                                                     handleEditField('keywords_list', newKeywords);
@@ -531,7 +531,7 @@ const BulkKeywordOptimization = () => {
                                                     ))}
                                                                                                          <Button
                                                          type="button"
-                                                         variant="outline"
+                                            variant="outline"
                                                          onClick={() => {
                                                              const newKeywords = [...(editListing.keywords_list || []), ''];
                                                              handleEditField('keywords_list', newKeywords);
@@ -539,7 +539,7 @@ const BulkKeywordOptimization = () => {
                                                          className="w-full h-11 border-dashed border-2 hover:border-secondary hover:bg-secondary/10 text-secondary"
                                                      >
                                                          + Add New Keyword
-                                                     </Button>
+                                        </Button>
                                                 </div>
                                             </div>
 
@@ -608,8 +608,8 @@ const BulkKeywordOptimization = () => {
                                              </Button>
                                         </div>
                                     </div>
-                                </div>
-                            ) : (
+                            </div>
+                        ) : (
                                 // Table view
                                 <div className="flex-1 flex flex-col bg-white overflow-hidden">
                                     <div className="p-8 overflow-y-auto">
@@ -666,8 +666,8 @@ const BulkKeywordOptimization = () => {
                                             </table>
                                         </div>
                                     </div>
-                                </div>
-                            )}
+                            </div>
+                        )}
                         </div>
                     </div>
                 </div>
