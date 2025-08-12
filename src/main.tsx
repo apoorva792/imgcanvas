@@ -10,31 +10,30 @@ import { PostHogProvider } from 'posthog-js/react';
 import { posthog } from 'posthog-js';
 // import { getUserFromLocalStorageOrContext } from './auth/utils'; // hypothetical helper
 
-import { useAuth } from './contexts/AuthContext.tsx';
+// Remove the useAuth import since we can't use hooks here
+// import { useAuth } from './contexts/AuthContext.tsx';
 
-
+// Move error handlers to use posthog directly without user context
 window.onerror = (message, source, lineno, colno, error) => {
-  const {user} = useAuth();
   posthog.capture('global_error', {
     error_message: message?.toString(),
     source,
     lineno,
     colno,
     stack_trace: error?.stack,
-    user_name: user?.name || 'Guest',
-    user_email: user?.email || 'unknown',
+    user_name: 'Guest', // Will be updated once PostHog is initialized
+    user_email: 'unknown',
     page_url: window.location.href,
     timestamp: new Date().toISOString()
   });
 };
 
 window.onunhandledrejection = (event) => {
-  const {user} = useAuth();
   posthog.capture('unhandled_promise_rejection', {
     reason: event.reason?.message || event.reason || 'Unknown rejection',
     stack_trace: event.reason?.stack || 'No stack',
-    user_name: user?.name || 'Guest',
-    user_email: user?.email || 'unknown',
+    user_name: 'Guest', // Will be updated once PostHog is initialized
+    user_email: 'unknown',
     page_url: window.location.href,
     timestamp: new Date().toISOString()
   });
