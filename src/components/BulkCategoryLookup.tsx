@@ -56,8 +56,6 @@ export const BulkCategoryLookup = () => {
   const [listingsForFile, setListingsForFile] = useState<CategoryListing[]>([]);
   const [isLoadingListings, setIsLoadingListings] = useState(false);
   const [visibleCount, setVisibleCount] = useState(5);
-
-  // Combine both API responses into a single mapping function
   const refreshSourcesAndMap = async () => {
     try {
       console.log('Fetching CSV sources for category lookup...');

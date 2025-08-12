@@ -83,8 +83,6 @@ export const ManualCategoryLookup = () => {
       setIsLoading(false);
     }
   };
-
-  // Step 2: Save updated listing
   const handleSave = async () => {
     if (!listingId) {
       console.log("missing the listing ID")
@@ -103,8 +101,6 @@ export const ManualCategoryLookup = () => {
         subcategory: listing.subcategory,
         browse_node: listing.browse_node,
       };
-
-      // Debug logging
       console.log('Saving category listing with ID:', listingId);
       console.log('Update data being sent:', updateData);
 

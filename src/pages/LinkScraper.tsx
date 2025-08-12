@@ -12,6 +12,7 @@ import { listingsApi } from '@/lib/api';
 import { useToast } from '@/components/ui/use-toast';
 import { TrackedButton, trackError } from '@/components/ButtonTracker';
 import axios from 'axios';
+import { useAuth } from '@/contexts/AuthContext';
 
 // Utility to extract ASIN from Amazon URL
 function extractASIN(url: string): string | null {
@@ -37,6 +38,7 @@ const LinkScraper: React.FC = () => {
   const [enrichedId, setEnrichedId] = useState<string | null>(null);
   const [externalLoading, setExternalLoading] = useState(false);
 
+  const { user } = useAuth();
   // Sort listings by created_at descending (if available)
   const sortedListings = [...scrapedListings].sort((a, b) => {
     if (a.created_at && b.created_at) {
@@ -56,6 +58,9 @@ const LinkScraper: React.FC = () => {
   }, []);
 
   const fetchAllScrapedListings = async () => {
+    if (!user) {
+      return
+    }
     setLoading(true);
     setError('');
     try {
@@ -287,33 +292,36 @@ const LinkScraper: React.FC = () => {
   return (
     <div className="w-full bg-background min-h-screen px-4 md:px-8 py-6">
       {/* Input Section */}
-      <Card className="w-full max-w-4xl mx-auto mb-8">
+      <Card className="w-full max-w-4xl mx-auto mb-8 bg-white">
         <CardHeader className="text-center">
           <div className="flex items-center justify-center gap-3 mb-2">
-            <LinkIcon className="w-6 h-6 text-primary" />
+            <LinkIcon className="w-6 h-6 text-orange-500" />
             <CardTitle className="text-xl font-semibold">
               Amazon Listing Analyzer
             </CardTitle>
           </div>
-          <p className="text-muted-foreground">
+          {/* <p className="text-muted-foreground">
             Analyze and optimize your Amazon product listings
-          </p>
+          </p> */}
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="bg-muted/50 border rounded-lg p-4 mb-6">
+          {/* <div className="bg-muted/50 border rounded-lg p-4 mb-6">
             <p className="text-sm text-muted-foreground text-center">
               Paste a public Amazon product URL to analyze and enhance the listing
             </p>
-          </div>
+          </div> */}
 
-          <div className="flex gap-3">
+          <div className="flex items-center bg-muted/50 rounded-full shadow-sm border border-border  transition-all duration-200 overflow-hidden">
+            <span className="pl-4 text-orange-500">
+              <LinkIcon className="w-5 h-5" />
+            </span>
             <Input
               type="url"
-              placeholder="https://www.amazon.com/dp/B000000000"
+              placeholder="https://www.amazon.com/dp/B08XYZ890"
               value={url}
-              onChange={e => { setUrl(e.target.value); setError(''); }}
+              onChange={(e) => { setUrl(e.target.value); setError(''); }}
               onPaste={handlePaste}
-              className="flex-1"
+              className="flex-1 bg-transparent outline-none border-none focus:outline-none focus:ring-0 px-3 py-3 text-foreground placeholder:text-muted-foreground text-sm"
             />
             <TrackedButton
               trackingName="analyze_listing_click"
@@ -323,16 +331,74 @@ const LinkScraper: React.FC = () => {
               }}
               onClick={handleFetch}
               disabled={loading || !url}
-              className="px-6"
+              className="h-full bg-secondary text-primary-foreground px-6 py-3 font-medium hover:bg-primary/90 disabled:opacity-50 transition-colors"
             >
-              {loading ? 'Analyzing...' : 'Analyze Listing'}
+              {loading ? (
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin"></div>
+                  Analyzing...
+                </div>
+              ) : (
+                "Analyze"
+              )}
             </TrackedButton>
+            {/* <button
+              onClick={handleFetch}
+              disabled={loading || !url}
+              className="bg-primary text-primary-foreground px-6 py-3 font-medium hover:bg-primary/90 disabled:opacity-50 transition-colors"
+            >
+
+            </button> */}
           </div>
+
+          {/* Microcopy */}
+          {/* <p className="mt-2 text-xs text-muted-foreground text-center">
+            Our AI will scan your listing, highlight issues, and suggest improvements in seconds.
+          </p> */}
+
+          {/* Error message */}
           {error && (
-            <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-3">
+            <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-3 mt-3">
               <div className="text-destructive text-sm">{error}</div>
             </div>
           )}
+          {/* Info Section Below Input */}
+          <div className="grid sm:grid-cols-3 gap-6 mt-8 text-center">
+            <div className="flex flex-col items-center">
+              <div className="bg-primary/10 p-3 rounded-full mb-3">
+                <LinkIcon className="w-6 h-6 text-orange-500" />
+              </div>
+              <h3 className="font-medium text-foreground">Step 1: Paste Link</h3>
+              <p className="text-sm text-muted-foreground">
+                Add your Amazon product URL to start the analysis.
+              </p>
+            </div>
+
+            <div className="flex flex-col items-center">
+              <div className="bg-primary/10 p-3 rounded-full mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7l6 6-6 6M21 7l-6 6 6 6" />
+                </svg>
+              </div>
+              <h3 className="font-medium text-foreground">Step 2: AI Analysis</h3>
+              <p className="text-sm text-muted-foreground">
+                We break down your title, bullets, and description for weaknesses.
+              </p>
+            </div>
+
+            <div className="flex flex-col items-center">
+              <div className="bg-primary/10 p-3 rounded-full mb-3">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <h3 className="font-medium text-foreground">Step 3: Optimize</h3>
+              <p className="text-sm text-muted-foreground">
+                Get AI-powered suggestions to improve ranking and conversions.
+              </p>
+            </div>
+          </div>
+
         </CardContent>
       </Card>
       {/* Listings Section removed as per request */}

@@ -20,6 +20,7 @@ import { ResetPasswordForm } from "./components/auth/ForgotPasswordForm";
 import { AuthPage } from "./components/auth/AuthPage";
 import Homepage from "./pages/Homepage";
 import './index.css'; // or 'globals.css'
+import KeywordUploader from "./components/BulkKeywordOptimization";
 
 
 const queryClient = new QueryClient();
@@ -45,6 +46,8 @@ const App = () => (
               }>
                 <Route path="dashboard" element={<Dashboard />} />
                 <Route path="optimize" element={<OptimizeListings />} />
+                <Route path="keyword" element={<KeywordUploader />} />
+                
                 <Route path="category-lookup" element={<CategoryLookup />} />
                 <Route path="reports" element={<BusinessReports />} />
                 <Route path="compare" element={<CompareReports />} />
