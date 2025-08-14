@@ -1,7 +1,6 @@
 // HelpDialog.tsx
 import { Dialog } from '@headlessui/react';
 import { useState, useEffect } from 'react';
-// import { Swiper, SwiperSlide } from 'swiper/react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Navigation } from 'swiper/modules';
 import 'swiper/css';
@@ -87,6 +86,8 @@ const stepsManualListing = [
 
 export default function HelpDialog({ isOpen, onClose, from }) {
     const [steps, setSteps] = useState([]);
+    const [swiper, setSwiper] = useState(null);
+
     useEffect(() => {
         if (from === 'Bulk') {
             setSteps(stepsBulkListing);
@@ -103,62 +104,58 @@ export default function HelpDialog({ isOpen, onClose, from }) {
                         <Dialog.Title className="text-xl font-semibold">How to Use the Tool</Dialog.Title>
                         <button onClick={onClose} className="text-sm text-gray-500 hover:text-red-500">Close ✖</button>
                     </div>
-                    {/* <div className="flex justify-between mb-2">
-                        <button className="swiper-button-prev text-blue-600 hover:underline">← Previous</button>
-                        <button className="swiper-button-next text-blue-600 hover:underline">Next →</button>
-                    </div> */}
-                    <Swiper
-                        spaceBetween={30}
-                        modules={[Navigation]}
-                        // navigation
-                        navigation={{
-                            prevEl: '#custom-prev',
-                            nextEl: '#custom-next',
-                        }}
-                    >
-                        <div className="absolute inset-x-0 top-1/2 transform -translate-y-1/2 px-4 flex justify-between z-50">
-                            <button
-                                id="custom-prev"
-                                className="bg-[#4b5364] text-white p-3 rounded-full shadow-md transition duration-200"
-                            >
-                                <ChevronLeft className="w-5 h-5" />
-                            </button>
-                            <button
-                                id="custom-next"
-                                className="bg-[#4b5364] text-white  p-3 rounded-full shadow-md transition duration-200"
-                            >
-                                <ChevronRight className="w-5 h-5" />
-                            </button>
-                        </div>
-                        {steps.map((step, index) => {
-                            const isVideo = step.image.toLowerCase().endsWith('.mp4');
-                            return (
-                                <SwiperSlide key={index}>
-                                    <div className="space-y-4 text-center">
-                                        <h3 className="text-lg font-medium">{step.title}</h3>
-                                        <p className="text-sm text-gray-600">{step.description}</p>
+                    
+                    <div className="relative">
+                        <Swiper
+                            spaceBetween={30}
+                            modules={[Navigation]}
+                            onSwiper={setSwiper}
+                            className="help-swiper"
+                        >
+                            {steps.map((step, index) => {
+                                const isVideo = step.image.toLowerCase().endsWith('.mp4');
+                                return (
+                                    <SwiperSlide key={index}>
+                                        <div className="space-y-4 text-center">
+                                            <h3 className="text-lg font-medium">{step.title}</h3>
+                                            <p className="text-sm text-gray-600">{step.description}</p>
 
-                                        {isVideo ? (
-                                            <video
-                                                src={step.image}
-                                                controls
-                                                autoPlay
-                                                muted
-                                                loop
-                                                className="rounded-lg mx-auto max-h-80 object-contain"
-                                            />
-                                        ) : (
-                                            <img
-                                                src={step.image}
-                                                alt={step.title}
-                                                className="rounded-lg mx-auto max-h-80 object-contain"
-                                            />
-                                        )}
-                                    </div>
-                                </SwiperSlide>
-                            );
-                        })}
-                    </Swiper>
+                                            {isVideo ? (
+                                                <video
+                                                    src={step.image}
+                                                    controls
+                                                    autoPlay
+                                                    muted
+                                                    loop
+                                                    className="rounded-lg mx-auto max-h-80 object-contain"
+                                                />
+                                            ) : (
+                                                <img
+                                                    src={step.image}
+                                                    alt={step.title}
+                                                    className="rounded-lg mx-auto max-h-80 object-contain"
+                                                />
+                                            )}
+                                        </div>
+                                    </SwiperSlide>
+                                );
+                            })}
+                        </Swiper>
+                        
+                        {/* Custom Navigation Buttons */}
+                        <button
+                            onClick={() => swiper?.slidePrev()}
+                            className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-[#4b5364] text-white p-3 rounded-full shadow-md transition duration-200 hover:bg-[#3a4149] z-10"
+                        >
+                            <ChevronLeft className="w-5 h-5" />
+                        </button>
+                        <button
+                            onClick={() => swiper?.slideNext()}
+                            className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-[#4b5364] text-white p-3 rounded-full shadow-md transition duration-200 hover:bg-[#3a4149] z-10"
+                        >
+                            <ChevronRight className="w-5 h-5" />
+                        </button>
+                    </div>
                 </Dialog.Panel>
             </div>
         </Dialog>
