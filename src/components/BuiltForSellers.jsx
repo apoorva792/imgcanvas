@@ -16,28 +16,28 @@ export default function BuiltForSellers() {
       title: "Lightning-Fast Listings",
       description: "Full titles, bullets & descriptions in seconds. AI-written, seller-approved.",
       videoPlaceholder: "listing-gen",
-      gradient: "from-orange-400 to-red-500"
+      gradient: "from-[#ee8245] to-red-300"
     },
     {
       icon: Key,
       title: "Keyword Injection",
       description: "We find and inject the best ranking keywords automatically.",
       videoPlaceholder: "keyword-inject",
-      gradient: "from-blue-400 to-indigo-500"
+      gradient: "from-[#ee8245] to-red-300"
     },
     {
       icon: TrendingUp,
       title: "Smart Content Scoring",
       description: "Our AI evaluates titles & bullets — so you always know what’s working.",
       videoPlaceholder: "seo-compliance",
-      gradient: "from-green-400 to-emerald-500"
+      gradient: "from-[#ee8245] to-red-300"
     },
     {
       icon: Brain,
       title: "Bulk or Manual Uploads",
       description: "Scale via CSV or fine-tune listings one-by-one.",
       videoPlaceholder: "human-readable",
-      gradient: "from-purple-400 to-pink-500"
+      gradient: "from-[#ee8245] to-red-300"
     },
     // {
     //   icon: Globe,
@@ -51,7 +51,7 @@ export default function BuiltForSellers() {
     //   title: "Live Listing Health Score",
     //   description: "Get real-time feedback on keyword coverage, clarity, and tone.",
     //   videoPlaceholder: "health-score",
-    //   gradient: "from-yellow-400 to-orange-500"
+    //   gradient: "from-yellow-400 to-[#ee8245]"
     // }
   ];
 
@@ -109,15 +109,15 @@ export default function BuiltForSellers() {
       let frame = 0;
       const animate = () => {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        
+
         // Enhanced animations with more dynamic effects
-        switch(type) {
+        switch (type) {
           case 'listing-gen':
             // Improved typing animation with cursor
             ctx.fillStyle = '#ff6b35';
             const textLines = 4;
             const charsPerLine = Math.floor(canvas.width / 12);
-            
+
             for (let line = 0; line < textLines; line++) {
               for (let i = 0; i < charsPerLine; i++) {
                 const charIndex = line * charsPerLine + i;
@@ -135,7 +135,7 @@ export default function BuiltForSellers() {
               ctx.fillRect(8 + ((frame * 0.1) % charsPerLine) * 8, 15 + Math.floor((frame * 0.1) / charsPerLine) % textLines * 16, 2, 10);
             }
             break;
-          
+
           case 'keyword-inject':
             // Enhanced keyword injection with particle effects
             ctx.fillStyle = '#3b82f6';
@@ -144,10 +144,10 @@ export default function BuiltForSellers() {
               const x = 15 + (i % 4) * 35 + Math.sin(frame * 0.05 + i) * 3;
               const y = 20 + Math.floor(i / 4) * 25 + Math.cos(frame * 0.05 + i) * 2;
               ctx.globalAlpha = scale * 0.9;
-              
+
               // Main keyword box
               ctx.fillRect(x, y, 25 * scale, 8 * scale);
-              
+
               // Particle effects
               if (isHovered) {
                 ctx.fillStyle = '#60a5fa';
@@ -163,7 +163,7 @@ export default function BuiltForSellers() {
               }
             }
             break;
-          
+
           case 'seo-compliance':
             // Dynamic SEO bars with growth animation
             ctx.fillStyle = '#10b981';
@@ -175,14 +175,14 @@ export default function BuiltForSellers() {
               const width = 12;
               const x = 10 + i * 18;
               const y = 70 - height;
-              
+
               // Gradient effect
               const gradient = ctx.createLinearGradient(0, y, 0, y + height);
               gradient.addColorStop(0, '#34d399');
               gradient.addColorStop(1, '#10b981');
               ctx.fillStyle = gradient;
               ctx.fillRect(x, y, width, height);
-              
+
               // Glow effect on hover
               if (isHovered) {
                 ctx.shadowColor = '#10b981';
@@ -192,90 +192,90 @@ export default function BuiltForSellers() {
               }
             }
             break;
-          
+
           case 'human-readable':
             // Flowing readable text with wave effect
             ctx.fillStyle = '#8b5cf6';
             const waveHeight = 20;
             const waveSpeed = 0.03;
-            
+
             for (let i = 0; i < 30; i++) {
               const x = (frame * 2 + i * 8) % (canvas.width + 20) - 10;
               const baseY = 40;
               const waveY = Math.sin(x * 0.02 + frame * waveSpeed) * waveHeight;
               const y = baseY + waveY;
-              
+
               const opacity = Math.sin(frame * 0.05 + i * 0.5) * 0.4 + 0.6;
               ctx.globalAlpha = opacity;
-              
+
               // Different sized text blocks
               const width = 4 + (i % 3) * 2;
               const height = 2 + (i % 2);
               ctx.fillRect(x, y, width, height);
-              
+
               // Add some dots for punctuation effect
               if (i % 7 === 0) {
                 ctx.beginPath();
-                ctx.arc(x + width + 2, y + height/2, 1, 0, Math.PI * 2);
+                ctx.arc(x + width + 2, y + height / 2, 1, 0, Math.PI * 2);
                 ctx.fill();
               }
             }
             break;
-          
+
           case 'global-support':
             // Enhanced globe with connecting lines
             ctx.strokeStyle = '#06b6d4';
             ctx.fillStyle = '#06b6d4';
             ctx.lineWidth = 1;
-            
+
             const centerX = canvas.width / 2;
             const centerY = canvas.height / 2;
             const radius = 25;
-            
+
             // Draw connecting lines between points
             for (let i = 0; i < 16; i++) {
               const angle1 = (frame * 0.02 + i * Math.PI / 8);
               const angle2 = (frame * 0.02 + (i + 2) * Math.PI / 8);
-              
+
               const x1 = centerX + Math.cos(angle1) * radius;
               const y1 = centerY + Math.sin(angle1) * radius * 0.6;
               const x2 = centerX + Math.cos(angle2) * radius;
               const y2 = centerY + Math.sin(angle2) * radius * 0.6;
-              
+
               ctx.globalAlpha = 0.3;
               ctx.beginPath();
               ctx.moveTo(x1, y1);
               ctx.lineTo(x2, y2);
               ctx.stroke();
             }
-            
+
             // Draw points
             for (let i = 0; i < 16; i++) {
               const angle = (frame * 0.02 + i * Math.PI / 8);
               const x = centerX + Math.cos(angle) * radius;
               const y = centerY + Math.sin(angle) * radius * 0.6;
               const size = 2 + Math.sin(angle + frame * 0.05) * 1;
-              
+
               ctx.globalAlpha = Math.sin(angle + frame * 0.05) * 0.5 + 0.7;
               ctx.beginPath();
               ctx.arc(x, y, size, 0, Math.PI * 2);
               ctx.fill();
             }
             break;
-          
+
           case 'health-score':
             // Animated health gauge with needle
             const gaugeX = canvas.width / 2;
             const gaugeY = canvas.height / 2 + 10;
             const gaugeRadius = 30;
-            
+
             // Background arc
             ctx.strokeStyle = '#e5e7eb';
             ctx.lineWidth = 4;
             ctx.beginPath();
             ctx.arc(gaugeX, gaugeY, gaugeRadius, Math.PI, 2 * Math.PI);
             ctx.stroke();
-            
+
             // Progress arc
             ctx.strokeStyle = '#f59e0b';
             ctx.lineWidth = 4;
@@ -284,7 +284,7 @@ export default function BuiltForSellers() {
             const endAngle = Math.PI + (Math.PI * progress);
             ctx.arc(gaugeX, gaugeY, gaugeRadius, Math.PI, endAngle);
             ctx.stroke();
-            
+
             // Needle
             ctx.strokeStyle = '#dc2626';
             ctx.lineWidth = 2;
@@ -297,13 +297,13 @@ export default function BuiltForSellers() {
               gaugeY + Math.sin(needleAngle) * needleLength
             );
             ctx.stroke();
-            
+
             // Center dot
             ctx.fillStyle = '#dc2626';
             ctx.beginPath();
             ctx.arc(gaugeX, gaugeY, 3, 0, Math.PI * 2);
             ctx.fill();
-            
+
             // Score text
             ctx.fillStyle = '#374151';
             ctx.font = '12px Arial';
@@ -311,7 +311,7 @@ export default function BuiltForSellers() {
             ctx.fillText(Math.round(progress * 100), gaugeX, gaugeY + 20);
             break;
         }
-        
+
         frame++;
         animationRef.current = requestAnimationFrame(animate);
       };
@@ -341,23 +341,23 @@ export default function BuiltForSellers() {
   };
 
   return (
-    <section ref={sectionRef} className="py-10 sm:py-12 lg:py-16 xl:py-24 bg-gray-50 overflow-hidden">
+    <section ref={sectionRef} className="py-10 sm:py-12 lg:py-16 xl:py-24 bg-[#fff4e5] overflow-hidden">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
         {/* Header */}
         <div className="text-center mb-12 sm:mb-16">
           <div className={`inline-flex items-center space-x-2 bg-orange-50 rounded-full px-3 py-2 sm:px-4 border border-orange-200 mb-4 sm:mb-6 transition-all duration-1000 ${isVisible ? 'animate-slideInDown' : 'opacity-0 -translate-y-8'}`}>
-            <div className="w-2 h-2 bg-orange-500 rounded-full animate-pulse"></div>
-            <span className="text-orange-600 text-xs sm:text-sm font-semibold">CRAFTED WITH AI</span>
+            <div className="w-2 h-2 bg-[#ee8245] rounded-full animate-pulse"></div>
+            <span className="text-[#ee8245]/90 text-xs sm:text-sm font-semibold">CRAFTED WITH AI</span>
           </div>
-          
+
           <h2 className={`text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold text-gray-900 mb-4 sm:mb-6 transition-all duration-1000 ${isVisible ? 'animate-slideInUp' : 'opacity-0 translate-y-8'}`} style={{ animationDelay: '0.2s' }}>
             <span className="inline-block">Powerful Features,</span>{' '}
-            <span className="inline-block text-orange-500 relative">
+            <span className="inline-block text-[#ee8245] relative">
               What aLister Does Best
               <div className="absolute -bottom-1 sm:-bottom-2 left-0 w-full h-2 sm:h-3 bg-orange-200 -skew-x-12 -z-10 animate-expandWidth" style={{ animationDelay: '0.8s' }}></div>
             </span>
           </h2>
-          
+
           <p className={`text-base sm:text-xl lg:text-2xl text-gray-600 py-2 max-w-3xl mx-auto transition-all duration-1000 ${isVisible ? 'animate-fadeInUp' : 'opacity-0 translate-y-4'}`} style={{ animationDelay: '0.4s' }}>
             Built for growth-stage sellers who move fast.
           </p>
@@ -368,16 +368,15 @@ export default function BuiltForSellers() {
           {features.map((feature, index) => {
             const IconComponent = feature.icon;
             const isAnimated = animatedCards.has(index);
-            
+
             return (
               <div
                 key={index}
                 ref={el => cardRefs.current[index] = el}
                 data-index={index}
-                className={`group relative bg-white rounded-2xl p-4 sm:p-6 lg:p-8 shadow-lg hover:shadow-2xl transition-all duration-700 border border-gray-100 transform ${
-                  isAnimated ? 'animate-slideInUpBounce opacity-100 translate-y-0' : 'opacity-0 translate-y-12'
-                } ${hoveredCard === index ? 'scale-105 rotate-1' : 'hover:scale-102'}`}
-                style={{ 
+                className={`group relative bg-white rounded-2xl p-4 sm:p-6 lg:p-8 shadow-lg hover:shadow-2xl transition-all duration-700 border border-gray-800 hover:border-non  e transform ${isAnimated ? 'animate-slideInUpBounce opacity-100 translate-y-0' : 'opacity-0 translate-y-12'
+                  } ${hoveredCard === index ? 'scale-105 rotate-1' : 'hover:scale-102'}`}
+                style={{
                   animationDelay: `${0.1 * index}s`,
                   transform: hoveredCard === index ? 'scale(1.05) rotate(1deg)' : undefined
                 }}
@@ -385,8 +384,8 @@ export default function BuiltForSellers() {
                 onMouseLeave={() => setHoveredCard(null)}
               >
                 {/* Floating animation background */}
-                <div className="absolute inset-0 bg-gradient-to-br from-white to-gray-50 rounded-2xl animate-float" style={{ animationDelay: `${index * 0.5}s` }}></div>
-                
+                {/* <div className="absolute inset-0 bg-gradient-to-br from-white to-gray-50 rounded-2xl animate-float" style={{ animationDelay: `${index * 0.5}s` }}></div> */}
+
                 {/* Video Placeholder */}
                 {/* <div className="relative mb-4 sm:mb-6 z-10">
                   <VideoPlaceholder 
@@ -403,23 +402,23 @@ export default function BuiltForSellers() {
                     <div className={`w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br ${feature.gradient} rounded-xl flex items-center justify-center transform group-hover:scale-110 group-hover:rotate-12 transition-all duration-500`}>
                       <IconComponent className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                     </div>
-                    <h3 className="text-lg sm:text-xl font-bold text-gray-900 group-hover:text-orange-600 transition-all duration-300">
+                    <h3 className="text-lg sm:text-xl font-bold text-gray-900 group-hover:text-[#ee8245]/90 transition-all duration-300">
                       {feature.title}
                     </h3>
                   </div>
-                  
+
                   <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
                     {feature.description}
                   </p>
                 </div>
 
                 {/* Hover Effect Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl pointer-events-none"></div>
-                
+                <div className="absolute inset-0 bg-gradient-to-br from-[#ee8245]/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl pointer-events-none"></div>
+
                 {/* Interactive Elements */}
                 <div className="absolute top-3 sm:top-4 right-3 sm:right-4 opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-x-2 group-hover:translate-x-0">
                   <div className="w-6 h-6 sm:w-8 sm:h-8 bg-orange-100 rounded-full flex items-center justify-center animate-pulse">
-                    <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-orange-500 rounded-full"></div>
+                    <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 bg-[#ee8245] rounded-full"></div>
                   </div>
                 </div>
 
@@ -435,7 +434,7 @@ export default function BuiltForSellers() {
           {/* <p className="text-sm sm:text-base text-gray-600 mb-4 sm:mb-6">
             Our new feature helps you export your data in desired formats.
           </p> */}
-          <button className="group bg-orange-500 hover:bg-orange-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-orange-500/25 animate-pulse hover:animate-none" onClick={()=>{navigate("/app")}}>
+          <button className="group bg-[#ee8245] hover:bg-[#ee8245]/90 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-[#ee8245]/25 animate-pulse hover:animate-none" onClick={() => { navigate("/app") }}>
             Try All Features
             <Zap className="inline-block ml-2 w-4 h-4 sm:w-5 sm:h-5 group-hover:rotate-12 transition-transform duration-300" />
           </button>

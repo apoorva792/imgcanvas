@@ -6,6 +6,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Upload, FileText, Zap } from 'lucide-react';
 import { BulkOptimization } from '../components/BulkOptimization';
 import { ManualOptimization } from '../components/ManualOptimization';
+import { GetAllBulkListings } from '@/components/AllBulkListings';
+import { AllManualListings } from '@/components/AllManualListings';
 
 
 export const OptimizeListings = () => {
@@ -35,10 +37,12 @@ export const OptimizeListings = () => {
 
         <TabsContent value="bulk">
           <BulkOptimization />
+          {/* <GetAllBulkListings /> */}
         </TabsContent>
 
         <TabsContent value="manual">
           <ManualOptimization />
+          {/* <AllManualListings /> */}
         </TabsContent>
       </Tabs>
     </div>

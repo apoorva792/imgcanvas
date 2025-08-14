@@ -9,29 +9,29 @@ const steps = [
         id: 1,
         title: 'Submit Product Link',
         description: 'Paste the Amazon product link into the input field and click the Analyze button.',
-        color: 'bg-orange-500',
-        icon: <Link className="size-10 text-orange-500 z-10" />,
+        color: 'bg-[#ee8245]',
+        icon: <Link className="size-10 text-[#ee8245] z-10" />,
     },
     {
         id: 2,
         title: 'View Score & Enhance',
         description: 'Review the product listing with its validation score and click Enhance Listing.',
         color: 'bg-purple-600',
-        icon: <BarChart3 className="Size-10 text-orange-500 z-10" />,
+        icon: <BarChart3 className="Size-10 text-[#ee8245] z-10" />,
     },
     {
         id: 3,
         title: 'Compare Listings',
         description: 'See a side-by-side comparison of your original and AI-enhanced listings with scores.',
         color: 'bg-blue-600',
-        icon: <Wand2 className="Size-10 text-orange-500 z-10" />,
+        icon: <Wand2 className="Size-10 text-[#ee8245] z-10" />,
     },
     {
         id: 4,
         title: 'Boost Your Sales',
         description: 'Use the enhanced listing on Amazon to improve SEO and drive more sales.',
         color: 'bg-green-600',
-        icon: <ShoppingCart className="w-7 h-7 text-orange-500 z-10" />,
+        icon: <ShoppingCart className="w-7 h-7 text-[#ee8245] z-10" />,
     },
 ];
 
@@ -39,7 +39,7 @@ export default function ScrollStackedSteps() {
     const navigate = useNavigate();
     const [scraperOpen, setScraperOpen] = useState(false);
     return (
-        <div className="w-full relative bg-gray-50 flex flex-col justify-center items-center  p-5">
+        <div className="w-full relative bg-[#fff4e5] flex flex-col justify-center items-center  p-5">
             <div className="w-full max-w-6xl text-5xl font-bold my-10">
                 <h1>
                     Listing Enhancement <br /> With Just 4 Steps
@@ -48,7 +48,7 @@ export default function ScrollStackedSteps() {
             {steps.map((step, index) => (
                 <div
                     key={step.id}
-                    className="sticky top-10 py-10 px-8 flex items-center justify-between h-auto z-0 bg-[#f7f7f7] border border-gray-200 shadow-xl w-full max-w-6xl my-10 rounded-2xl transition-all duration-500"
+                    className="sticky top-10 py-10 px-8 flex items-center justify-between h-auto z-0 bg-[#ffffff] border border-gray-800 shadow-xl w-full max-w-6xl my-10 rounded-2xl transition-all duration-500"
                     style={{ zIndex: index + 1 }}
                 >
                     {/* Left: Text Content */}
@@ -58,7 +58,7 @@ export default function ScrollStackedSteps() {
 
                         {/* Title with gradient badge */}
                         <div
-                            className={`text-white px-6 py-2 rounded-md font-semibold text-2xl shadow-md bg-orange-500`}
+                            className={`text-white px-6 py-2 rounded-md font-semibold text-2xl shadow-md bg-[#ee8245]`}
                         >
                             {step.title}
                         </div>
@@ -78,7 +78,7 @@ export default function ScrollStackedSteps() {
                 </div>
             ))}
             <button
-                className="group bg-orange-500 hover:bg-orange-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-orange-500/25 animate-pulse hover:animate-none"
+                className="group bg-[#ee8245] hover:bg-[#ee8245]/90 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-[#ee8245]/25 animate-pulse hover:animate-none"
                 onClick={() => setScraperOpen(true)}
             >
                 Try This Feature

@@ -65,7 +65,7 @@ export default function Metrix() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-20 bg-white">
+    <div className="min-h-screen flex items-center justify-center py-20 bg-[#fff4e5]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div ref={sectionRef} className="text-center">
           {/* Header */}
@@ -93,9 +93,9 @@ export default function Metrix() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: 0.1 }}
-              className="bg-orange-100 rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow duration-300 border-2 border-orange-100"
+              className="bg-[#ffffff] rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow duration-300 border-2 border-[#000000]"
             >
-              <div className="text-5xl sm:text-6xl lg:text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-600 mb-4">
+              <div className="text-5xl sm:text-6xl lg:text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#ee8245] to-[#ee8245]/90 mb-4">
                 {formatNumber(animatedValues.asinsScraped, 'k+')}
               </div>
               <div className="text-lg font-medium text-gray-700">Listings Generated</div>
@@ -108,9 +108,9 @@ export default function Metrix() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: 0.2 }}
-              className="bg-orange-100 rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow duration-300 border-2 border-orange-100"
+              className="bg-[#ffffff] rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow duration-300 border-2 border-[#000000]"
             >
-              <div className="text-5xl sm:text-6xl lg:text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-600 mb-4">
+              <div className="text-5xl sm:text-6xl lg:text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#ee8245] to-[#ee8245]/90 mb-4">
                 {formatNumber(animatedValues.asinsCompared, 'K+')}
               </div>
               <div className="text-lg font-medium text-gray-700">Keywords Injected</div>
@@ -123,9 +123,9 @@ export default function Metrix() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: 0.3 }}
-              className="bg-orange-100 rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow duration-300 border-2 border-orange-100"
+              className="bg-[#ffffff] rounded-2xl p-8 shadow-lg hover:shadow-xl transition-shadow duration-300 border-2 border-[#000000]"
             >
-              <div className="text-5xl sm:text-6xl lg:text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-orange-600 mb-4">
+              <div className="text-5xl sm:text-6xl lg:text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#ee8245] to-[#ee8245]/90 mb-4">
                 {formatNumber(animatedValues.activeUsers, '%')}
               </div>
               <div className="text-lg font-medium text-gray-700">Faster Listing Creation</div>
@@ -141,8 +141,8 @@ export default function Metrix() {
             transition={{ duration: 0.5, delay: 0.4 }}
             className="text-center"
           >
-            {/* <button className="group relative inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-orange-500 to-orange-600 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 overflow-hidden">
-              <span className="absolute inset-0 bg-gradient-to-r from-orange-600 to-orange-700 opacity-0 group-hover:opacity-100 transition-opacity duration-200"></span>
+            {/* <button className="group relative inline-flex items-center justify-center px-8 py-4 text-lg font-semibold text-white bg-gradient-to-r from-[#ee8245] to-[#ee8245]/90 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 overflow-hidden">
+              <span className="absolute inset-0 bg-gradient-to-r from-[#ee8245]/90 to-orange-700 opacity-0 group-hover:opacity-100 transition-opacity duration-200"></span>
               <span className="relative flex items-center space-x-2">
                 <span>Contact Us</span>
                 <svg

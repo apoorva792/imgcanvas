@@ -146,6 +146,7 @@ const LinkScraper: React.FC = () => {
     };
 
     try {
+      console.log(payload)
       const result = await listingsApi.addSingleListing(payload);
       setEnrichedId(result.id);
       toast({ title: 'Listing enriched successfully', description: 'Fetching enhanced listing...' });
