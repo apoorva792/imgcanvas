@@ -12,37 +12,37 @@ const stepsBulkListing = [
     {
         title: 'Step 1: Download Sample Template',
         description: 'Click on the "Download Sample Template" button to get the correct format.',
-        image: '/src/components/Assests/Bulk Steps/step1.mp4',
+        image: '/videos/bulk-steps/step1.mp4',
     },
     {
         title: 'Step 2: Upload Your Document',
         description: 'Use the Upload button to select your document.',
-        image: '/src/components/Assests/Bulk Steps/step2.mp4',
+        image: '/videos/bulk-steps/step2.mp4',
     },
     {
         title: 'Step 3: Click Upload and Process',
         description: 'This will start processing your uploaded document.',
-        image: '/src/components/Assests/Bulk Steps/step3.mp4',
+        image: '/videos/bulk-steps/step3.mp4',
     },
     {
         title: 'Step 4: Wait for Processing',
         description: 'The system will process the document. Please be patient.',
-        image: '/src/components/Assests/Bulk Steps/step4.png',
+        image: '/images/bulk-steps/step4.png',
     },
     {
         title: 'Step 5: View Listing',
         description: 'Click "View Listing" to see the processed data.',
-        image: '/src/components/Assests/Bulk Steps/step5.mp4',
+        image: '/videos/bulk-steps/step5.mp4',
     },
     {
         title: 'Step 6: Review the Listings',
         description: 'Check if all the data looks correct in the listing view.',
-        image: '/src/components/Assests/Bulk Steps/step6.mp4',
+        image: '/videos/bulk-steps/step6.mp4',
     },
     {
         title: 'Step 7: Download Enriched File',
         description: 'Click on "Download Enriched" if you want to save the output.',
-        image: '/src/components/Assests/Bulk Steps/step7.mp4',
+        image: '/videos/bulk-steps/step7.mp4',
     },
 ];
 
@@ -50,37 +50,37 @@ const stepsManualListing = [
     {
         title: 'Step 1: Enter Product Details',
         description: 'Manually enter the product name and description in the provided fields.',
-        image: '/src/components/Assests/Manual Steps/step1&step2.png',
+        image: '/images/manual-steps/step1&step2.png',
     },
     {
         title: 'Step 2: Enrich Your Listing',
         description: 'Click on the "Enrich Listing" button to enhance your product listing.',
-        image: '/src/components/Assests/Manual Steps/step2.mp4',
+        image: '/videos/manual-steps/step2.mp4',
     },
     {
         title: 'Step 3: Wait for Processing',
         description: 'The system will process the listing and enrich the content. Please wait...',
-        image: '/src/components/Assests/Manual Steps/step3.png',
+        image: '/images/manual-steps/step3.png',
     },
     {
         title: 'Step 4: Review the Fields',
         description: 'Once the process is complete, review the enriched fields for accuracy.',
-        image: '/src/components/Assests/Manual Steps/step4.png',
+        image: '/images/manual-steps/step4.png',
     },
     {
         title: 'Step 5: View on Amazon',
         description: 'Click on "View on Amazon" to preview how your listing will appear on Amazon.',
-        image: '/src/components/Assests/Manual Steps/step5.mp4',
+        image: '/videos/manual-steps/step5.mp4',
     },
     {
         title: 'Step 6: Check Validation Score',
         description: 'See your current validation score to understand how optimized your listing is.',
-        image: '/src/components/Assests/Manual Steps/step6&step7.png',
+        image: '/images/manual-steps/step6&step7.png',
     },
     {
         title: 'Step 7: Save and Export',
         description: 'Click "Save Listing" once everything is finalized, and then "Export CSV" to download the data.',
-        image: '/src/components/Assests/Manual Steps/step7.mp4',
+        image: '/videos/manual-steps/step7.mp4',
     },
 ];
 
