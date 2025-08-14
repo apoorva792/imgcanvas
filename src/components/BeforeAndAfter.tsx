@@ -97,7 +97,7 @@ export const BeforeAfterVideo = ({
 
         {/* Video Container */}
         <div
-          className="relative rounded-2xl overflow-hidden border-4 border-orange-500 shadow-[0_0_40px_rgba(249,115,22,0.4)]"
+          className="relative rounded-2xl overflow-hidden border-4 border-[#ee8245] shadow-[0_0_40px_rgba(249,115,22,0.4)]"
           style={{ aspectRatio: '16/9' }}
           onMouseDown={handleMouseDown}
         >
@@ -108,7 +108,7 @@ export const BeforeAfterVideo = ({
             className="absolute inset-0 w-full h-full object-cover"
             muted={isMuted}
             playsInline
-            autoPlay 
+            autoPlay
             loop
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}
@@ -125,39 +125,39 @@ export const BeforeAfterVideo = ({
             muted={isMuted}
             playsInline
             loop
-            autoPlay 
+            autoPlay
           />
 
           {/* Divider Line with Glow */}
           <div
-            className="absolute top-0 bottom-0 w-[3px] bg-orange-500 shadow-[0_0_20px_rgba(249,115,22,0.8)] z-10"
+            className="absolute top-0 bottom-0 w-[3px] bg-[#ee8245] shadow-[0_0_20px_rgba(249,115,22,0.8)] z-10"
             style={{ left: `${sliderValue}%`, transform: 'translateX(-50%)' }}
           >
-            <div className="absolute top-1/2 left-1/2 w-12 h-12 bg-orange-500/90 border-2 border-white text-white rounded-full shadow-lg flex items-center justify-center transform -translate-x-1/2 -translate-y-1/2 cursor-col-resize backdrop-blur-sm hover:scale-110 transition-transform">
+            <div className="absolute top-1/2 left-1/2 w-12 h-12 bg-[#ee8245]/90 border-2 border-white text-white rounded-full shadow-lg flex items-center justify-center transform -translate-x-1/2 -translate-y-1/2 cursor-col-resize backdrop-blur-sm hover:scale-110 transition-transform">
               <MoveHorizontal className="w-6 h-6" />
             </div>
           </div>
 
           {/* Before Badge */}
           <div className="absolute top-4 left-4 z-20">
-            <div className="bg-gradient-to-r from-gray-900 to-gray-800 text-white text-sm px-4 py-1 rounded-full font-semibold shadow-md border border-orange-500/50">
+            <div className="bg-gradient-to-r from-gray-900 to-gray-800 text-white text-sm px-4 py-1 rounded-full font-semibold shadow-md border border-[#ee8245]/50">
               Before
             </div>
           </div>
 
           {/* After Badge */}
           <div className="absolute top-4 right-4 z-20">
-            <div className="bg-gradient-to-r from-orange-500 to-yellow-400 text-black text-sm px-4 py-1 rounded-full font-semibold shadow-md">
+            <div className="bg-gradient-to-r from-[#ee8245] to-yellow-400 text-black text-sm px-4 py-1 rounded-full font-semibold shadow-md">
               After
             </div>
           </div>
 
           {/* Controls */}
           <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 z-30">
-            <div className="flex gap-4 bg-black/40 backdrop-blur-md p-3 rounded-full border border-orange-500/40 shadow-lg">
+            <div className="flex gap-4 bg-black/40 backdrop-blur-md p-3 rounded-full border border-[#ee8245]/40 shadow-lg">
               <button
                 onClick={togglePlay}
-                className="p-2 rounded-full hover:bg-orange-500/30 transition-colors"
+                className="p-2 rounded-full hover:bg-[#ee8245]/30 transition-colors"
               >
                 {isPlaying ? (
                   <Pause className="w-5 h-5 text-white" />
@@ -167,13 +167,13 @@ export const BeforeAfterVideo = ({
               </button>
               <button
                 onClick={restart}
-                className="p-2 rounded-full hover:bg-orange-500/30 transition-colors"
+                className="p-2 rounded-full hover:bg-[#ee8245]/30 transition-colors"
               >
                 <RotateCcw className="w-5 h-5 text-white" />
               </button>
               <button
                 onClick={toggleMute}
-                className="p-2 rounded-full hover:bg-orange-500/30 transition-colors"
+                className="p-2 rounded-full hover:bg-[#ee8245]/30 transition-colors"
               >
                 {isMuted ? (
                   <VolumeX className="w-5 h-5 text-white" />

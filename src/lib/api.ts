@@ -437,6 +437,19 @@ export const listingsApi = {
     return handleResponse(response);
   },
 
+    scrapeListingForHome  : async (asin: string) => {
+    const response = await fetchWithAuthRetry(
+      `http://127.0.0.1:8000/listings/scrape-asin/${encodeURIComponent(asin)}`,
+      {
+        method: 'get',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      }
+    );
+    return handleResponse(response);
+  },
+
   // Get a single scraped listing by scraping_id
   getScrapedListing: async (scrapingId: string) => {
     const token = sessionStorage.getItem('access_token');

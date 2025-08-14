@@ -1,6 +1,7 @@
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import LinkScraper from '../pages/LinkScraper';
+// import LinkScraper from '../pages/LinkScraper';
+import LinkScraperForHome from './LinkScraperHome';
 
 interface ScraperAtHomePageProps {
   open: boolean;
@@ -15,7 +16,7 @@ const ScraperAtHomePage: React.FC<ScraperAtHomePageProps> = ({ open, setOpen }) 
           <DialogTitle>Amazon Listing Analyzer</DialogTitle>
         </DialogHeader>
         <div className="p-4">
-          <LinkScraper />
+          <LinkScraperForHome />
         </div>
       </DialogContent>
     </Dialog>

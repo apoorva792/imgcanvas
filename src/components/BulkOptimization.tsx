@@ -14,6 +14,9 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetClose } from '@/comp
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import HelpDialog from './HelpDialog';
+import { Slider } from "@/components/ui/slider";
+import { useNavigate } from 'react-router-dom';
+
 
 interface OptimizedListing {
   asin: string;
@@ -115,6 +118,13 @@ export const BulkOptimization = () => {
   const [currentListingIndex, setCurrentListingIndex] = useState<number>(-1);
   const [isShowHelp, setIsShowHelp] = useState(false);
   const setShowHelp = setIsShowHelp;
+  const [showMoreDialogOpen, setShowMoreDialogOpen] = useState(false);
+  const [isListingDetailLoading, setIsListingDetailLoading] = useState(false);
+  const [listingsMaxCount, setListingsMaxCount] = useState<number>(0); // default 0 = no filter
+  const [statusFilter, setStatusFilter] = useState<'all' | 'processing' | 'processed'>('all');
+  const navigate = useNavigate();
+
+
 
   // Get filtered listings based on current filter
   const getFilteredListings = () => {
@@ -525,6 +535,8 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
   const paginatedSources = sortedSources.slice(0, visibleCount);
   const hasMore = visibleCount < sortedSources.length;
 
+  const topFiveSources = sortedSources.slice(0, 5);
+  const remainingSources = sortedSources.slice(5);
   // Reset visibleCount to 5 when csvSources changes
   useEffect(() => {
     setVisibleCount(5);
@@ -563,6 +575,25 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
       setFile(selectedFile);
     }
   }, [toast]);
+
+  const filteredSources = sortedSources.filter((source) => {
+    const fileKey = source.file_id
+      ? createFileKey(source.filename, source.file_id)
+      : source.filename;
+
+    const progressInfo = fileProgress[fileKey];
+    const isComplete = progressInfo?.status === 'completed';
+    const totalListings = progressInfo?.total || 0;
+
+    // Listings count filter
+    if (listingsMaxCount > 0 && totalListings > listingsMaxCount) return false;
+
+    // Status filter
+    if (statusFilter === 'processing' && isComplete) return false;
+    if (statusFilter === 'processed' && !isComplete) return false;
+
+    return true;
+  });
 
   return (
     <div className="space-y-6">
@@ -674,8 +705,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
               </div>
 
               <div className="grid gap-4">
-                {paginatedSources.map((source) => {
-
+                {topFiveSources.map((source) => {
                   const fileKey = source.file_id ? createFileKey(source.filename, source.file_id) : source.filename;
                   const progressInfo = fileProgress[fileKey];
                   const fakeProgress = fakeProgressMap[fileKey] || 0;
@@ -777,10 +807,10 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                 })}
               </div>
               {/* View Older Button */}
-              {hasMore && (
+              {remainingSources.length > 0 && (
                 <div className="flex justify-center mt-4">
-                  <Button size="sm" variant="outline" onClick={() => setVisibleCount(c => c + 5)}>
-                    View Older
+                  <Button size="sm" variant="outline" onClick={() => { navigate("/app/all-listings/bulk") }}>
+                    View More
                   </Button>
                 </div>
               )}
@@ -875,7 +905,11 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
           </div>
           {/* 2-Column Layout (now just one column: table) */}
           <div className="flex-1 flex flex-col h-full bg-white p-8 overflow-y-auto">
-            {isLoadingListings ? (
+            {isListingDetailLoading ? (
+              <div className="flex-1 flex items-center justify-center">
+                <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
+              </div>
+            ) : isLoadingListings ? (
               <div className="py-8 text-center text-lg">Loading...</div>
             ) : editListing ? (
               <>
@@ -1064,17 +1098,19 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                         key={listing._id || idx}
                         className={`even:bg-gray-50 hover:bg-gray-100 cursor-pointer transition-colors`}
                         onClick={async () => {
+                          setIsListingDetailLoading(true);
                           try {
                             const data = await listingsApi.getListingById(listing._id);
                             const enriched = Array.isArray(data) ? data[0] : data;
                             setSelectedListing(enriched);
-                            setEditListing(enriched); // Immediately enter edit mode
-                            // Find the correct index in the filtered list
+                            setEditListing(enriched);
                             const filteredListings = getFilteredListings();
                             const filteredIndex = filteredListings.findIndex(l => l._id === listing._id);
                             setCurrentListingIndex(filteredIndex >= 0 ? filteredIndex : idx);
                           } catch (error) {
                             toast({ title: 'Error', description: error.message || 'Failed to fetch listing details', variant: 'destructive' });
+                          } finally {
+                            setIsListingDetailLoading(false);
                           }
                         }}
                       >
@@ -1113,7 +1149,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
           </div>
         </SheetContent>
       </Sheet>
-      <HelpDialog isOpen={isShowHelp} onClose={() => setShowHelp(false)} from={"Bulk"}/>
+      <HelpDialog isOpen={isShowHelp} onClose={() => setShowHelp(false)} from={"Bulk"} />
     </div>
   );
 };

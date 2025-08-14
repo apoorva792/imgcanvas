@@ -13,8 +13,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { motion } from 'framer-motion';
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from '@/components/ui/carousel';
 import ValidationScorecard from './ValidationScorecard';
-import { TrackedButton ,trackError} from "./ButtonTracker";
+import { TrackedButton, trackError } from "./ButtonTracker";
 import HelpDialog from './HelpDialog';
+import { useNavigate } from 'react-router-dom';
 
 
 interface Listing {
@@ -47,6 +48,9 @@ export const ManualOptimization = () => {
   const [activeTab, setActiveTab] = useState('structured');
   const [visibleManualCount, setVisibleManualCount] = useState(5);
   const [isShowHelp, setShowHelp] = useState(false);
+  const [showMoreDialogOpen, setShowMoreDialogOpen] = useState(false);
+  const navigate = useNavigate();
+
 
   // Fetch manual listings on mount
   useEffect(() => {
@@ -236,6 +240,9 @@ export const ManualOptimization = () => {
   const visibleListings = sortedManualListings.slice(0, visibleManualCount);
   const hasMoreListings = sortedManualListings.length > visibleManualCount;
 
+  const topFiveSources = sortedManualListings.slice(0, 5);
+  const remainingSources = sortedManualListings.slice(5);
+
   const [progress, setProgress] = React.useState(0);
   React.useEffect(() => {
     if (isLoading) {
@@ -281,7 +288,45 @@ export const ManualOptimization = () => {
       setIsLoading(false);
     }
   };
+  const [dateFilter, setDateFilter] = useState<'all' | 'today' | 'last7' | 'last30'>('all');
+  const [stageFilter, setStageFilter] = useState<string>('all');
 
+  const stageOptions = ["all", "Processing", "Processed"];
+
+
+  const filteredSources = sortedManualListings.filter(src => {
+    // Stage filter
+    if (stageFilter !== "all") {
+      if (stageFilter === "Processing" && !src.processing) return false;
+      if (stageFilter === "Not Processing" && src.processing) return false;
+    }
+
+    // Date filter
+    if (dateFilter !== 'all') {
+      const createdDate = new Date(src.created_at);
+      const now = new Date();
+
+      if (dateFilter === 'today') {
+        const isToday =
+          createdDate.getDate() === now.getDate() &&
+          createdDate.getMonth() === now.getMonth() &&
+          createdDate.getFullYear() === now.getFullYear();
+        if (!isToday) return false;
+      }
+
+      if (dateFilter === 'last7') {
+        const diffDays = (now.getTime() - createdDate.getTime()) / (1000 * 60 * 60 * 24);
+        if (diffDays > 7) return false;
+      }
+
+      if (dateFilter === 'last30') {
+        const diffDays = (now.getTime() - createdDate.getTime()) / (1000 * 60 * 60 * 24);
+        if (diffDays > 30) return false;
+      }
+    }
+
+    return true;
+  });
 
 
   return (
@@ -303,12 +348,12 @@ export const ManualOptimization = () => {
         </div>
         {/* Step label, visually separated */}
         <div className="flex flex-col gap-2 text-muted-foreground text-sm md:text-base font-semibold uppercase tracking-wide mt-2 mb-2 letter-spacing-wider" style={{ letterSpacing: '0.08em' }}>Step {step}: {step === 1 ? 'Product Information' : step === 2 ? 'Enrich Listing' : 'Review & Save'}
-                      <Button variant="secondary"
-                        size="sm"
-                        className="flex items-center space-x-4 px-5"
-                        onClick={() => setShowHelp(true)}>
-                        Need Help ?
-                      </Button>
+          <Button variant="secondary"
+            size="sm"
+            className="flex items-center space-x-4 px-5"
+            onClick={() => setShowHelp(true)}>
+            Need Help ?
+          </Button>
         </div>
       </div>
 
@@ -622,7 +667,7 @@ export const ManualOptimization = () => {
           <p className="text-gray-500">No manual listings found.</p>
         ) : (
           <div className="divide-y rounded-lg border bg-white shadow-sm">
-            {visibleListings.map((listing) => {
+            {topFiveSources.map((listing) => {
               const id = listing._id || listing.id;
               const title = listing.title || listing.product_title || 'Untitled';
               return (
@@ -639,7 +684,15 @@ export const ManualOptimization = () => {
                         source: listing.source,
                         section: 'ListingTable'
                       }}
-                      onClick={() => handleOpenListingAsStep(listing)}
+                      onClick={() => {
+                        {
+                          handleOpenListingAsStep(listing)
+                          window.scrollTo({
+                            top: 3,
+                            behavior: "smooth"
+                          });
+                        }
+                      }}
                       variant="outline"
                       size="sm"
                       className="ml-4"
@@ -650,10 +703,10 @@ export const ManualOptimization = () => {
                 </div>
               );
             })}
-            {hasMoreListings && (
-              <div className="flex justify-center py-4">
-                <Button variant="ghost" size="sm" onClick={() => setVisibleManualCount(c => c + 5)}>
-                  View Older
+            {remainingSources.length > 0 && (
+              <div className="w-full flex justify-center items-center py-2">
+                <Button variant="outline" onClick={() => navigate("/app/all-listings/bulk")} className='mx-auto'>
+                  View More Files
                 </Button>
               </div>
             )}
@@ -671,6 +724,7 @@ export const ManualOptimization = () => {
                 <DialogDescription>
                   <span className="font-semibold">Backend Search Terms:</span> {modalListing.backend_search_terms || 'N/A'}
                 </DialogDescription>
+
               </DialogHeader>
               <div className="mt-4">
                 <div className="mb-4">
@@ -716,7 +770,7 @@ export const ManualOptimization = () => {
           )}
         </DialogContent>
       </Dialog>
-      <HelpDialog isOpen={isShowHelp} onClose={() => setShowHelp(false)} from={"Manual"}/>
+      <HelpDialog isOpen={isShowHelp} onClose={() => setShowHelp(false)} from={"Manual"} />
     </div>
   );
 };

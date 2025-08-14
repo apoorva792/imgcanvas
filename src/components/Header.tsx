@@ -19,10 +19,10 @@ export const Header = () => {
   return (
     <header className="bg-white border-b border-gray-200 px-6 py-4">
       <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-4 cursor-pointer" onClick={()=>{Navigate("/")}}>
+        <div className="flex items-center space-x-4 cursor-pointer" onClick={() => { Navigate("/") }}>
           <img src="/alister-logo.png" alt="aLister Logo" className="h-10 w-auto" />
         </div>
-        
+
         <div className="flex items-center space-x-4">
           <Button variant="ghost" size="sm">
             <Bell className="h-4 w-4" />
@@ -30,7 +30,7 @@ export const Header = () => {
           <Button variant="ghost" size="sm">
             <Settings className="h-4 w-4" />
           </Button>
-          
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="flex items-center space-x-2">
@@ -40,6 +40,8 @@ export const Header = () => {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56 bg-gray-50">
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
+              <DropdownMenuItem onClick={() => { Navigate("/app/all-listings/bulk") }} className='cursor-pointer'>My Listings</DropdownMenuItem>
+
               <DropdownMenuSeparator />
               <DropdownMenuItem className="flex items-center">
                 <User className="mr-2 h-4 w-4" />
@@ -50,7 +52,7 @@ export const Header = () => {
                 Settings
               </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem 
+              <DropdownMenuItem
                 className="flex items-center text-red-600"
                 onClick={logout}
               >

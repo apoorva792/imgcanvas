@@ -12,17 +12,17 @@ const stepsBulkListing = [
     {
         title: 'Step 1: Download Sample Template',
         description: 'Click on the "Download Sample Template" button to get the correct format.',
-        image: '/src/components/Assests/Bulk Steps/step1.png',
+        image: '/src/components/Assests/Bulk Steps/step1.mp4',
     },
     {
         title: 'Step 2: Upload Your Document',
         description: 'Use the Upload button to select your document.',
-        image: '/src/components/Assests/Bulk Steps/step2.png',
+        image: '/src/components/Assests/Bulk Steps/step2.mp4',
     },
     {
         title: 'Step 3: Click Upload and Process',
         description: 'This will start processing your uploaded document.',
-        image: '/src/components/Assests/Bulk Steps/step3.png',
+        image: '/src/components/Assests/Bulk Steps/step3.mp4',
     },
     {
         title: 'Step 4: Wait for Processing',
@@ -32,17 +32,17 @@ const stepsBulkListing = [
     {
         title: 'Step 5: View Listing',
         description: 'Click "View Listing" to see the processed data.',
-        image: '/src/components/Assests/Bulk Steps/step5.png',
+        image: '/src/components/Assests/Bulk Steps/step5.mp4',
     },
     {
         title: 'Step 6: Review the Listings',
         description: 'Check if all the data looks correct in the listing view.',
-        image: '/src/components/Assests/Bulk Steps/step6.png',
+        image: '/src/components/Assests/Bulk Steps/step6.mp4',
     },
     {
         title: 'Step 7: Download Enriched File',
         description: 'Click on "Download Enriched" if you want to save the output.',
-        image: '/src/components/Assests/Bulk Steps/step7.png',
+        image: '/src/components/Assests/Bulk Steps/step7.mp4',
     },
 ];
 
@@ -55,7 +55,7 @@ const stepsManualListing = [
     {
         title: 'Step 2: Enrich Your Listing',
         description: 'Click on the "Enrich Listing" button to enhance your product listing.',
-        image: '/src/components/Assests/Manual Steps/step1&step2.png',
+        image: '/src/components/Assests/Manual Steps/step2.mp4',
     },
     {
         title: 'Step 3: Wait for Processing',
@@ -70,7 +70,7 @@ const stepsManualListing = [
     {
         title: 'Step 5: View on Amazon',
         description: 'Click on "View on Amazon" to preview how your listing will appear on Amazon.',
-        image: '/src/components/Assests/Manual Steps/step5.png',
+        image: '/src/components/Assests/Manual Steps/step5.mp4',
     },
     {
         title: 'Step 6: Check Validation Score',
@@ -80,7 +80,7 @@ const stepsManualListing = [
     {
         title: 'Step 7: Save and Export',
         description: 'Click "Save Listing" once everything is finalized, and then "Export CSV" to download the data.',
-        image: '/src/components/Assests/Manual Steps/step6&step7.png',
+        image: '/src/components/Assests/Manual Steps/step7.mp4',
     },
 ];
 
@@ -130,19 +130,34 @@ export default function HelpDialog({ isOpen, onClose, from }) {
                                 <ChevronRight className="w-5 h-5" />
                             </button>
                         </div>
-                        {steps.map((step, index) => (
-                            <SwiperSlide key={index}>
-                                <div className="space-y-4 text-center">
-                                    <h3 className="text-lg font-medium">{step.title}</h3>
-                                    <p className="text-sm text-gray-600">{step.description}</p>
-                                    <img
-                                        src={step.image}
-                                        alt={step.title}
-                                        className="rounded-lg mx-auto max-h-80 object-contain"
-                                    />
-                                </div>
-                            </SwiperSlide>
-                        ))}
+                        {steps.map((step, index) => {
+                            const isVideo = step.image.toLowerCase().endsWith('.mp4');
+                            return (
+                                <SwiperSlide key={index}>
+                                    <div className="space-y-4 text-center">
+                                        <h3 className="text-lg font-medium">{step.title}</h3>
+                                        <p className="text-sm text-gray-600">{step.description}</p>
+
+                                        {isVideo ? (
+                                            <video
+                                                src={step.image}
+                                                controls
+                                                autoPlay
+                                                muted
+                                                loop
+                                                className="rounded-lg mx-auto max-h-80 object-contain"
+                                            />
+                                        ) : (
+                                            <img
+                                                src={step.image}
+                                                alt={step.title}
+                                                className="rounded-lg mx-auto max-h-80 object-contain"
+                                            />
+                                        )}
+                                    </div>
+                                </SwiperSlide>
+                            );
+                        })}
                     </Swiper>
                 </Dialog.Panel>
             </div>
