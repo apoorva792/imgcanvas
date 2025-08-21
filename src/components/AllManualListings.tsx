@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Save, Download, Zap } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { listingsApi } from '@/lib/api';
+import { generateAListerFilename } from '@/lib/utils';
 import TextareaAutosize from 'react-textarea-autosize';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { motion } from 'framer-motion';
@@ -177,7 +178,7 @@ export const AllManualListings = () => {
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'manual-listing.csv';
+        a.download = generateAListerFilename('manual-listing');
         a.click();
         window.URL.revokeObjectURL(url);
     };
@@ -191,7 +192,7 @@ export const AllManualListings = () => {
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `manual-listing-${listing._id}.csv`;
+            a.download = generateAListerFilename(`manual-listing-${listing._id}`);
             a.click();
             window.URL.revokeObjectURL(url);
         } catch (error: any) {

@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableHeader, TableHead, TableBody, TableRow, TableCell } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
 import { listingsApi, keyWordApi } from '@/lib/api';
+import { generateAListerFilename } from '@/lib/utils';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -272,7 +273,7 @@ const BulkKeywordOptimization = () => {
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `keywords-only-${filename}`;
+            a.download = generateAListerFilename(`keywords-only-${filename}`);
             a.click();
             window.URL.revokeObjectURL(url);
             

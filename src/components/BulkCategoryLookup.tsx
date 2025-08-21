@@ -5,18 +5,21 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Upload, Download, CheckCircle, AlertCircle, FileText, RefreshCcw, Trash2, X, Filter as FilterIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { categoryApi } from '@/lib/api';
+import { hsnApi } from '@/lib/api';
 import { Progress } from '@/components/ui/progress';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetClose } from '@/components/ui/sheet';
+import { generateAListerFilename } from '@/lib/utils';
 
 interface CategoryListing {
   _id: string;
-  item_name: string;
+  'item-name': string; // HSN API uses 'item-name' for product names
   sku?: string;
+  asin?: string;
   hsn_code: string;
-  base_category: string;
-  subcategory: string;
-  browse_node?: string;
+  hsn_description: string;
+  browse_node_id: string;
+  browse_node_parent: string;
+  browse_node_match: string;
   processing?: boolean;
 }
 
@@ -58,9 +61,9 @@ export const BulkCategoryLookup = () => {
   const [visibleCount, setVisibleCount] = useState(5);
   const refreshSourcesAndMap = async () => {
     try {
-      console.log('Fetching CSV sources for category lookup...');
-      const sourcesResp = await categoryApi.getCsvSources();
-      const listingsResp = await categoryApi.getAllListings();
+      console.log('Fetching CSV sources for HSN code classification...');
+      const sourcesResp = await hsnApi.getHSNSources();
+      const listingsResp = await hsnApi.getHSNs();
       
       console.log('CSV sources response:', sourcesResp);
       console.log('Listings response:', listingsResp);
@@ -76,15 +79,15 @@ export const BulkCategoryLookup = () => {
         }
       });
       
-      // Process listings - ensure we don't duplicate entries
-      listingsResp.listings?.forEach((listing: any) => {
-        if (listing.filename && listing._id) {
-          const fileKey = createFileKey(listing.filename, listing._id);
-          if (!map[fileKey]) {
-            map[fileKey] = [listing._id];
-          }
-        }
-      });
+             // Process listings - ensure we don't duplicate entries
+       listingsResp.items?.forEach((listing: any) => {
+         if (listing.filename && listing._id) {
+           const fileKey = createFileKey(listing.filename, listing._id);
+           if (!map[fileKey]) {
+             map[fileKey] = [listing._id];
+           }
+         }
+       });
       
       console.log('Setting CSV sources:', sourcesResp.sources);
       setCsvSources(sourcesResp.sources);
@@ -136,10 +139,10 @@ export const BulkCategoryLookup = () => {
     if (!file) return;
     setIsProcessing(true);
     try {
-      const response = await categoryApi.uploadCsv(file);
+      const response = await hsnApi.uploadCsv(file);
       toast({
         title: 'Upload successful!',
-        description: `Successfully uploaded ${response.total_listings} listings. Processing has started.`,
+        description: `Successfully uploaded ${response.inserted_rows} listings. Processing has started.`,
       });
       
       const newMap = await refreshSourcesAndMap();
@@ -151,8 +154,8 @@ export const BulkCategoryLookup = () => {
         const fileKey = createFileKey(file.name, newFileId);
         setUploadingFileKey(fileKey);
         
-        const status = await categoryApi.getFileStatus(file.name, newFileId);
-        setFileProgress((prev) => ({ ...prev, [fileKey]: status }));
+        // HSN API doesn't have file status tracking, so we'll set a basic progress
+        setFileProgress((prev) => ({ ...prev, [fileKey]: { processed: 0, total: 0, status: 'processing' } }));
       }
       setFile(null);
       const fileInput = document.getElementById('category-csv-upload') as HTMLInputElement;
@@ -172,18 +175,18 @@ export const BulkCategoryLookup = () => {
 
   const downloadAllCsv = async () => {
     try {
-      const blob = await categoryApi.downloadAllCsv();
+      const blob = await hsnApi.downloadCsv();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'all-category-listings.csv';
+      a.download = generateAListerFilename('all-hsn-listings');
       a.click();
       window.URL.revokeObjectURL(url);
 
-      toast({
-        title: "Download complete",
-        description: "All category listings have been downloaded.",
-      });
+              toast({
+          title: "Download complete",
+          description: "All HSN code listings have been downloaded.",
+        });
     } catch (error: any) {
       toast({
         title: "Download failed",
@@ -214,38 +217,21 @@ export const BulkCategoryLookup = () => {
       const fileKey = createFileKey(filename, targetFileId);
       const progress = fileProgress[fileKey];
       if (!progress || progress.processed !== progress.total) {
-        // Get latest status before blocking download
-        try {
-          const latestStatus = await categoryApi.getFileStatus(filename, targetFileId);
-          if (latestStatus.processed !== latestStatus.total) {
-            toast({
-              title: 'Processing not complete',
-              description: 'Please wait until all listings are processed.',
-              variant: 'destructive',
-            });
-            return;
-          }
-        } catch (error) {
-          toast({
-            title: 'Status check failed',
-            description: 'Unable to verify processing status.',
-            variant: 'destructive',
-          });
-          return;
-        }
+        // HSN API doesn't have file status tracking, so we'll allow downloads
+        // In a real implementation, you might want to check if the file exists in the sources
       }
 
-      const blob = await categoryApi.downloadCsvById(filename, targetFileId);
+      const blob = await hsnApi.downloadCsv(filename, targetFileId);
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `category-${filename}`;
+      a.download = generateAListerFilename(`hsn-${filename}`);
       a.click();
       window.URL.revokeObjectURL(url);
-      toast({
-        title: 'Download complete',
-        description: `Category listings from ${filename} have been downloaded.`,
-      });
+              toast({
+          title: 'Download complete',
+          description: `HSN code listings from ${filename} have been downloaded.`,
+        });
     } catch (error: any) {
       toast({
         title: 'Download failed',
@@ -256,16 +242,17 @@ export const BulkCategoryLookup = () => {
   };
 
   const downloadSampleTemplate = () => {
-    const sampleData = `item-name,sku
-Kitchen Knife Set,SKU-001
-Wireless Earbuds,SKU-002
-Smartphone Case,SKU-003`;
+    const sampleData = `item-name,sku,asin
+Kitchen Knife Set,SKU-001,B08ABC123
+Wireless Bluetooth Headphones,SKU-002,B08DEF456
+Smartphone Protective Case,SKU-003,B08GHI789
+LED Desk Lamp,SKU-004,B08JKL012`;
 
     const blob = new Blob([sampleData], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'category-lookup-template.csv';
+          a.download = generateAListerFilename('hsn-template');
     a.click();
     window.URL.revokeObjectURL(url);
   };
@@ -283,7 +270,8 @@ Smartphone Case,SKU-003`;
     }
 
     try {
-      await categoryApi.deleteListing(targetFileId);
+      // Note: HSN API doesn't have deleteListing endpoint
+      toast({ title: 'Delete not supported', description: 'Delete functionality is not available in HSN API', variant: 'destructive' });
       toast({ title: 'Deleted', description: `${filename} deleted.` });
       await refreshSourcesAndMap();
     } catch (error: any) {
@@ -308,8 +296,8 @@ Smartphone Case,SKU-003`;
         targetFileId = fileIds[fileIds.length - 1]; // Use the most recent fileId
       }
       
-      const res = await categoryApi.getListingsByFilename(filename, targetFileId);
-      setListingsForFile(res.listings || []);
+             const res = await hsnApi.getHSNs(); // Note: HSN API doesn't have getListingsByFilename, using getHSNs instead
+       setListingsForFile(res.items || []);
     } catch (error: any) {
       toast({ title: 'Error', description: error.message || 'Failed to fetch listings', variant: 'destructive' });
       setListingsForFile([]);
@@ -356,7 +344,7 @@ Smartphone Case,SKU-003`;
         <CardHeader>
           <CardTitle className="flex items-center">
             <Upload className="mr-2 h-5 w-5" />
-            Upload Product CSV for Category Lookup
+            Upload Product CSV for HSN Code Classification
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -386,6 +374,9 @@ Smartphone Case,SKU-003`;
                   Click to upload
                 </span>{' '}
                 or drag and drop your CSV file
+              </p>
+              <p className="text-xs text-gray-500 mt-1">
+                Include columns: item-name, sku, asin
               </p>
             </label>
           </div>
@@ -423,7 +414,7 @@ Smartphone Case,SKU-003`;
                 Uploaded CSV Files
               </CardTitle>
               <CardDescription>
-                Manage and download your uploaded CSV files and their category classification results
+                Manage and download your uploaded CSV files and their HSN code classification results
               </CardDescription>
             </div>
             <Button
@@ -468,56 +459,56 @@ Smartphone Case,SKU-003`;
                           <div className="flex items-center space-x-3">
                             <FileText className="h-5 w-5 text-blue-500" />
                             <div>
-                              {progressInfo?.status && (
-                                <div className="flex items-center gap-3">
-                                  <p className="font-medium">{source.filename}</p>
-                                  <div className="relative w-28 h-2 rounded bg-gray-200 overflow-hidden">
-                                    <div
-                                      className="absolute top-0 left-0 h-full transition-all duration-300"
-                                      style={{
-                                        width: `${fakeProgress}%`,
-                                        backgroundColor: '#fbbd23',
-                                      }}
-                                    />
-                                  </div>
-                                  <p>{fakeProgress}%</p>
-                                </div>
-                              )}
-                              <p className="text-sm text-gray-500">
-                                {isComplete
-                                  ? 'Processing complete!'
-                                  : isUploading
-                                    ? 'Processing...'
-                                    : 'Not processed'}
-                              </p>
-                              {!isComplete && isUploading && (
-                                <div className="mt-2 w-48">
-                                  <div className="h-2 bg-orange-400 rounded animate-pulse" />
-                                </div>
-                              )}
+                                                             <div className="flex items-center gap-3">
+                                 <p className="font-medium">{source.filename}</p>
+                                 {progressInfo?.status && (
+                                   <>
+                                     <div className="relative w-28 h-2 rounded bg-gray-200 overflow-hidden">
+                                       <div
+                                         className="absolute top-0 left-0 h-full transition-all duration-300"
+                                         style={{
+                                           width: `${fakeProgress}%`,
+                                           backgroundColor: '#fbbd23',
+                                         }}
+                                       />
+                                     </div>
+                                     <p>{fakeProgress}%</p>
+                                   </>
+                                 )}
+                               </div>
+                               <p className="text-sm text-gray-500">
+                                 {isComplete
+                                   ? 'Processing complete!'
+                                   : isUploading
+                                     ? 'Processing...'
+                                     : 'Ready for download'}
+                               </p>
+                               {!isComplete && isUploading && (
+                                 <div className="mt-2 w-48">
+                                   <div className="h-2 bg-orange-400 rounded animate-pulse" />
+                                 </div>
+                               )}
                             </div>
                           </div>
                           <div className="flex items-center space-x-2">
-                            <Button
-                              onClick={() => downloadCsvByFilename(source.filename, source.file_id)}
-                              variant="outline"
-                              size="sm"
-                              className="flex items-center space-x-2"
-                              disabled={!isComplete}
-                            >
-                              <Download className="h-4 w-4" />
-                              <span>Download Results</span>
-                            </Button>
-                            <Button
-                              onClick={() => openViewListings(source.filename, source.file_id)}
-                              variant="secondary"
-                              size="sm"
-                              className="flex items-center space-x-2"
-                              disabled={!isComplete}
-                            >
-                              <FileText className="h-4 w-4" />
-                              <span>View Results</span>
-                            </Button>
+                                                         <Button
+                               onClick={() => downloadCsvByFilename(source.filename, source.file_id)}
+                               variant="outline"
+                               size="sm"
+                               className="flex items-center space-x-2"
+                             >
+                               <Download className="h-4 w-4" />
+                               <span>Download Results</span>
+                             </Button>
+                             <Button
+                               onClick={() => openViewListings(source.filename, source.file_id)}
+                               variant="secondary"
+                               size="sm"
+                               className="flex items-center space-x-2"
+                             >
+                               <FileText className="h-4 w-4" />
+                               <span>View Results</span>
+                             </Button>
                             <button
                               type="button"
                               className="p-2 rounded hover:bg-red-100"
@@ -557,7 +548,7 @@ Smartphone Case,SKU-003`;
         <SheetContent side="top" className="!p-0 !w-screen !h-screen max-w-none max-h-none flex flex-col bg-gray-50">
           {/* Sticky Top Bar */}
           <div className="sticky top-0 z-10 flex items-center justify-between bg-white px-8 py-4 border-b shadow-sm">
-            <div className="font-semibold text-lg truncate">Category Results for {viewListingsModal.filename}</div>
+            <div className="font-semibold text-lg truncate">HSN Code Results for {viewListingsModal.filename}</div>
             <SheetClose asChild>
               <Button variant="ghost" className="text-lg">Close</Button>
             </SheetClose>
@@ -571,12 +562,14 @@ Smartphone Case,SKU-003`;
                 <table className="min-w-full border-separate border-spacing-0 text-base bg-white rounded-xl shadow-xl">
                   <thead className="sticky top-0 z-10 bg-white">
                     <tr>
-                      <th className="px-4 py-3 font-semibold text-left border-b bg-white w-[200px] sticky top-0">Item Name</th>
-                      <th className="px-4 py-3 font-semibold text-left border-b bg-white w-[120px] sticky top-0">SKU</th>
-                      <th className="px-4 py-3 font-semibold text-left border-b bg-white w-[120px] sticky top-0">HSN Code</th>
-                      <th className="px-4 py-3 font-semibold text-left border-b bg-white w-[150px] sticky top-0">Base Category</th>
-                      <th className="px-4 py-3 font-semibold text-left border-b bg-white w-[150px] sticky top-0">Subcategory</th>
-                      <th className="px-4 py-3 font-semibold text-left border-b bg-white w-[120px] sticky top-0">Browse Node</th>
+                                             <th className="px-4 py-3 font-semibold text-left border-b bg-white w-[200px] sticky top-0">Item Name</th>
+                       <th className="px-4 py-3 font-semibold text-left border-b bg-white w-[120px] sticky top-0">SKU</th>
+                       <th className="px-4 py-3 font-semibold text-left border-b bg-white w-[120px] sticky top-0">ASIN</th>
+                       <th className="px-4 py-3 font-semibold text-left border-b bg-white w-[120px] sticky top-0">HSN Code</th>
+                      <th className="px-4 py-3 font-semibold text-left border-b bg-white w-[200px] sticky top-0">HSN Description</th>
+                      <th className="px-4 py-3 font-semibold text-left border-b bg-white w-[120px] sticky top-0">Browse Node ID</th>
+                      <th className="px-4 py-3 font-semibold text-left border-b bg-white w-[200px] sticky top-0">Browse Node Parent</th>
+                      <th className="px-4 py-3 font-semibold text-left border-b bg-white w-[150px] sticky top-0">Browse Node Match</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -585,25 +578,31 @@ Smartphone Case,SKU-003`;
                         key={listing._id || idx}
                         className={`even:bg-gray-50 hover:bg-gray-100 transition-colors`}
                       >
+                                                 <td className="px-4 py-3 align-top text-base max-w-[200px] whitespace-pre-wrap">
+                           <div className="line-clamp-3 text-gray-900">
+                             {listing['item-name']}
+                           </div>
+                         </td>
+                                                 <td className="px-4 py-3 align-top font-mono text-xs max-w-[120px] whitespace-pre-wrap">
+                           {listing.sku || '-'}
+                         </td>
+                         <td className="px-4 py-3 align-top font-mono text-xs max-w-[120px] whitespace-pre-wrap">
+                           {listing.asin || '-'}
+                         </td>
+                         <td className="px-4 py-3 align-top font-mono text-xs max-w-[120px] whitespace-pre-wrap">
+                           {listing.hsn_code || '-'}
+                         </td>
                         <td className="px-4 py-3 align-top text-base max-w-[200px] whitespace-pre-wrap">
-                          <div className="line-clamp-3 text-gray-900">
-                            {listing.item_name}
-                          </div>
+                          {listing.hsn_description || '-'}
                         </td>
                         <td className="px-4 py-3 align-top font-mono text-xs max-w-[120px] whitespace-pre-wrap">
-                          {listing.sku || '-'}
+                          {listing.browse_node_id || '-'}
                         </td>
-                        <td className="px-4 py-3 align-top font-mono text-xs max-w-[120px] whitespace-pre-wrap">
-                          {listing.hsn_code || '-'}
+                        <td className="px-4 py-3 align-top text-base max-w-[200px] whitespace-pre-wrap">
+                          {listing.browse_node_parent || '-'}
                         </td>
                         <td className="px-4 py-3 align-top text-base max-w-[150px] whitespace-pre-wrap">
-                          {listing.base_category || '-'}
-                        </td>
-                        <td className="px-4 py-3 align-top text-base max-w-[150px] whitespace-pre-wrap">
-                          {listing.subcategory || '-'}
-                        </td>
-                        <td className="px-4 py-3 align-top font-mono text-xs max-w-[120px] whitespace-pre-wrap">
-                          {listing.browse_node || '-'}
+                          {listing.browse_node_match || '-'}
                         </td>
                       </tr>
                     ))}

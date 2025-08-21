@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { listingsApi } from '@/lib/api';
 import { toast } from '@/hooks/use-toast';
 import { useWebSocket } from '@/contexts/WebSocketContext';
+import { generateAListerFilename } from '@/lib/utils';
 
 // ---------- Helpers ----------
 export const stripHtml = (html: string) => {
@@ -152,7 +153,7 @@ export const useBulkOptimizationStore = create<BulkOptimizationStore>((set, get)
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'all-enriched-listings.csv';
+      a.download = generateAListerFilename('all-enriched-listings');
       a.click();
       window.URL.revokeObjectURL(url);
       toast({ title: 'Download complete', description: 'All enriched listings have been downloaded.' });
@@ -185,7 +186,7 @@ export const useBulkOptimizationStore = create<BulkOptimizationStore>((set, get)
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `enriched-${filename}`;
+      a.download = generateAListerFilename(`enriched-${filename}`);
       a.click();
       window.URL.revokeObjectURL(url);
       toast({ title: 'Download complete', description: `Downloaded enriched ${filename}.` });
@@ -202,7 +203,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'sample-template.csv';
+          a.download = generateAListerFilename('sample-template');
     a.click();
     window.URL.revokeObjectURL(url);
   },

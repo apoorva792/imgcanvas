@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Upload, Download, CheckCircle, AlertCircle, FileText, RefreshCcw, Trash2, X, Filter as FilterIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { listingsApi } from '@/lib/api';
+import { generateAListerFilename } from '@/lib/utils';
 import { Progress } from '@/components/ui/progress';
 import { useWebSocket } from '@/contexts/WebSocketContext';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
@@ -326,7 +327,7 @@ export const BulkOptimization = () => {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'all-enriched-listings.csv';
+      a.download = generateAListerFilename('all-enriched-listings');
       a.click();
       window.URL.revokeObjectURL(url);
 
@@ -376,7 +377,7 @@ export const BulkOptimization = () => {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `enriched-${filename}`;
+      a.download = generateAListerFilename(`enriched-${filename}`);
       a.click();
       window.URL.revokeObjectURL(url);
       toast({
@@ -401,7 +402,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'sample-template.csv';
+          a.download = generateAListerFilename('sample-template');
     a.click();
     window.URL.revokeObjectURL(url);
   };
@@ -1068,7 +1069,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                           return (
                             <th
                               key={key}
-                              className={`px-4 py-3 font-semibold text-left border-b bg-white ${['asin', 'sku', '_id'].includes(key) ? 'w-[120px] font-mono' : key === 'product_title' ? 'min-w-[220px] w-[300px]' : key === 'product_description' ? 'min-w-[320px] w-[400px]' : key === 'bullet_points' ? 'min-w-[320px] w-[400px]' : 'min-w-[120px]'} sticky top-0`}
+                              className={`px-4 py-3 font-semibold text-left border-b bg-white min-w-[320px] w-[400px] sticky top-0`}
                             >
                               <span className="inline-flex items-center gap-0.5 align-middle">
                                 {key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
@@ -1122,7 +1123,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                             return (
                               <td
                                 key={key}
-                                className={`px-4 py-3 align-top ${['asin', 'sku', '_id'].includes(key) ? 'font-mono text-xs' : 'text-base'} max-w-[400px] whitespace-pre-wrap`}
+                                className={`px-4 py-3 align-top ${['asin', 'sku', '_id'].includes(key) ? 'font-mono text-xs' : 'text-base'} w-[400px] whitespace-pre-wrap`}
                                 style={{ verticalAlign: 'top' }}
                               >
                                 <div
@@ -1135,7 +1136,9 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                                       ? value.map((bp, i) => <div key={i}>{renderRedHighlights(bp)}</div>)
                                       : ['product_description'].includes(key)
                                         ? <span>{typeof value === 'string' ? parse(value) : Array.isArray(value) ? value.join(', ') : String(value ?? '')}</span>
-                                        : value}
+                                        : Array.isArray(value)
+                                          ? value.join(', ')
+                                          : String(value ?? '')}
                                 </div>
                               </td>
                             );

@@ -587,3 +587,78 @@ export const reportsApi = {
     return response.json(); // { metrics: [...], comparison: {...} }
   },
 }; 
+
+// HSN API service
+export const hsnApi = {
+  // Upload CSV file for HSN classification
+  uploadCsv: async (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    const token = sessionStorage.getItem('access_token');
+    if (!token) {
+      throw new Error('No access token found. Please log in again.');
+    }
+    
+    const headers = {
+      'Authorization': `Bearer ${token}`,
+    };
+    
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/hsn/upload-csv`, {
+      method: 'POST',
+      headers,
+      body: formData,
+    });
+    
+    return handleResponse(response);
+  },
+
+  // Get paginated HSN rows
+  getHSNs: async (page: number = 1, pageSize: number = 20) => {
+    const params = new URLSearchParams({
+      page: String(page),
+      page_size: String(pageSize),
+    });
+    
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/hsn/get_hsns?${params.toString()}`, {
+      method: 'GET',
+      headers: getAuthHeaders(),
+    });
+    
+    return handleResponse(response);
+  },
+
+  // Get HSN sources (uploaded files)
+  getHSNSources: async (page: number = 1, pageSize: number = 20) => {
+    const params = new URLSearchParams({
+      page: String(page),
+      page_size: String(pageSize),
+    });
+    
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/hsn/hsn-sources?${params.toString()}`, {
+      method: 'GET',
+      headers: getAuthHeaders(),
+    });
+    
+    return handleResponse(response);
+  },
+
+  // Download CSV by filename and/or file_id
+  downloadCsv: async (fileName?: string, fileId?: string) => {
+    const params = new URLSearchParams();
+    if (fileName) params.append('file_name', fileName);
+    if (fileId) params.append('file_id', fileId);
+    
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/hsn/download-csv-filename?${params.toString()}`, {
+      method: 'GET',
+      headers: getAuthHeaders(),
+    });
+    
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+    }
+    
+    return response.blob();
+  },
+}; 

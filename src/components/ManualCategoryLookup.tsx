@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Save, Download, Search } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { categoryApi } from '@/lib/api';
+import { generateAListerFilename } from '@/lib/utils';
 import { motion } from 'framer-motion';
 
 interface CategoryListing {
@@ -131,7 +132,7 @@ export const ManualCategoryLookup = () => {
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'category-listing.csv';
+          a.download = generateAListerFilename('category-listing');
     a.click();
     window.URL.revokeObjectURL(url);
   };
