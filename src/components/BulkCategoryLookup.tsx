@@ -12,7 +12,7 @@ import { generateAListerFilename } from '@/lib/utils';
 
 interface CategoryListing {
   _id: string;
-  'item-name': string; // HSN API uses 'item-name' for product names
+  title: string; // HSN API uses 'title' for product names
   sku?: string;
   asin?: string;
   hsn_code: string;
@@ -21,6 +21,7 @@ interface CategoryListing {
   browse_node_parent: string;
   browse_node_match: string;
   processing?: boolean;
+  file_id?: string; // Add file_id for filtering
 }
 
 interface CsvSource {
@@ -63,36 +64,12 @@ export const BulkCategoryLookup = () => {
     try {
       console.log('Fetching CSV sources for HSN code classification...');
       const sourcesResp = await hsnApi.getHSNSources();
-      const listingsResp = await hsnApi.getHSNs();
       
       console.log('CSV sources response:', sourcesResp);
-      console.log('Listings response:', listingsResp);
       
-      // Build a robust map here using both responses
-      const map: Record<string, string[]> = {};
-      
-      // Process sources - each source gets its own unique key
-      sourcesResp.sources.forEach((src: any) => {
-        if (src.filename && src.file_id) {
-          const fileKey = createFileKey(src.filename, src.file_id);
-          map[fileKey] = [src.file_id]; // Each file gets its own entry
-        }
-      });
-      
-             // Process listings - ensure we don't duplicate entries
-       listingsResp.items?.forEach((listing: any) => {
-         if (listing.filename && listing._id) {
-           const fileKey = createFileKey(listing.filename, listing._id);
-           if (!map[fileKey]) {
-             map[fileKey] = [listing._id];
-           }
-         }
-       });
-      
-      console.log('Setting CSV sources:', sourcesResp.sources);
+      // Set the sources directly - we don't need a complex map for HSN
       setCsvSources(sourcesResp.sources);
-      setListingMap(map);
-      return map;
+      return {};
     } catch (error) {
       console.error('Error in refreshSourcesAndMap:', error);
       return {};
@@ -145,18 +122,14 @@ export const BulkCategoryLookup = () => {
         description: `Successfully uploaded ${response.inserted_rows} listings. Processing has started.`,
       });
       
-      const newMap = await refreshSourcesAndMap();
-      // Get the new fileId for the uploaded file
-      const newFileIds = Object.values(newMap).flat();
-      if (newFileIds && newFileIds.length > 0) {
-        // Get the most recent fileId (last in the array)
-        const newFileId = newFileIds[newFileIds.length - 1];
-        const fileKey = createFileKey(file.name, newFileId);
-        setUploadingFileKey(fileKey);
-        
-        // HSN API doesn't have file status tracking, so we'll set a basic progress
-        setFileProgress((prev) => ({ ...prev, [fileKey]: { processed: 0, total: 0, status: 'processing' } }));
-      }
+      await refreshSourcesAndMap();
+      
+      // For HSN, we'll use the response file_id for tracking
+      const fileKey = createFileKey(file.name, response.file_id);
+      setUploadingFileKey(fileKey);
+      
+      // HSN API doesn't have file status tracking, so we'll set a basic progress
+      setFileProgress((prev) => ({ ...prev, [fileKey]: { processed: 0, total: 0, status: 'processing' } }));
       setFile(null);
       const fileInput = document.getElementById('category-csv-upload') as HTMLInputElement;
       if (fileInput) {
@@ -279,26 +252,57 @@ LED Desk Lamp,SKU-004,B08JKL012`;
     }
   };
 
-  // Fetch listings for a file
+    // Fetch listings for a file
   const openViewListings = async (filename: string, fileId?: string) => {
     setViewListingsModal({ open: true, filename });
     setIsLoadingListings(true);
     try {
       let targetFileId = fileId;
       if (!targetFileId) {
-        // Use existing listingMap instead of refreshing
-        const fileIds = Object.values(listingMap).flat();
-        if (!fileIds || fileIds.length === 0) {
+        // Find the file_id for this filename from our sources
+        const matchingSource = csvSources.find(source => source.filename === filename);
+        if (matchingSource && matchingSource.file_id) {
+          targetFileId = matchingSource.file_id;
+        } else {
           toast({ title: 'Error', description: 'File ID not found for this filename. Please refresh and try again.', variant: 'destructive' });
           setListingsForFile([]);
           return;
         }
-        targetFileId = fileIds[fileIds.length - 1]; // Use the most recent fileId
       }
       
-             const res = await hsnApi.getHSNs(); // Note: HSN API doesn't have getListingsByFilename, using getHSNs instead
-       setListingsForFile(res.items || []);
+      // Fetch all HSN listings with API limit page_size <= 100
+      const allItems: any[] = [];
+      let page = 1;
+      while (true) {
+        const res = await hsnApi.getHSNs(page, 100);
+        if (Array.isArray(res.items)) allItems.push(...res.items);
+        if (!res.has_next) break;
+        page += 1;
+        if (page > 50) break; // safety guard
+      }
+
+      // Filter listings by the specific file_id
+      const filteredListings = allItems.filter((listing: any) => 
+        String(listing.file_id) === String(targetFileId)
+      );
+      
+      console.log('HSN Listings - Target file_id:', targetFileId);
+      console.log('HSN Listings fetched:', allItems.length);
+      console.log('HSN Listings - Filtered count:', filteredListings.length);
+      
+      if (filteredListings.length === 0) {
+        console.warn('No listings found for file_id:', targetFileId);
+        console.warn('Available file_ids sample:', allItems.slice(0, 5).map((l: any) => l.file_id));
+        toast({ 
+          title: 'No listings found', 
+          description: `No processed listings found for file "${filename}". The file may still be processing.`,
+          variant: 'destructive' 
+        });
+      }
+      
+      setListingsForFile(filteredListings);
     } catch (error: any) {
+      console.error('Error fetching HSN listings:', error);
       toast({ title: 'Error', description: error.message || 'Failed to fetch listings', variant: 'destructive' });
       setListingsForFile([]);
     } finally {
@@ -573,14 +577,25 @@ LED Desk Lamp,SKU-004,B08JKL012`;
                     </tr>
                   </thead>
                   <tbody>
-                    {listingsForFile.map((listing, idx) => (
-                      <tr
-                        key={listing._id || idx}
-                        className={`even:bg-gray-50 hover:bg-gray-100 transition-colors`}
-                      >
+                    {listingsForFile.length === 0 ? (
+                      <tr>
+                        <td colSpan={8} className="px-4 py-8 text-center text-gray-500">
+                          <div className="flex flex-col items-center space-y-2">
+                            <FileText className="h-8 w-8 text-gray-300" />
+                            <p>No listings found for this file</p>
+                            <p className="text-sm">This could mean the file is still processing or there was an error</p>
+                          </div>
+                        </td>
+                      </tr>
+                    ) : (
+                      listingsForFile.map((listing, idx) => (
+                        <tr
+                          key={listing._id || idx}
+                          className={`even:bg-gray-50 hover:bg-gray-100 transition-colors`}
+                        >
                                                  <td className="px-4 py-3 align-top text-base max-w-[200px] whitespace-pre-wrap">
                            <div className="line-clamp-3 text-gray-900">
-                             {listing['item-name']}
+                             {listing.title || '-'}
                            </div>
                          </td>
                                                  <td className="px-4 py-3 align-top font-mono text-xs max-w-[120px] whitespace-pre-wrap">
@@ -605,7 +620,8 @@ LED Desk Lamp,SKU-004,B08JKL012`;
                           {listing.browse_node_match || '-'}
                         </td>
                       </tr>
-                    ))}
+                    ))
+                  )}
                   </tbody>
                 </table>
               </div>
