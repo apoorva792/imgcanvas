@@ -50,6 +50,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
       wsRef.current.onmessage = (event) => {
         try {
+          console.log(event)
           const message = JSON.parse(event.data);
           console.log('[WebSocket] Received:', message);
           listenersRef.current.forEach((cb) => cb(message));

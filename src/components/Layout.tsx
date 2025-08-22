@@ -8,9 +8,9 @@ export const Layout = () => {
   return (
     <div className="min-h-screen bg-gray-50">
       <Header />
-      <div className="flex">
+      <div className="flex w-full justify-center">
         <Sidebar collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed((c) => !c)} />
-        <main className={sidebarCollapsed ? 'flex-1 p-6 ml-0' : 'flex-1 p-6'}>
+        <main className={sidebarCollapsed ? 'w-full mt-18' : 'w-full mt-18'}>
           <Outlet />
         </main>
       </div>

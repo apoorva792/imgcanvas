@@ -1,6 +1,5 @@
-
-import React from 'react';
-import { CheckCircle, XCircle, AlertCircle, Info } from 'lucide-react';
+import React, { useState } from 'react';
+import { CheckCircle, XCircle, AlertCircle, Info, ChevronDown, ChevronUp } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -29,6 +28,8 @@ const ValidationScorecard: React.FC<ValidationScorecardProps> = ({
   imageUrl,
   isImproved = false
 }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+
   // Helper functions for new best practice checks
   const containsSymbolsOrEmojis = (str: string) => /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]/u.test(str);
   const hasSameWordMoreThanTwice = (str: string) => {
@@ -55,7 +56,6 @@ const ValidationScorecard: React.FC<ValidationScorecardProps> = ({
     bulletPoints.length > 0 &&
     bulletPoints.every(bp => !isAllCaps(bp) && !hasIcons(bp));
 
-  // Only use the new best practice rules, remove the old/original rules below
   const rules: ValidationRule[] = [
     {
       id: 'title-150',
@@ -119,49 +119,97 @@ const ValidationScorecard: React.FC<ValidationScorecardProps> = ({
 
   const passedCount = rules.filter(rule => rule.status === 'pass').length;
   const totalCount = rules.length;
-  const scoreColor = passedCount === totalCount ? 'bg-green-100 text-green-800 border-green-200' : 
-                     passedCount >= totalCount * 0.6 ? 'bg-orange-100 text-orange-800 border-orange-200' : 
-                     'bg-red-100 text-red-800 border-red-200';
+  const score = ((passedCount / totalCount) * 10).toFixed(1);
+
+  const getScoreColor = () => {
+    const numScore = parseFloat(score);
+    if (numScore >= 8) return 'text-green-600';
+    if (numScore >= 6) return 'text-orange-600';
+    return 'text-red-600';
+  };
+
+  const getProgressBarColor = () => {
+    const numScore = parseFloat(score);
+    if (numScore >= 8) return 'bg-green-500';
+    if (numScore >= 6) return 'bg-orange-500';
+    return 'bg-red-500';
+  };
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-lg">Validation Score</CardTitle>
-          <Badge className={`${scoreColor} font-medium`}>
-            {passedCount}/{totalCount} Passed
+    <Card className="bg-gray-50 border-gray-200">
+      <CardContent className="p-4">
+        {/* Enhancement Status */}
+        <div className="mb-4">
+          <h3 className="text-lg font-semibold text-gray-900 mb-2">Enhancement Status</h3>
+          <Badge className="bg-green-100 text-green-800 border-green-200 font-medium">
+            enhanced
           </Badge>
         </div>
-      </CardHeader>
-      <CardContent>
-        <TooltipProvider>
-          <div className="space-y-4">
-            {rules.map((rule) => (
-              <div key={rule.id} className="flex items-start gap-3">
-                {getStatusIcon(rule.status)}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-sm">{rule.label}</span>
-                    <Tooltip>
-                      <TooltipTrigger>
-                        <Info className="w-3 h-3 text-muted-foreground" />
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p className="max-w-xs">{rule.tooltip}</p>
-                      </TooltipContent>
-                    </Tooltip>
-                  </div>
-                  <p className="text-sm text-muted-foreground">{rule.message}</p>
-                </div>
-              </div>
-            ))}
+
+        {/* Validation Score Display */}
+        <div className="mb-4">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm font-medium text-gray-700">Validation Score</span>
+            <span className={`text-xl font-bold ${getScoreColor()}`}>
+              {score}/10
+            </span>
           </div>
-        </TooltipProvider>
-        
-        {isImproved && passedCount === totalCount && (
-          <div className="text-center py-4 mt-4 border-t">
-            <span className="text-2xl mb-2 block">🎉</span>
-            <p className="text-sm font-medium text-green-700">All checks passed!</p>
+
+          {/* Progress Bar */}
+          <div className="w-full bg-gray-200 rounded-full h-2">
+            <div
+              className={`h-2 rounded-full ${getProgressBarColor()}`}
+              style={{ width: `${(passedCount / totalCount) * 100}%` }}
+            ></div>
+          </div>
+        </div>
+
+        {/* Dropdown Toggle */}
+        <button
+          onClick={() => setIsExpanded(!isExpanded)}
+          className="flex items-center justify-between w-full p-2 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+        >
+          <span>View Details ({passedCount}/{totalCount} passed)</span>
+          {isExpanded ? (
+            <ChevronUp className="w-4 h-4" />
+          ) : (
+            <ChevronDown className="w-4 h-4" />
+          )}
+        </button>
+
+        {/* Expanded Details */}
+        {isExpanded && (
+          <div className="mt-4 p-4 bg-white border border-gray-200 rounded-lg">
+            <TooltipProvider>
+              <div className="space-y-4">
+                {rules.map((rule) => (
+                  <div key={rule.id} className="flex items-start gap-3">
+                    {getStatusIcon(rule.status)}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium text-sm">{rule.label}</span>
+                        <Tooltip>
+                          <TooltipTrigger>
+                            <Info className="w-3 h-3 text-muted-foreground" />
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            <p className="max-w-xs">{rule.tooltip}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                      </div>
+                      <p className="text-sm text-muted-foreground">{rule.message}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </TooltipProvider>
+
+            {isImproved && passedCount === totalCount && (
+              <div className="text-center py-4 mt-4 border-t">
+                <span className="text-2xl mb-2 block">🎉</span>
+                <p className="text-sm font-medium text-green-700">All checks passed!</p>
+              </div>
+            )}
           </div>
         )}
       </CardContent>

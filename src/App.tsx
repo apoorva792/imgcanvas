@@ -22,6 +22,8 @@ import Homepage from "./pages/Homepage";
 import './index.css'; // or 'globals.css'
 import KeywordUploader from "./components/BulkKeywordOptimization";
 import { AllListings } from "./pages/AllListings";
+import { ProductManagementUI } from "./components/ManageProduct";
+import ProductDetail from "./components/ProductDetails";
 
 
 const queryClient = new QueryClient();
@@ -46,6 +48,10 @@ const App = () => (
                 </ProtectedRoute>
               }>
                 <Route path="dashboard" element={<Dashboard />} />
+                <Route path="manage" element={<ProductManagementUI />} />
+                <Route path="product-details/:id" element={<ProductDetail />} />
+                <Route path="enhance" element={<OptimizeListings />} />
+
                 <Route path="optimize" element={<OptimizeListings />} />
                 <Route path="all-listings/:type" element={<AllListings />} />
                 <Route path="keyword" element={<KeywordUploader />} />

@@ -1,31 +1,20 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Upload, Download, CheckCircle, AlertCircle, FileText, RefreshCcw, Trash2, X, Filter as FilterIcon, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Upload, Download, CheckCircle, AlertCircle, FileText, RefreshCcw, Trash2, X, Filter as FilterIcon, ChevronLeft, ChevronRight, Edit, Save, ArrowDown, ArrowUp, Eye, Filter, Grid3X3, Plus, Zap, Search, CheckCircle2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { listingsApi } from '@/lib/api';
-import { Progress } from '@/components/ui/progress';
+import { listingsApi, keyWordApi } from '@/lib/api';
 import { useWebSocket } from '@/contexts/WebSocketContext';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
-import parse, { domToReact } from 'html-react-parser';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetClose } from '@/components/ui/sheet';
-import ReactQuill from 'react-quill';
-import 'react-quill/dist/quill.snow.css';
 import HelpDialog from './HelpDialog';
-import { Slider } from "@/components/ui/slider";
 import { useNavigate } from 'react-router-dom';
-
-
-interface OptimizedListing {
-  asin: string;
-  sku: string;
-  oldTitle: string;
-  newTitle: string;
-  bullets: string[];
-  backendTerms: string;
-}
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
 interface CsvSource {
   filename: string;
@@ -33,34 +22,8 @@ interface CsvSource {
   created_at?: string;
 }
 
-// Add a helper function to render red highlights from HTML
-function renderRedHighlights(html: string) {
-  return parse(html, {
-    replace: domNode => {
-      if (
-        domNode.type === 'tag' &&
-        domNode.name === 'span' &&
-        domNode.attribs &&
-        domNode.attribs.style &&
-        domNode.attribs.style.includes('color:red')
-      ) {
-        // Use domToReact for children to preserve nested structure
-        return <span style={{ color: 'red' }}>{domToReact(domNode.children as any)}</span>;
-      }
-      // For all other nodes, return undefined to keep them as-is
-      return undefined;
-    }
-  });
-}
+type FeatureType = 'hsn' | 'optimize-listings' | 'optimize-keywords' | null;
 
-// Utility to strip HTML tags
-function stripHtml(html: string) {
-  const tmp = document.createElement('div');
-  tmp.innerHTML = html;
-  return tmp.textContent || tmp.innerText || '';
-}
-
-// Helper to find fileId by filename (returns array of fileIds for files with same name)
 const findFileIds = (filename: string, map: Record<string, string[]>) => {
   const fileIds: string[] = [];
   const normalized = filename.trim().toLowerCase();
@@ -75,92 +38,135 @@ const findFileIds = (filename: string, map: Record<string, string[]>) => {
   return fileIds.length > 0 ? fileIds : undefined;
 };
 
-// Helper to create unique key for files with same name
 const createFileKey = (filename: string, fileId: string) => {
   return `${filename}_${fileId}`;
 };
 
-// Helper to extract filename from file key
 const extractFilenameFromKey = (fileKey: string) => {
   return fileKey.split('_').slice(0, -1).join('_');
 };
 
-// Helper to extract fileId from file key
-const extractFileIdFromKey = (fileKey: string) => {
-  const parts = fileKey.split('_');
-  return parts[parts.length - 1];
+// Feature Selection Dialog Component
+const FeatureSelectionDialog = ({
+  isOpen,
+  onClose,
+  onFeatureSelect,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onFeatureSelect: (feature: FeatureType) => void;
+}) => {
+  const features = [
+    {
+      id: "optimize-listings" as FeatureType,
+      title: "Enrich Listings",
+      description:
+        "Optimize your Amazon listings with AI-enhanced titles, bullets, and search-friendly keywords.",
+      icon: Zap,
+      points: [
+        "AI Optimized Titles",
+        "Enhanced Bullet Points",
+        "AI Product Descriptions",
+        "Search Friendly Keywords",
+        "SEO Optimization",
+      ],
+    },
+    {
+      id: "optimize-keywords" as FeatureType,
+      title: "Get Only Keywords",
+      description:
+        "Extract and generate relevant keywords for your products and listings.",
+      icon: Search,
+      points: [
+        "Keyword Research",
+        "Search Volume Data",
+        "Competitor Analysis",
+        "AI Suggested Keywords",
+      ],
+    },
+    {
+      id: "hsn" as FeatureType,
+      title: "Get HSN & Tax Codes",
+      description:
+        "Fetch HSN codes, tax codes and classification info for your products.",
+      icon: Grid3X3,
+      points: [
+        "HSN Code Lookup",
+        "Tax Classification",
+        "Compliance Check",
+        "Regulatory Info",
+      ],
+    },
+  ];
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose} >
+      <DialogContent className="sm:max-w-3xl bg-white">
+        <DialogHeader>
+          <DialogTitle>Choose Upload Type</DialogTitle>
+          <DialogDescription>
+            Select how you’d like to optimize your products
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-4">
+          {features.map((feature) => {
+            const Icon = feature.icon;
+            return (
+              <Card
+                key={feature.id}
+                onClick={() => onFeatureSelect(feature.id)}
+                className="cursor-pointer hover:shadow-lg transition-shadow"
+              >
+                <CardContent className="p-5 flex flex-col h-full">
+                  <div className="flex items-center space-x-2 mb-3">
+                    <div className="w-8 h-8 flex items-center justify-center rounded-lg bg-purple-100 text-purple-700">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <h3 className="font-semibold">{feature.title}</h3>
+                  </div>
+                  <p className="text-sm text-gray-600 mb-3">
+                    {feature.description}
+                  </p>
+                  <ul className="space-y-1 text-sm text-gray-700">
+                    {feature.points.map((point, idx) => (
+                      <li key={idx} className="flex items-center gap-2">
+                        <CheckCircle2 className="h-4 w-4 text-green-500" />
+                        {point}
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
 };
 
 export const BulkOptimization = () => {
   const [file, setFile] = useState<File | null>(null);
-  const [fakeProgressMap, setFakeProgressMap] = React.useState<Record<string, number>>({});
   const [isProcessing, setIsProcessing] = useState(false);
-  const [optimizedListings, setOptimizedListings] = useState<OptimizedListing[]>([]);
   const [csvSources, setCsvSources] = useState<CsvSource[]>([]);
   const [isLoadingSources, setIsLoadingSources] = useState(false);
-  const [selectedSource, setSelectedSource] = useState<string | null>(null);
   const [listingMap, setListingMap] = useState<Record<string, string[]>>({});
+  const [showFeatureDialog, setShowFeatureDialog] = useState(false);
+  const [selectedFeature, setSelectedFeature] = useState<FeatureType>(null);
   const { toast } = useToast();
   const [fileProgress, setFileProgress] = useState<Record<string, { processed: number; total: number; status: string }>>({});
   const [uploadingFileKey, setUploadingFileKey] = useState<string | null>(null);
   const { addListener, connect } = useWebSocket();
-  const [viewListingsModal, setViewListingsModal] = useState<{ open: boolean; filename: string | null }>({ open: false, filename: null });
-  const [listingsForFile, setListingsForFile] = useState<any[]>([]);
-  const [isLoadingListings, setIsLoadingListings] = useState(false);
-  const [selectedListing, setSelectedListing] = useState<any | null>(null);
-  const [editListing, setEditListing] = useState<any | null>(null);
-  const [isSavingListing, setIsSavingListing] = useState(false);
-  const [showJsonPreview, setShowJsonPreview] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const filesPerPage = 5;
-  const [visibleCount, setVisibleCount] = useState(5);
-  const [showOnlyWithRestrictedKeywords, setShowOnlyWithRestrictedKeywords] = useState(false);
-  const [currentListingIndex, setCurrentListingIndex] = useState<number>(-1);
   const [isShowHelp, setIsShowHelp] = useState(false);
+  const [selectedFeaturedisplay, setselectedfeaturedisplay] = useState("")
   const setShowHelp = setIsShowHelp;
-  const [showMoreDialogOpen, setShowMoreDialogOpen] = useState(false);
-  const [isListingDetailLoading, setIsListingDetailLoading] = useState(false);
-  const [listingsMaxCount, setListingsMaxCount] = useState<number>(0); // default 0 = no filter
-  const [statusFilter, setStatusFilter] = useState<'all' | 'processing' | 'processed'>('all');
   const navigate = useNavigate();
-
-
-
-  // Get filtered listings based on current filter
-  const getFilteredListings = () => {
-    return showOnlyWithRestrictedKeywords
-      ? listingsForFile.filter(listing => Array.isArray(listing.restricted_keywords) ? listing.restricted_keywords.length > 0 && listing.restricted_keywords.some((kw: string) => kw && kw.trim() !== '') : listing.restricted_keywords && listing.restricted_keywords.trim && listing.restricted_keywords.trim() !== '')
-      : listingsForFile;
-  };
-
-  // Reset current listing index when filter changes
-  useEffect(() => {
-    if (currentListingIndex >= 0) {
-      const filteredListings = getFilteredListings();
-      if (currentListingIndex >= filteredListings.length) {
-        setCurrentListingIndex(-1);
-        setEditListing(null);
-        setSelectedListing(null);
-      }
-    }
-  }, [showOnlyWithRestrictedKeywords, listingsForFile]);
 
   React.useEffect(() => {
     connect();
   }, [connect]);
 
-  const csvSourcesRef = React.useRef(csvSources);
-  const fileProgressRef = React.useRef(fileProgress);
-
-  useEffect(() => {
-    csvSourcesRef.current = csvSources;
-  }, [csvSources]);
-
-  useEffect(() => {
-    fileProgressRef.current = fileProgress;
-  }, [fileProgress]);
-
-  // Combine both API responses into a single mapping function
   const refreshSourcesAndMap = async () => {
     const sourcesResp = await listingsApi.getCsvSources();
     const listingsResp = await listingsApi.getAllListings();
@@ -190,15 +196,14 @@ export const BulkOptimization = () => {
     return map;
   };
 
-  // Load CSV sources on component mount
   useEffect(() => {
     refreshSourcesAndMap();
   }, []);
 
-  // Fetch status for all files once on mount or when csvSources or listingMap change
   useEffect(() => {
     if (csvSources.length > 0) {
-      csvSources.forEach(async (source) => {
+      const topFive = csvSources.slice(0, 5); // ✅ only first 5
+      topFive.forEach(async (source) => {
         if (!source.filename || !source.file_id) return;
         const fileKey = createFileKey(source.filename, source.file_id);
         try {
@@ -207,104 +212,128 @@ export const BulkOptimization = () => {
         } catch { }
       });
     }
-  }, [csvSources, listingMap]);
+  }, [listingMap]);
 
-  // Subscribe to WebSocket for task_completed
   React.useEffect(() => {
     const unsubscribe = addListener(async (message) => {
-      console.log('WebSocket message received:', message);
+      console.log("WebSocket message received:", message);
 
-      if (message.action === 'task_completed' && message.file_id) {
-        // Refresh sources and get new map
-        const newMap = await refreshSourcesAndMap();
-
-        // Try to find the matching filename for the file_id
-        let matchedFilename = '';
-        for (const key of Object.keys(newMap)) {
-          if (newMap[key].includes(message.file_id)) {
+      // Handle live progress updates
+      if (message.file_id && typeof message.count === "number" && typeof message.total === "number") {
+        let matchedFilename = "";
+        for (const key of Object.keys(listingMap)) {
+          if (listingMap[key].includes(message.file_id)) {
             matchedFilename = extractFilenameFromKey(key);
             break;
           }
         }
 
         if (!matchedFilename) {
-          console.error('Could not find filename for file_id:', message.file_id);
+          console.error("No filename found for file_id:", message.file_id);
           return;
         }
 
-        console.log('Matched filename for update:', matchedFilename);
+        const fileKey = createFileKey(matchedFilename, message.file_id);
 
-        try {
-          // Fetch latest status from server
-          const status = await listingsApi.getFileStatus(matchedFilename, message.file_id);
-          const fileKey = createFileKey(matchedFilename, message.file_id);
+        setFileProgress((prev) => {
+          const prevStatus = prev[fileKey]?.status;
+          const newStatus = message.count >= message.total ? "completed" : "processing";
+          const prevTotal = prev[fileKey]?.total;
 
-          setFileProgress((prev) => ({
+          // ✅ Show progress update (super realistic)
+          console.log(
+            `Progress [${matchedFilename}]: ${message.count}/${message.total}`
+          );
+
+          // ✅ Only trigger toast once when status changes to completed
+          if (newStatus === "completed" && prevStatus !== "completed") {
+            toast({
+              title: "Processing Completed 🎉",
+              description: `${matchedFilename} has been fully processed (${message.total} items).`,
+            });
+          }
+
+          return {
             ...prev,
-            [fileKey]: status,
-          }));
-
-          console.log('Updated fileProgress:', fileKey, status);
-        } catch (error) {
-          console.error('Failed to fetch file status after task_completed:', error);
-        }
+            [fileKey]: {
+              processed: message.count,
+              total: message.total || prevTotal,  // fallback
+              status: message.count >= (message.total || prevTotal) ? "completed" : "processing",
+            },
+          };
+        });
+        return;
       }
     });
 
     return unsubscribe;
-  }, [addListener]);
-
-  // ✅ SAFE useEffect for simulated progress
-  React.useEffect(() => {
-    const interval = setInterval(() => {
-      setFakeProgressMap(prev => {
-        const next: Record<string, number> = { ...prev };
-
-        for (const fileKey in fileProgress) {
-          const info = fileProgress[fileKey];
-
-          if (!info?.status) continue;
-
-          if (info.status === 'completed') {
-            next[fileKey] = 100;
-          } else {
-            const current = prev[fileKey] || 0;
-            if (current < 95) {
-              next[fileKey] = current + 1;
-            }
-          }
-        }
-
-        return next;
-      });
-    }, 300);
-
-    return () => clearInterval(interval);
-  }, [fileProgress]);
-
+  }, [addListener, listingMap, toast]);
 
   const processFile = async () => {
-    if (!file) return;
+    if (!file || !selectedFeature) return;
     setIsProcessing(true);
     try {
-      // Use HTTP API for upload
-      const response = await listingsApi.uploadCsv(file);
+      let response;
+
+      // Route to appropriate API based on selected feature
+      switch (selectedFeature) {
+        case 'optimize-keywords':
+          response = await keyWordApi.uploadCsvKeywords(file);
+          break;
+        case 'optimize-listings':
+          response = await listingsApi.uploadCsv(file);
+          break;
+        case 'hsn':
+          // For HSN, we might need a different API or handle differently
+          response = await listingsApi.uploadHsnCsv(file); // Placeholder - modify as needed
+          break;
+        default:
+          throw new Error('Invalid feature selected');
+      }
+
       toast({
         title: 'Upload successful!',
-        description: `Successfully uploaded ${response.total_listings} listings. Processing has started.`,
+        description: `Successfully uploaded ${response.total_listings || response.total || 0} listings. Processing has started.`,
       });
+
       const newMap = await refreshSourcesAndMap();
-      // Get the new fileId for the uploaded file
       const newFileIds = findFileIds(file.name, newMap);
+
       if (newFileIds && newFileIds.length > 0) {
-        // Get the most recent fileId (last in the array)
         const newFileId = newFileIds[newFileIds.length - 1];
         const fileKey = createFileKey(file.name, newFileId);
         setUploadingFileKey(fileKey);
+
         const status = await listingsApi.getFileStatus(file.name, newFileId);
-        setFileProgress((prev) => ({ ...prev, [fileKey]: status }));
+
+        // ✅ Inject total_listings from upload response into file progress
+        console.log([fileKey], {
+          status: status,
+          processed: 0,
+          total: response.total_listings || response.total || 0,
+        });
+        setFileProgress((prev) => {
+          console.log("📂 Prev FileProgress:", prev);
+
+          const exists = prev.hasOwnProperty(fileKey);
+          console.log(`🔑 FileKey "${fileKey}" exists in prev?`, exists);
+
+          const newState = {
+            ...prev,
+            [fileKey]: {
+              processed: 0,
+              total: response.total_listings || response.total || 0,
+              status: "processing",
+            },
+          };
+
+          console.log("✅ New FileProgress State:", newState);
+          return newState;
+        });
       }
+
       setFile(null);
+      setSelectedFeature(null);
       const fileInput = document.getElementById('csv-upload') as HTMLInputElement;
       if (fileInput) {
         fileInput.value = '';
@@ -345,7 +374,6 @@ export const BulkOptimization = () => {
 
   const downloadCsvByFilename = async (filename: string, fileId?: string) => {
     try {
-      // If fileId is provided, use it directly; otherwise find the most recent one
       let targetFileId = fileId;
       if (!targetFileId) {
         const newMap = await refreshSourcesAndMap();
@@ -412,9 +440,8 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
       const newMap = await refreshSourcesAndMap();
       const fileIds = findFileIds(filename, newMap);
       if (!fileIds || fileIds.length === 0) return;
-      targetFileId = fileIds[fileIds.length - 1]; // Use the most recent fileId
+      targetFileId = fileIds[fileIds.length - 1];
     }
-
     try {
       await listingsApi.deleteListing(targetFileId);
       toast({ title: 'Deleted', description: `${filename} deleted.` });
@@ -424,143 +451,14 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
     }
   };
 
-  // Fetch listings for a file
-  const openViewListings = async (filename: string, fileId?: string) => {
-    setViewListingsModal({ open: true, filename });
-    setIsLoadingListings(true);
-    setSelectedListing(null);
-    setEditListing(null);
-    setCurrentListingIndex(-1);
-    try {
-      let targetFileId = fileId;
-      if (!targetFileId) {
-        let fileIds = findFileIds(filename, listingMap);
-        if (!fileIds || fileIds.length === 0) {
-          const newMap = await refreshSourcesAndMap();
-          fileIds = findFileIds(filename, newMap);
-        }
-        if (!fileIds || fileIds.length === 0) {
-          toast({ title: 'Error', description: 'File ID not found for this filename', variant: 'destructive' });
-          setListingsForFile([]);
-          return;
-        }
-        targetFileId = fileIds[fileIds.length - 1]; // Use the most recent fileId
-      }
-      const res = await listingsApi.getListingsByFilename(filename, targetFileId);
-      setListingsForFile(res.listings || []);
-    } catch (error: any) {
-      toast({ title: 'Error', description: error.message || 'Failed to fetch listings', variant: 'destructive' });
-      setListingsForFile([]);
-    } finally {
-      setIsLoadingListings(false);
-    }
+  const openViewListings = (source: any) => {
+    const fileId = source.file_id;
+    const date = source.dates?.[0] || new Date().toISOString().split("T")[0];
+    navigate(`/app/manage?file=${fileId}&date=${date}`);
   };
 
-  // Handle edit field change
-  const handleEditField = (field: string, value: any) => {
-    setEditListing((prev: any) => ({ ...prev, [field]: value }));
-  };
+  const topFiveSources = csvSources.slice(0, 5);
 
-  // Save edited listing
-  const handleSaveListing = async () => {
-    if (!editListing || !editListing._id) return;
-    setIsSavingListing(true);
-    try {
-      // Prepare data: strip HTML from product_title and bullet_points, keep product_description as HTML
-      const updateData = {
-        ...editListing,
-        product_title: editListing.product_title ? stripHtml(editListing.product_title) : '',
-        bullet_points: Array.isArray(editListing.bullet_points)
-          ? editListing.bullet_points.map((bp: string) => stripHtml(bp))
-          : [],
-        // product_description remains as HTML
-      };
-      await listingsApi.updateListing(editListing._id, updateData);
-      toast({ title: 'Saved', description: 'Listing updated successfully.' });
-      // Update the listings in the table
-      setListingsForFile((prev) => prev.map(l => l._id === editListing._id ? { ...editListing, ...updateData } : l));
-      setSelectedListing({ ...editListing, ...updateData });
-      // Keep the user in edit mode instead of going back to table
-      setEditListing({ ...editListing, ...updateData });
-    } catch (error: any) {
-      toast({ title: 'Error', description: error.message || 'Failed to save listing', variant: 'destructive' });
-    } finally {
-      setIsSavingListing(false);
-    }
-  };
-
-  // Navigate to next listing
-  const handleNextListing = async () => {
-    const filteredListings = getFilteredListings();
-    const nextIndex = currentListingIndex + 1;
-    if (nextIndex < filteredListings.length) {
-      try {
-        const nextListing = filteredListings[nextIndex];
-        const data = await listingsApi.getListingById(nextListing._id);
-        const enriched = Array.isArray(data) ? data[0] : data;
-        setSelectedListing(enriched);
-        setEditListing(enriched);
-        setCurrentListingIndex(nextIndex);
-      } catch (error: any) {
-        toast({ title: 'Error', description: error.message || 'Failed to fetch next listing', variant: 'destructive' });
-      }
-    }
-  };
-
-  // Navigate to previous listing
-  const handlePreviousListing = async () => {
-    const filteredListings = getFilteredListings();
-    const prevIndex = currentListingIndex - 1;
-    if (prevIndex >= 0) {
-      try {
-        const prevListing = filteredListings[prevIndex];
-        const data = await listingsApi.getListingById(prevListing._id);
-        const enriched = Array.isArray(data) ? data[0] : data;
-        setSelectedListing(enriched);
-        setEditListing(enriched);
-        setCurrentListingIndex(prevIndex);
-      } catch (error: any) {
-        toast({ title: 'Error', description: error.message || 'Failed to fetch previous listing', variant: 'destructive' });
-      }
-    }
-  };
-
-  // Compute paginated sources (most recent first)
-  const sortedSources = [...csvSources].sort((a, b) => {
-    if (a.created_at && b.created_at) {
-      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-    }
-    return 0;
-  });
-  const paginatedSources = sortedSources.slice(0, visibleCount);
-  const hasMore = visibleCount < sortedSources.length;
-
-  const topFiveSources = sortedSources.slice(0, 5);
-  const remainingSources = sortedSources.slice(5);
-  // Reset visibleCount to 5 when csvSources changes
-  useEffect(() => {
-    setVisibleCount(5);
-  }, [csvSources]);
-
-  // Add keyboard navigation
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (!editListing) return;
-
-      if (event.key === 'ArrowRight' && !event.ctrlKey && !event.metaKey) {
-        event.preventDefault();
-        handleNextListing();
-      } else if (event.key === 'ArrowLeft' && !event.ctrlKey && !event.metaKey) {
-        event.preventDefault();
-        handlePreviousListing();
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [editListing, handleNextListing, handlePreviousListing]);
-
-  // Restore handleFileUpload function
   const handleFileUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = event.target.files?.[0];
     if (selectedFile) {
@@ -576,24 +474,28 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
     }
   }, [toast]);
 
-  const filteredSources = sortedSources.filter((source) => {
-    const fileKey = source.file_id
-      ? createFileKey(source.filename, source.file_id)
-      : source.filename;
 
-    const progressInfo = fileProgress[fileKey];
-    const isComplete = progressInfo?.status === 'completed';
-    const totalListings = progressInfo?.total || 0;
 
-    // Listings count filter
-    if (listingsMaxCount > 0 && totalListings > listingsMaxCount) return false;
+  const getFeatureDisplayName = (feature: FeatureType) => {
+    console.log(feature)
+    switch (feature) {
+      case 'hsn':
+        return 'Get HSN';
+      case 'optimize-listings':
+        return 'Optimize Listings';
+      case 'optimize-keywords':
+        return 'Optimize Keywords';
+      default:
+        return '';
+    }
+  };
 
-    // Status filter
-    if (statusFilter === 'processing' && isComplete) return false;
-    if (statusFilter === 'processed' && !isComplete) return false;
-
-    return true;
-  });
+  const handleFeatureSelect = (feature: FeatureType) => {
+    console.log(feature);
+    setSelectedFeature(feature);
+    setselectedfeaturedisplay(getFeatureDisplayName(feature)); // ✅ use `feature` directly
+    setShowFeatureDialog(false);
+  };
 
   return (
     <div className="space-y-6">
@@ -601,8 +503,10 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center w-full justify-between">
-            <div className='flex items-center'><Upload className="mr-2 h-5 w-5" />
-              Upload Product CSV</div>
+            <div className='flex items-center'>
+              <Upload className="mr-2 h-5 w-5" />
+              Upload Product CSV
+            </div>
             <Button variant="secondary"
               size="sm"
               className="flex items-center space-x-4 px-5"
@@ -623,36 +527,120 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
             </Button>
           </div>
 
-          <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center">
-            <input
-              type="file"
-              accept=".csv"
-              onChange={handleFileUpload}
-              className="hidden"
-              id="csv-upload"
-            />
-            <label htmlFor="csv-upload" className="cursor-pointer">
-              <Upload className="mx-auto h-12 w-12 text-gray-400" />
-              <p className="mt-2 text-sm text-gray-600">
-                <span className="font-medium text-blue-600 hover:text-blue-500">
-                  Click to upload
-                </span>{' '}
-                or drag and drop your CSV file
+          {!selectedFeature ? (
+            // STEP 1: Choose Feature
+            <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+              <h3 className="text-lg font-medium mb-2">Select Optimization Feature</h3>
+              <p className="text-sm text-gray-600 mb-4">
+                Choose how you’d like to optimize your products
               </p>
-            </label>
-          </div>
+              <div className='w-full flex justify-center items-center'>
+                <Button
+                  onClick={() => setShowFeatureDialog(true)}
+                  size="lg"
+                  className="flex items-center space-x-2"
+                >
+                  <Upload className="h-5 w-5" />
+                  <span>Choose Feature</span>
+                </Button>
+              </div>
+            </div>
+          ) : !file ? (
+            // STEP 2: Upload CSV
+            <div className="border border-gray-200 rounded-xl p-6 text-center bg-gray-50">
+              <Badge variant="secondary" className="mb-4 px-3 py-1 text-sm">
+                {selectedFeaturedisplay}
+              </Badge>
 
-          {file && (
+              <h3 className="text-lg font-medium mb-2">Upload Your CSV File</h3>
+              <p className="text-sm text-gray-600 mb-4">
+                Drag and drop your CSV file here or click below to upload.
+              </p>
+
+              <label
+                htmlFor="csv-upload"
+                className="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-lg p-8 cursor-pointer hover:border-purple-400 hover:bg-purple-50 transition"
+              >
+                <Upload className="h-10 w-10 text-gray-400 mb-2" />
+                <span className="text-sm text-gray-600">
+                  <span className="font-medium text-purple-600">Click to upload</span> or drag & drop
+                </span>
+                <span className="text-xs text-gray-400 mt-1">CSV file only</span>
+                <input
+                  type="file"
+                  accept=".csv"
+                  onChange={handleFileUpload}
+                  className="hidden"
+                  id="csv-upload"
+                />
+              </label>
+
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowFeatureDialog(true)}
+                className="mt-4"
+              >
+                Change Feature
+              </Button>
+            </div>
+          ) : (
+            // STEP 3: Feature + File Selected
+            <div className="border border-green-200 rounded-xl p-6 text-center bg-green-50">
+              <Badge className="mb-3 px-3 py-1 text-sm bg-green-600 text-white">
+                {getFeatureDisplayName(selectedFeature)}
+              </Badge>
+              <p className="text-sm text-gray-700 mb-4">
+                You’ve selected <span className="font-semibold">{getFeatureDisplayName(selectedFeature)}</span>{" "}
+                and uploaded a file.
+              </p>
+
+              <div className="flex justify-center space-x-3">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setFile(null);
+                  }}
+                >
+                  Change File
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setShowFeatureDialog(true);
+                    // setFile(null);
+                  }}
+                >
+                  Change Feature
+                </Button>
+              </div>
+            </div>
+          )}
+
+
+          {file && selectedFeature && (
             <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
               <div className="flex items-center space-x-2">
                 <CheckCircle className="h-5 w-5 text-green-500" />
-                <span className="text-sm font-medium">{file.name}</span>
-                <Badge variant="secondary">{(file.size / 1024).toFixed(1)} KB</Badge>
+                <div className="flex flex-col">
+                  <div className="flex items-center space-x-2">
+                    <span className="text-sm font-medium">{file.name}</span>
+                    <Badge variant="secondary">{(file.size / 1024).toFixed(1)} KB</Badge>
+                  </div>
+                  <Badge variant="outline" className="text-xs mt-1 w-fit">
+                    {getFeatureDisplayName(selectedFeature)}
+                  </Badge>
+                </div>
                 <button
                   type="button"
                   className="ml-2 p-1 rounded hover:bg-gray-200"
                   aria-label="Remove file"
-                  onClick={() => setFile(null)}
+                  onClick={() => {
+                    setFile(null);
+                    setSelectedFeature(null);
+                  }}
                 >
                   <X className="h-4 w-4 text-gray-500" />
                 </button>
@@ -664,6 +652,13 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
           )}
         </CardContent>
       </Card>
+
+      {/* Feature Selection Dialog */}
+      <FeatureSelectionDialog
+        isOpen={showFeatureDialog}
+        onClose={() => setShowFeatureDialog(false)}
+        onFeatureSelect={handleFeatureSelect}
+      />
 
       {/* Uploaded CSV Sources Section */}
       <Card>
@@ -708,68 +703,31 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                 {topFiveSources.map((source) => {
                   const fileKey = source.file_id ? createFileKey(source.filename, source.file_id) : source.filename;
                   const progressInfo = fileProgress[fileKey];
-                  const fakeProgress = fakeProgressMap[fileKey] || 0;
                   const isComplete = progressInfo?.status === 'completed';
-
-                  const isUploading = uploadingFileKey === fileKey && !progressInfo?.status;
-                  // const fileKey = source.file_id ? createFileKey(source.filename, source.file_id) : source.filename;
-                  // const progressInfo = fileProgress[fileKey];
-                  // const isComplete = progressInfo?.status === 'completed';
-
-                  // const [fakeProgress, setFakeProgress] = React.useState(0);
-
-                  // // Simulate slow progress unless completed
-                  // React.useEffect(() => {
-                  //   if (!progressInfo || !progressInfo.status) return;
-
-                  //   if (progressInfo.status === 'completed') {
-                  //     setFakeProgressMap(prev => ({ ...prev, [fileKey]: 100 }));
-                  //     return;
-                  //   }
-
-                  //   const interval = setInterval(() => {
-                  //     setFakeProgressMap(prev => {
-                  //       const current = prev[fileKey] || 0;
-                  //       if (current >= 95) return prev;
-                  //       return { ...prev, [fileKey]: current + 1 };
-                  //     });
-                  //   }, 300);
-
-                  //   return () => clearInterval(interval);
-                  // }, [progressInfo, fileKey]);
                   return (
                     <div key={source.file_id || source.filename} className="flex items-center justify-between p-4 border rounded-lg">
                       <div className="flex items-center space-x-3">
                         <FileText className="h-5 w-5 text-blue-500" />
                         <div>
-                          {progressInfo?.status && (
-                            <div className="flex items-center gap-3">
-                              <p className="font-medium">{source.filename}</p>
-                              <div className="relative w-28 h-2 rounded bg-gray-200 overflow-hidden">
-                                <div
-                                  className="absolute top-0 left-0 h-full transition-all duration-300"
-                                  style={{
-                                    width: `${fakeProgress}%`,
-                                    backgroundColor: '#fbbd23',
-                                  }}
-                                />
-                              </div>
-                              <p>{fakeProgress}%</p>
-
-                            </div>
-                          )}
+                          <div className="flex items-baseline gap-3">
+                            <p className="font-medium">{source.filename}</p>
+                            {progressInfo ? (
+                              !isComplete && (
+                                <p className="text-xs text-gray-500">
+                                  {progressInfo?.processed} done out of {progressInfo?.total}
+                                </p>
+                              )
+                            ) : (
+                              <p className="text-xs text-gray-400">Waiting to start...</p>
+                            )}
+                          </div>
                           <p className="text-sm text-gray-500">
                             {isComplete
-                              ? 'Processing complete!'
-                              : isUploading
-                                ? 'Processing...'
-                                : 'Not processed'}
+                              ? "Processing complete!"
+                              : progressInfo
+                                ? "Processing..."
+                                : "Not started"}
                           </p>
-                          {!isComplete && isUploading && (
-                            <div className="mt-2 w-48">
-                              <div className="h-2 bg-orange-400 rounded animate-pulse" />
-                            </div>
-                          )}
                         </div>
                       </div>
                       <div className="flex items-center space-x-2">
@@ -784,7 +742,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                           <span>Download Enriched</span>
                         </Button>
                         <Button
-                          onClick={() => openViewListings(source.filename, source.file_id)}
+                          onClick={() => openViewListings(source)}
                           variant="secondary"
                           size="sm"
                           className="flex items-center space-x-2"
@@ -807,7 +765,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                 })}
               </div>
               {/* View Older Button */}
-              {remainingSources.length > 0 && (
+              {csvSources.length > 5 && (
                 <div className="flex justify-center mt-4">
                   <Button size="sm" variant="outline" onClick={() => { navigate("/app/all-listings/bulk") }}>
                     View More
@@ -824,332 +782,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
           )}
         </CardContent>
       </Card>
-
-      {/* Optimized Listings Section - Keep for now but will be populated from backend */}
-      {optimizedListings.length > 0 && (
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle>Optimized Listings</CardTitle>
-                <CardDescription>
-                  AI-generated listings ready for export or further editing
-                </CardDescription>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Button onClick={() => setOptimizedListings([])} className="flex items-center space-x-2" variant="outline">
-                  <Trash2 className="h-4 w-4" />
-                  <span>Clear</span>
-                </Button>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>ASIN</TableHead>
-                    <TableHead>SKU</TableHead>
-                    <TableHead>Old Title</TableHead>
-                    <TableHead>New Title</TableHead>
-                    <TableHead>Bullets</TableHead>
-                    <TableHead>Backend Terms</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {optimizedListings.map((listing) => (
-                    <TableRow key={listing.asin}>
-                      <TableCell className="font-mono">{listing.asin}</TableCell>
-                      <TableCell className="font-mono">{listing.sku}</TableCell>
-                      <TableCell className="max-w-xs truncate">{listing.oldTitle}</TableCell>
-                      <TableCell className="max-w-xs">
-                        <div className="truncate font-medium text-blue-600">
-                          {listing.newTitle}
-                        </div>
-                      </TableCell>
-                      <TableCell className="max-w-sm">
-                        <div className="space-y-1">
-                          {listing.bullets.slice(0, 2).map((bullet, index) => (
-                            <div key={index} className="text-xs text-gray-600 truncate">
-                              • {bullet}
-                            </div>
-                          ))}
-                          {listing.bullets.length > 2 && (
-                            <div className="text-xs text-gray-400">
-                              +{listing.bullets.length - 2} more
-                            </div>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell className="max-w-xs truncate text-xs text-gray-600">
-                        {listing.backendTerms}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-      {/* Modal for viewing listings */}
-      <Sheet open={viewListingsModal.open} onOpenChange={open => setViewListingsModal(v => ({ ...v, open }))}>
-        <SheetContent side="top" className="!p-0 !w-screen !h-screen max-w-none max-h-none flex flex-col bg-gray-50">
-          {/* Sticky Top Bar */}
-          <div className="sticky top-0 z-10 flex items-center justify-between bg-white px-8 py-4 border-b shadow-sm">
-            <div className="font-semibold text-lg truncate">Listings for {viewListingsModal.filename}</div>
-            <SheetClose asChild>
-              <Button variant="ghost" className="text-lg">Close</Button>
-            </SheetClose>
-          </div>
-          {/* 2-Column Layout (now just one column: table) */}
-          <div className="flex-1 flex flex-col h-full bg-white p-8 overflow-y-auto">
-            {isListingDetailLoading ? (
-              <div className="flex-1 flex items-center justify-center">
-                <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
-              </div>
-            ) : isLoadingListings ? (
-              <div className="py-8 text-center text-lg">Loading...</div>
-            ) : editListing ? (
-              <>
-                <Button variant="ghost" size="sm" onClick={() => { setSelectedListing(null); setEditListing(null); setCurrentListingIndex(-1); }}>&larr; Back to Table</Button>
-                <div className="mt-4 space-y-6 pb-32"> {/* Add padding-bottom to prevent overlap */}
-                  {/* Title */}
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="font-semibold text-blue-700">Product Title</label>
-                      <span className="text-xs text-gray-500">{(editListing?.product_title || '').length}/200</span>
-                    </div>
-                    {editListing ? (
-                      <ReactQuill
-                        theme="snow"
-                        value={editListing?.product_title || ''}
-                        onChange={val => handleEditField('product_title', val)}
-                        className="bg-white rounded"
-                      />
-                    ) : (
-                      <div className="prose prose-base max-w-none bg-gray-50 border rounded p-2">
-                        {renderRedHighlights(selectedListing?.product_title || '')}
-                      </div>
-                    )}
-                  </div>
-                  {/* Description */}
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="font-semibold text-blue-700">Product Description</label>
-                      <span className="text-xs text-gray-500">{(editListing?.product_description || '').replace(/<[^>]+>/g, '').length}/2000</span>
-                    </div>
-                    <ReactQuill
-                      theme="snow"
-                      value={editListing?.product_description || ''}
-                      onChange={val => handleEditField('product_description', val)}
-                      className="bg-white rounded"
-                    />
-                  </div>
-                  {/* Bullets as dynamic list */}
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="font-semibold text-blue-700">Bullet Points</label>
-                      <span className="text-xs text-gray-500">{(editListing?.bullet_points || []).reduce((acc, bp) => acc + (bp?.length || 0), 0)}/1000</span>
-                    </div>
-                    <div className="space-y-4">
-                      {(editListing?.bullet_points || []).map((bp: string, idx: number) => (
-                        <div key={idx} className="w-full">
-                          {editListing ? (
-                            <ReactQuill
-                              theme="snow"
-                              value={bp}
-                              onChange={val => {
-                                const newBullets = [...editListing.bullet_points];
-                                newBullets[idx] = val;
-                                handleEditField('bullet_points', newBullets);
-                              }}
-                              className="bg-white rounded min-h-[48px]"
-                            />
-                          ) : (
-                            <div className="prose prose-base max-w-none bg-gray-50 border rounded p-2">
-                              {renderRedHighlights(bp)}
-                            </div>
-                          )}
-                          <div className="flex gap-2 mt-1">
-                            <Button type="button" size="icon" variant="ghost" onClick={() => {
-                              const newBullets = editListing.bullet_points.filter((_: any, i: number) => i !== idx);
-                              handleEditField('bullet_points', newBullets);
-                            }}><Trash2 className="h-4 w-4" /></Button>
-                            <Button type="button" size="icon" variant="ghost" disabled={idx === 0} onClick={() => {
-                              if (idx === 0) return;
-                              const newBullets = [...editListing.bullet_points];
-                              [newBullets[idx - 1], newBullets[idx]] = [newBullets[idx], newBullets[idx - 1]];
-                              handleEditField('bullet_points', newBullets);
-                            }}>&uarr;</Button>
-                            <Button type="button" size="icon" variant="ghost" disabled={idx === editListing.bullet_points.length - 1} onClick={() => {
-                              if (idx === editListing.bullet_points.length - 1) return;
-                              const newBullets = [...editListing.bullet_points];
-                              [newBullets[idx + 1], newBullets[idx]] = [newBullets[idx], newBullets[idx + 1]];
-                              handleEditField('bullet_points', newBullets);
-                            }}>&darr;</Button>
-                          </div>
-                        </div>
-                      ))}
-                      <Button type="button" variant="outline" size="sm" onClick={() => handleEditField('bullet_points', [...(editListing?.bullet_points || []), ''])}>+ Add Bullet</Button>
-                    </div>
-                  </div>
-                  {/* Backend Search Terms */}
-                  <div>
-                    <label className="font-semibold text-blue-700">Backend Search Terms</label>
-                    <textarea
-                      className="border rounded p-2 text-base w-full resize-vertical min-h-[48px] mt-2"
-                      value={editListing?.backend_search_terms || ''}
-                      maxLength={1000}
-                      onChange={e => handleEditField('backend_search_terms', e.target.value)}
-                      placeholder="Enter backend search terms..."
-                    />
-                  </div>
-                  {/* Keywords List */}
-                  <div>
-                    <label className="font-semibold text-blue-700">Keywords List</label>
-                    <textarea
-                      className="border rounded p-2 text-base w-full resize-vertical min-h-[48px] mt-2"
-                      value={Array.isArray(editListing?.keywords_list) ? editListing.keywords_list.join(', ') : (editListing?.keywords_list || '')}
-                      maxLength={1000}
-                      onChange={e => {
-                        const val = e.target.value;
-                        handleEditField('keywords_list', val.split(',').map(s => s.trim()));
-                      }}
-                      placeholder="Enter keywords, separated by commas..."
-                    />
-                  </div>
-                </div>
-                {/* Sticky Save/Cancel */}
-                <div className="fixed bottom-0 left-0 w-full bg-white border-t py-4 flex justify-between items-center z-20 px-8">
-                  <div className="flex items-center gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={handlePreviousListing}
-                      disabled={currentListingIndex <= 0}
-                      className="flex items-center gap-2"
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                      Previous
-                    </Button>
-                    <span className="text-sm text-gray-500">
-                      {currentListingIndex + 1} of {getFilteredListings().length}
-                    </span>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={handleNextListing}
-                      disabled={currentListingIndex >= getFilteredListings().length - 1}
-                      className="flex items-center gap-2"
-                    >
-                      Next
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <Button type="button" variant="outline" onClick={() => { setEditListing(null); setCurrentListingIndex(-1); }}>Cancel</Button>
-                    <Button type="button" onClick={handleSaveListing} disabled={isSavingListing}>{isSavingListing ? 'Saving...' : 'Save'}</Button>
-                  </div>
-                </div>
-              </>
-            ) : (
-              // Table view
-              <div className="overflow-auto h-full">
-                {/* Filter Toggle Button */}
-                {/* Remove the old filter toggle button above the table */}
-                <table className="min-w-full border-separate border-spacing-0 text-base bg-white rounded-xl shadow-xl">
-                  <thead className="sticky top-0 z-10 bg-white">
-                    <tr>
-                      {listingsForFile[0] && Object.keys(listingsForFile[0])
-                        .filter(key => !['id', '_id', 'user_id', 'userId', 'file_id', 'fileId', 'raw_csv_source', 'rawCsvSource', 'processing'].includes(key))
-                        .map((key) => {
-                          return (
-                            <th
-                              key={key}
-                              className={`px-4 py-3 font-semibold text-left border-b bg-white ${['asin', 'sku', '_id'].includes(key) ? 'w-[120px] font-mono' : key === 'product_title' ? 'min-w-[220px] w-[300px]' : key === 'product_description' ? 'min-w-[320px] w-[400px]' : key === 'bullet_points' ? 'min-w-[320px] w-[400px]' : 'min-w-[120px]'} sticky top-0`}
-                            >
-                              <span className="inline-flex items-center gap-0.5 align-middle">
-                                {key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
-                                {key === 'restricted_keywords' && (
-                                  <button
-                                    type="button"
-                                    onClick={() => setShowOnlyWithRestrictedKeywords(v => !v)}
-                                    className={`ml-1 p-0.5 rounded flex items-center justify-center ${showOnlyWithRestrictedKeywords ? 'bg-blue-100 text-blue-600' : 'text-gray-400 hover:text-blue-500'}`}
-                                    title={showOnlyWithRestrictedKeywords ? 'Show All' : 'Show Only With Restricted Keywords'}
-                                    style={{ lineHeight: 0 }}
-                                  >
-                                    <FilterIcon size={15} style={{ verticalAlign: 'middle', display: 'inline-block' }} fill={showOnlyWithRestrictedKeywords ? '#2563eb' : 'none'} />
-                                  </button>
-                                )}
-                              </span>
-                            </th>
-                          );
-                        })}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(showOnlyWithRestrictedKeywords
-                      ? listingsForFile.filter(listing => Array.isArray(listing.restricted_keywords) ? listing.restricted_keywords.length > 0 && listing.restricted_keywords.some((kw: string) => kw && kw.trim() !== '') : listing.restricted_keywords && listing.restricted_keywords.trim && listing.restricted_keywords.trim() !== '')
-                      : listingsForFile
-                    ).map((listing, idx) => (
-                      <tr
-                        key={listing._id || idx}
-                        className={`even:bg-gray-50 hover:bg-gray-100 cursor-pointer transition-colors`}
-                        onClick={async () => {
-                          setIsListingDetailLoading(true);
-                          try {
-                            const data = await listingsApi.getListingById(listing._id);
-                            const enriched = Array.isArray(data) ? data[0] : data;
-                            setSelectedListing(enriched);
-                            setEditListing(enriched);
-                            const filteredListings = getFilteredListings();
-                            const filteredIndex = filteredListings.findIndex(l => l._id === listing._id);
-                            setCurrentListingIndex(filteredIndex >= 0 ? filteredIndex : idx);
-                          } catch (error) {
-                            toast({ title: 'Error', description: error.message || 'Failed to fetch listing details', variant: 'destructive' });
-                          } finally {
-                            setIsListingDetailLoading(false);
-                          }
-                        }}
-                      >
-                        {Object.keys(listing)
-                          .filter(key => !['id', '_id', 'user_id', 'userId', 'file_id', 'fileId', 'raw_csv_source', 'rawCsvSource', 'processing'].includes(key))
-                          .map((key) => {
-                            const isLong = ['product_title', 'product_description', 'bullet_points'].includes(key);
-                            const value = listing[key];
-                            return (
-                              <td
-                                key={key}
-                                className={`px-4 py-3 align-top ${['asin', 'sku', '_id'].includes(key) ? 'font-mono text-xs' : 'text-base'} max-w-[400px] whitespace-pre-wrap`}
-                                style={{ verticalAlign: 'top' }}
-                              >
-                                <div
-                                  className={`line-clamp-3 ${isLong ? 'text-gray-900' : ''}`}
-                                  title={typeof value === 'string' ? value.replace(/<[^>]+>/g, '') : ''}
-                                >
-                                  {key === 'product_title' && typeof value === 'string'
-                                    ? renderRedHighlights(value)
-                                    : key === 'bullet_points' && Array.isArray(value)
-                                      ? value.map((bp, i) => <div key={i}>{renderRedHighlights(bp)}</div>)
-                                      : ['product_description'].includes(key)
-                                        ? <span>{typeof value === 'string' ? parse(value) : Array.isArray(value) ? value.join(', ') : String(value ?? '')}</span>
-                                        : value}
-                                </div>
-                              </td>
-                            );
-                          })}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        </SheetContent>
-      </Sheet>
       <HelpDialog isOpen={isShowHelp} onClose={() => setShowHelp(false)} from={"Bulk"} />
-    </div>
+    </div >
   );
 };

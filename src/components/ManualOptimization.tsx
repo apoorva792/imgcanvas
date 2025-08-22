@@ -705,7 +705,7 @@ export const ManualOptimization = () => {
             })}
             {remainingSources.length > 0 && (
               <div className="w-full flex justify-center items-center py-2">
-                <Button variant="outline" onClick={() => navigate("/app/all-listings/bulk")} className='mx-auto'>
+                <Button variant="outline" onClick={() => navigate("/app/all-listings/manual")} className='mx-auto'>
                   View More Files
                 </Button>
               </div>

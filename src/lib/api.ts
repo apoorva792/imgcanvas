@@ -11,7 +11,7 @@ const getAuthHeaders = () => {
     'Authorization': `Bearer ${token}`,
     'Content-Type': 'application/json',
   };
-  console.log('getAuthHeaders:', headers);
+  // console.log('getAuthHeaders:', headers);
   return headers;
 };
 
@@ -37,11 +37,11 @@ const fetchWithAuthRetry = async (input: RequestInfo, init?: RequestInit, retry 
       signal: controller.signal,
     };
 
-    console.log('Making request to:', input);
+    // console.log('Making request to:', input);
     let response = await fetch(input, requestInit);
     clearTimeout(timeoutId);
 
-    console.log('Response status:', response.status);
+    // console.log('Response status:', response.status);
 
     if (response.status === 401 && retry) {
       console.log('Token expired, but refresh token endpoint not available. Please log in again.');
@@ -237,6 +237,36 @@ export const listingsApi = {
       body: formData,
     });
     
+    return handleResponse(response);
+  },
+    uploadHsnCsv: async (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const token = sessionStorage.getItem('access_token');
+    console.log('Upload HSN CSV - Token exists:', !!token);
+    console.log('Upload HSN CSV - API URL:', `${API_CONFIG.BASE_URL}/hsn/upload-csv`);
+    console.log('Upload HSN CSV - Token preview:', token ? `${token.substring(0, 20)}...` : 'No token');
+    console.log('Upload HSN CSV - File name:', file.name);
+    console.log('Upload HSN CSV - File size:', file.size);
+
+    if (!token) {
+      throw new Error('No access token found. Please log in again.');
+    }
+
+    const headers = {
+      'Authorization': `Bearer ${token}`,
+      // Don’t set Content-Type here, browser handles it with FormData boundary
+    };
+
+    console.log('Upload HSN CSV - Request headers:', headers);
+
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/hsn/upload-csv`, {
+      method: 'POST',
+      headers,
+      body: formData,
+    });
+
     return handleResponse(response);
   },
 

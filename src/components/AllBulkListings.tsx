@@ -15,6 +15,8 @@ import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import HelpDialog from './HelpDialog';
 import { Slider } from "@/components/ui/slider";
+import ProductDetail from './ProductDetails';
+import ProductGrid from './AmazonProductView';
 
 
 interface OptimizedListing {
@@ -91,6 +93,8 @@ const extractFileIdFromKey = (fileKey: string) => {
 };
 
 export const GetAllBulkListings = () => {
+    const [editMode, setEditMode] = useState(false);
+
     // const [file, setFile] = useState<File | null>(null);
     const [fakeProgressMap, setFakeProgressMap] = React.useState<Record<string, number>>({});
     // const [isProcessing, setIsProcessing] = useState(false);
@@ -841,240 +845,33 @@ export const GetAllBulkListings = () => {
                             </div>
                         ) : isLoadingListings ? (
                             <div className="py-8 text-center text-lg">Loading...</div>
-                        ) : editListing ? (
-                            <>
-                                <Button variant="ghost" size="sm" onClick={() => { setSelectedListing(null); setEditListing(null); setCurrentListingIndex(-1); }}>&larr; Back to Table</Button>
-                                <div className="mt-4 space-y-6 pb-32"> {/* Add padding-bottom to prevent overlap */}
-                                    {/* Title */}
-                                    <div>
-                                        <div className="flex items-center justify-between mb-1">
-                                            <label className="font-semibold text-blue-700">Product Title</label>
-                                            <span className="text-xs text-gray-500">{(editListing?.product_title || '').length}/200</span>
-                                        </div>
-                                        {editListing ? (
-                                            <ReactQuill
-                                                theme="snow"
-                                                value={editListing?.product_title || ''}
-                                                onChange={val => handleEditField('product_title', val)}
-                                                className="bg-white rounded"
-                                            />
-                                        ) : (
-                                            <div className="prose prose-base max-w-none bg-gray-50 border rounded p-2">
-                                                {renderRedHighlights(selectedListing?.product_title || '')}
-                                            </div>
-                                        )}
-                                    </div>
-                                    {/* Description */}
-                                    <div>
-                                        <div className="flex items-center justify-between mb-1">
-                                            <label className="font-semibold text-blue-700">Product Description</label>
-                                            <span className="text-xs text-gray-500">{(editListing?.product_description || '').replace(/<[^>]+>/g, '').length}/2000</span>
-                                        </div>
-                                        <ReactQuill
-                                            theme="snow"
-                                            value={editListing?.product_description || ''}
-                                            onChange={val => handleEditField('product_description', val)}
-                                            className="bg-white rounded"
-                                        />
-                                    </div>
-                                    {/* Bullets as dynamic list */}
-                                    <div>
-                                        <div className="flex items-center justify-between mb-1">
-                                            <label className="font-semibold text-blue-700">Bullet Points</label>
-                                            <span className="text-xs text-gray-500">{(editListing?.bullet_points || []).reduce((acc, bp) => acc + (bp?.length || 0), 0)}/1000</span>
-                                        </div>
-                                        <div className="space-y-4">
-                                            {(editListing?.bullet_points || []).map((bp: string, idx: number) => (
-                                                <div key={idx} className="w-full">
-                                                    {editListing ? (
-                                                        <ReactQuill
-                                                            theme="snow"
-                                                            value={bp}
-                                                            onChange={val => {
-                                                                const newBullets = [...editListing.bullet_points];
-                                                                newBullets[idx] = val;
-                                                                handleEditField('bullet_points', newBullets);
-                                                            }}
-                                                            className="bg-white rounded min-h-[48px]"
-                                                        />
-                                                    ) : (
-                                                        <div className="prose prose-base max-w-none bg-gray-50 border rounded p-2">
-                                                            {renderRedHighlights(bp)}
-                                                        </div>
-                                                    )}
-                                                    <div className="flex gap-2 mt-1">
-                                                        <Button type="button" size="icon" variant="ghost" onClick={() => {
-                                                            const newBullets = editListing.bullet_points.filter((_: any, i: number) => i !== idx);
-                                                            handleEditField('bullet_points', newBullets);
-                                                        }}><Trash2 className="h-4 w-4" /></Button>
-                                                        <Button type="button" size="icon" variant="ghost" disabled={idx === 0} onClick={() => {
-                                                            if (idx === 0) return;
-                                                            const newBullets = [...editListing.bullet_points];
-                                                            [newBullets[idx - 1], newBullets[idx]] = [newBullets[idx], newBullets[idx - 1]];
-                                                            handleEditField('bullet_points', newBullets);
-                                                        }}>&uarr;</Button>
-                                                        <Button type="button" size="icon" variant="ghost" disabled={idx === editListing.bullet_points.length - 1} onClick={() => {
-                                                            if (idx === editListing.bullet_points.length - 1) return;
-                                                            const newBullets = [...editListing.bullet_points];
-                                                            [newBullets[idx + 1], newBullets[idx]] = [newBullets[idx], newBullets[idx + 1]];
-                                                            handleEditField('bullet_points', newBullets);
-                                                        }}>&darr;</Button>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                            <Button type="button" variant="outline" size="sm" onClick={() => handleEditField('bullet_points', [...(editListing?.bullet_points || []), ''])}>+ Add Bullet</Button>
-                                        </div>
-                                    </div>
-                                    {/* Backend Search Terms */}
-                                    <div>
-                                        <label className="font-semibold text-blue-700">Backend Search Terms</label>
-                                        <textarea
-                                            className="border rounded p-2 text-base w-full resize-vertical min-h-[48px] mt-2"
-                                            value={editListing?.backend_search_terms || ''}
-                                            maxLength={1000}
-                                            onChange={e => handleEditField('backend_search_terms', e.target.value)}
-                                            placeholder="Enter backend search terms..."
-                                        />
-                                    </div>
-                                    {/* Keywords List */}
-                                    <div>
-                                        <label className="font-semibold text-blue-700">Keywords List</label>
-                                        <textarea
-                                            className="border rounded p-2 text-base w-full resize-vertical min-h-[48px] mt-2"
-                                            value={Array.isArray(editListing?.keywords_list) ? editListing.keywords_list.join(', ') : (editListing?.keywords_list || '')}
-                                            maxLength={1000}
-                                            onChange={e => {
-                                                const val = e.target.value;
-                                                handleEditField('keywords_list', val.split(',').map(s => s.trim()));
-                                            }}
-                                            placeholder="Enter keywords, separated by commas..."
-                                        />
-                                    </div>
-                                </div>
-                                {/* Sticky Save/Cancel */}
-                                <div className="fixed bottom-0 left-0 w-full bg-white border-t py-4 flex justify-between items-center z-20 px-8">
-                                    <div className="flex items-center gap-2">
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            onClick={handlePreviousListing}
-                                            disabled={currentListingIndex <= 0}
-                                            className="flex items-center gap-2"
-                                        >
-                                            <ChevronLeft className="h-4 w-4" />
-                                            Previous
-                                        </Button>
-                                        <span className="text-sm text-gray-500">
-                                            {currentListingIndex + 1} of {getFilteredListings().length}
-                                        </span>
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            onClick={handleNextListing}
-                                            disabled={currentListingIndex >= getFilteredListings().length - 1}
-                                            className="flex items-center gap-2"
-                                        >
-                                            Next
-                                            <ChevronRight className="h-4 w-4" />
-                                        </Button>
-                                    </div>
-                                    <div className="flex items-center gap-4">
-                                        <Button type="button" variant="outline" onClick={() => { setEditListing(null); setCurrentListingIndex(-1); }}>Cancel</Button>
-                                        <Button type="button" onClick={handleSaveListing} disabled={isSavingListing}>{isSavingListing ? 'Saving...' : 'Save'}</Button>
-                                    </div>
-                                </div>
-                            </>
+                        ) : selectedListing ? (
+                            <ProductDetail
+                                selectedListing={selectedListing}
+                                editListing={editListing}
+                                editMode={editMode}
+                                currentListingIndex={currentListingIndex}
+                                isSavingListing={isSavingListing}
+                                setSelectedListing={setSelectedListing}
+                                setEditListing={setEditListing}
+                                setEditMode={setEditMode}
+                                setCurrentListingIndex={setCurrentListingIndex}
+                                getFilteredListings={getFilteredListings}
+                                handlePreviousListing={handlePreviousListing}
+                                handleNextListing={handleNextListing}
+                                handleSaveListing={handleSaveListing}
+                                handleEditField={handleEditField}
+                            />
                         ) : (
-                            // Table view
-                            <div className="overflow-auto h-full">
-                                {/* Filter Toggle Button */}
-                                {/* Remove the old filter toggle button above the table */}
-                                <table className="min-w-full border-separate border-spacing-0 text-base bg-white rounded-xl shadow-xl">
-                                    <thead className="sticky top-0 z-10 bg-white">
-                                        <tr>
-                                            {listingsForFile[0] && Object.keys(listingsForFile[0])
-                                                .filter(key => !['id', '_id', 'user_id', 'userId', 'file_id', 'fileId', 'raw_csv_source', 'rawCsvSource', 'processing'].includes(key))
-                                                .map((key) => {
-                                                    return (
-                                                        <th
-                                                            key={key}
-                                                            className={`px-4 py-3 font-semibold text-left border-b bg-white ${['asin', 'sku', '_id'].includes(key) ? 'w-[120px] font-mono' : key === 'product_title' ? 'min-w-[220px] w-[300px]' : key === 'product_description' ? 'min-w-[320px] w-[400px]' : key === 'bullet_points' ? 'min-w-[320px] w-[400px]' : 'min-w-[120px]'} sticky top-0`}
-                                                        >
-                                                            <span className="inline-flex items-center gap-0.5 align-middle">
-                                                                {key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
-                                                                {key === 'restricted_keywords' && (
-                                                                    <button
-                                                                        type="button"
-                                                                        onClick={() => setShowOnlyWithRestrictedKeywords(v => !v)}
-                                                                        className={`ml-1 p-0.5 rounded flex items-center justify-center ${showOnlyWithRestrictedKeywords ? 'bg-blue-100 text-blue-600' : 'text-gray-400 hover:text-blue-500'}`}
-                                                                        title={showOnlyWithRestrictedKeywords ? 'Show All' : 'Show Only With Restricted Keywords'}
-                                                                        style={{ lineHeight: 0 }}
-                                                                    >
-                                                                        <FilterIcon size={15} style={{ verticalAlign: 'middle', display: 'inline-block' }} fill={showOnlyWithRestrictedKeywords ? '#2563eb' : 'none'} />
-                                                                    </button>
-                                                                )}
-                                                            </span>
-                                                        </th>
-                                                    );
-                                                })}
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {(showOnlyWithRestrictedKeywords
-                                            ? listingsForFile.filter(listing => Array.isArray(listing.restricted_keywords) ? listing.restricted_keywords.length > 0 && listing.restricted_keywords.some((kw: string) => kw && kw.trim() !== '') : listing.restricted_keywords && listing.restricted_keywords.trim && listing.restricted_keywords.trim() !== '')
-                                            : listingsForFile
-                                        ).map((listing, idx) => (
-                                            <tr
-                                                key={listing._id || idx}
-                                                className={`even:bg-gray-50 hover:bg-gray-100 cursor-pointer transition-colors`}
-                                                onClick={async () => {
-                                                    setIsListingDetailLoading(true);
-                                                    try {
-                                                        const data = await listingsApi.getListingById(listing._id);
-                                                        const enriched = Array.isArray(data) ? data[0] : data;
-                                                        setSelectedListing(enriched);
-                                                        setEditListing(enriched);
-                                                        const filteredListings = getFilteredListings();
-                                                        const filteredIndex = filteredListings.findIndex(l => l._id === listing._id);
-                                                        setCurrentListingIndex(filteredIndex >= 0 ? filteredIndex : idx);
-                                                    } catch (error) {
-                                                        toast({ title: 'Error', description: error.message || 'Failed to fetch listing details', variant: 'destructive' });
-                                                    } finally {
-                                                        setIsListingDetailLoading(false);
-                                                    }
-                                                }}
-                                            >
-                                                {Object.keys(listing)
-                                                    .filter(key => !['id', '_id', 'user_id', 'userId', 'file_id', 'fileId', 'raw_csv_source', 'rawCsvSource', 'processing'].includes(key))
-                                                    .map((key) => {
-                                                        const isLong = ['product_title', 'product_description', 'bullet_points'].includes(key);
-                                                        const value = listing[key];
-                                                        return (
-                                                            <td
-                                                                key={key}
-                                                                className={`px-4 py-3 align-top ${['asin', 'sku', '_id'].includes(key) ? 'font-mono text-xs' : 'text-base'} max-w-[400px] whitespace-pre-wrap`}
-                                                                style={{ verticalAlign: 'top' }}
-                                                            >
-                                                                <div
-                                                                    className={`line-clamp-3 ${isLong ? 'text-gray-900' : ''}`}
-                                                                    title={typeof value === 'string' ? value.replace(/<[^>]+>/g, '') : ''}
-                                                                >
-                                                                    {key === 'product_title' && typeof value === 'string'
-                                                                        ? renderRedHighlights(value)
-                                                                        : key === 'bullet_points' && Array.isArray(value)
-                                                                            ? value.map((bp, i) => <div key={i}>{renderRedHighlights(bp)}</div>)
-                                                                            : ['product_description'].includes(key)
-                                                                                ? <span>{typeof value === 'string' ? parse(value) : Array.isArray(value) ? value.join(', ') : String(value ?? '')}</span>
-                                                                                : value}
-                                                                </div>
-                                                            </td>
-                                                        );
-                                                    })}
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
+                            <ProductGrid
+                                listingsForFile={listingsForFile}
+                                setIsListingDetailLoading={setIsListingDetailLoading}
+                                setSelectedListing={setSelectedListing}
+                                setCurrentListingIndex={setCurrentListingIndex}
+                                getFilteredListings={getFilteredListings}
+                                listingsApi={listingsApi}
+                                toast={toast}
+                            />
                         )}
                     </div>
                 </SheetContent>
