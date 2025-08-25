@@ -243,7 +243,7 @@ const ProductGrid: React.FC<ProductGridProps> = ({
                                     <Eye className="h-3 w-3 mr-1" />
                                     View Details
                                 </Button>
-                                <Button size="sm" variant="outline" className="px-2">
+                                <Button size="sm" variant="outline" className="px-2 bg-[#ee8245]" >
                                     <Zap className="h-3 w-3" />
                                 </Button>
                             </div>

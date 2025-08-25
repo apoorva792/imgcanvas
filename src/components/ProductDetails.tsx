@@ -220,7 +220,7 @@ const ProductDetail: React.FC = () => {
                     <button
                         onClick={handleEnrich}
                         disabled={enrichLoading}
-                        className="flex items-center gap-2 px-4 py-2 bg-yellow-400 text-white rounded-lg hover:bg-yellow-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex items-center gap-2 px-4 py-2 bg-[#ee8243] text-white rounded-lg hover:bg-yellow-500 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <Star className="h-4 w-4" />
                         {enrichLoading ? "Enhancing..." : "Enhance"}
@@ -490,7 +490,7 @@ const ProductDetail: React.FC = () => {
                                 <Calculator className="w-5 h-5 text-gray-700" />
                                 Pricing Strategy
                             </h2>
-                            <div className="bg-yellow-400 text-white font-medium text-center py-6 rounded-xl mb-4 shadow">
+                            <div className="bg-[#ee8243] text-white font-medium text-center py-6 rounded-xl mb-4 shadow">
                                 <div className="text-lg">Coming Soon</div>
                                 <div className="text-sm font-normal">AI-Powered Pricing Calculator</div>
                             </div>

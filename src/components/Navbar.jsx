@@ -14,16 +14,16 @@ import {
 import { useNavigate } from 'react-router-dom';
 
 const Navbar = () => {
-const { user, logout } = useAuth();
-const navigate= useNavigate()
+  const { user, logout } = useAuth();
+  const navigate = useNavigate()
 
   return (
-    <header className="bg-white border-b border-gray-200 px-6 py-4">
+    <header className="bg-[white] border-b border-gray-200 px-6 py-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-4">
           <img src="/alister-logo.png" alt="aLister Logo" className="h-10 w-auto" />
         </div>
-        
+
         <div className="flex items-center space-x-4">
           {/* <Button variant="ghost" size="sm">
             <Bell className="h-4 w-4" />
@@ -31,17 +31,17 @@ const navigate= useNavigate()
           <Button variant="ghost" size="sm">
             <Settings className="h-4 w-4" />
           </Button> */}
-          {!user&&            
-          <TrackedButton
-      trackingName="signup_start_free_trial"
-      trackingContext={{ location: 'HeroSection' }}
-      onClick={() => navigate('/login')}
-      className="bg-gradient-to-r from-orange-500 to-yellow-400 text-white px-6 py-2 rounded-lg hover:from-orange-600 hover:to-yellow-500 transition-all duration-200 shadow-md hover:shadow-lg"
-    >
-      SignUp/Start Free Trial
-    </TrackedButton>
-    }
-          
+          {!user &&
+            <TrackedButton
+              trackingName="signup_start_free_trial"
+              trackingContext={{ location: 'HeroSection' }}
+              onClick={() => navigate('/login')}
+              className="bg-gradient-to-r from-orange-500 to-yellow-400 text-white px-6 py-2 rounded-lg hover:from-orange-600 hover:to-yellow-500 transition-all duration-200 shadow-md hover:shadow-lg"
+            >
+              SignUp/Start Free Trial
+            </TrackedButton>
+          }
+
           {/* <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className="flex items-center space-x-2">

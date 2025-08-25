@@ -206,7 +206,7 @@ export const ProductManagementUI = () => {
                         <button
                             key={p}
                             onClick={() => setPage(p)}
-                            className={`px-3 py-1 rounded ${page === p ? 'bg-yellow-400 text-white' : 'bg-white border border-gray-300 hover:bg-gray-100'}`}
+                            className={`px-3 py-1 rounded ${page === p ? 'bg-[#ee8243] text-white' : 'bg-white border border-gray-300 hover:bg-gray-100'}`}
                         >
                             {p}
                         </button>
@@ -247,7 +247,7 @@ export const ProductManagementUI = () => {
                         <p className="text-gray-600 mt-1">View and manage all your product listings</p>
                     </div>
                     <div className="flex items-center gap-3">
-                        <button className="flex items-center gap-2 px-4 py-2 border bg-yellow-400 text-white rounded-lg hover:bg-yellow-500" onClick={() => { navigate("/app/enhance") }}>
+                        <button className="flex items-center gap-2 px-4 py-2 border bg-[#ee8243] text-white rounded-lg hover:bg-[#ee8243]" onClick={() => { navigate("/app/enhance") }}>
                             <Upload className="h-4 w-4" />
                             Upload CSV
                         </button>
@@ -333,13 +333,13 @@ export const ProductManagementUI = () => {
                             <div className="flex border border-gray-300 rounded-lg overflow-hidden shadow-sm">
                                 <button
                                     onClick={() => setViewMode('grid')}
-                                    className={`p-2 flex items-center justify-center transition ${viewMode === 'grid' ? 'bg-yellow-400 text-white' : 'bg-white hover:bg-gray-50'}`}
+                                    className={`p-2 flex items-center justify-center transition ${viewMode === 'grid' ? 'bg-[#ee8243] text-white' : 'bg-white hover:bg-gray-50'}`}
                                 >
                                     <Grid3X3 className="h-5 w-5" />
                                 </button>
                                 <button
                                     onClick={() => setViewMode('list')}
-                                    className={`p-2 flex items-center justify-center transition ${viewMode === 'list' ? 'bg-yellow-400 text-white' : 'bg-white hover:bg-gray-50'}`}
+                                    className={`p-2 flex items-center justify-center transition ${viewMode === 'list' ? 'bg-[#ee8243] text-white' : 'bg-white hover:bg-gray-50'}`}
                                 >
                                     <List className="h-5 w-5" />
                                 </button>
@@ -357,13 +357,13 @@ export const ProductManagementUI = () => {
 
                             {/* Action Buttons */}
                             <div className="flex flex-wrap gap-2">
-                                <button className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 shadow-sm transition">
+                                <button className="px-4 py-2 bg-[#ee8243] text-white rounded-lg hover:bg-[#ee8243] shadow-sm transition">
                                     Get HSN Codes
                                 </button>
                                 <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 shadow-sm transition">
                                     Get Keywords
                                 </button>
-                                <button className="flex items-center gap-2 px-4 py-2 bg-yellow-400 text-white rounded-lg hover:bg-yellow-500">
+                                <button className="flex items-center gap-2 px-4 py-2 bg-[#ee8243] text-white rounded-lg hover:bg-[#ee8243]">
                                     <Star className="h-4 w-4" />
                                     Enhance Selected
                                 </button>
@@ -374,7 +374,7 @@ export const ProductManagementUI = () => {
                     {/* Loading State */}
                     {loading && (
                         <div className="flex justify-center items-center py-10">
-                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-yellow-400"></div>
+                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#ee8243]"></div>
                             <span className="ml-3 text-gray-600">Loading products...</span>
                         </div>
                     )}
@@ -432,7 +432,7 @@ export const ProductManagementUI = () => {
                                                         {/* <button className="p-2 hover:bg-gray-100 rounded border border-gray-200">
                                                             <Edit className="h-5 w-5 text-gray-400" />
                                                         </button> */}
-                                                        <button className="p-2 bg-yellow-400 text-white rounded hover:bg-yellow-500 border border-gray-200">
+                                                        <button className="p-2 bg-[#ee8243] text-white rounded hover:bg-[#ee8243] border border-gray-200">
                                                             <Star className="h-5 w-5 " />
                                                         </button>
                                                     </div>
@@ -488,7 +488,7 @@ export const ProductManagementUI = () => {
                                                         {/* <button className="p-2 hover:bg-gray-100 rounded border border-gray-200">
                                                             <Edit className="h-5 w-5 text-gray-400" />
                                                         </button> */}
-                                                        <button className="p-2 bg-yellow-400 text-white rounded hover:bg-yellow-500 border border-gray-200">
+                                                        <button className="p-2 bg-[#ee8243] text-white rounded hover:bg-yellow-500 border border-gray-200">
                                                             <Star className="h-5 w-5 " />
                                                         </button>
                                                     </div>

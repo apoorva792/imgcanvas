@@ -38,7 +38,7 @@ const BulkKeywordOptimization = () => {
     const [isLoadingKeywords, setIsLoadingKeywords] = useState(false);
     const [visibleCount, setVisibleCount] = useState(10);
     const [visibleCsvCount, setVisibleCsvCount] = useState(5);
-    
+
     // New state for modal/sheet functionality
     const [viewKeywordsModal, setViewKeywordsModal] = useState<{ open: boolean; filename: string | null }>({ open: false, filename: null });
     const [selectedListing, setSelectedListing] = useState<KeywordListing | null>(null);
@@ -91,7 +91,7 @@ const BulkKeywordOptimization = () => {
             const statusMap: Record<string, { status: string }> = {};
             for (const src of sources.sources) {
                 const status = await listingsApi.getFileStatus(src.filename, src.file_id);
-                console.log(`${src.file_id}:`+status.status)
+                console.log(`${src.file_id}:` + status.status)
                 statusMap[src.file_id] = status;
             }
             setFileProgress(statusMap);
@@ -148,7 +148,7 @@ const BulkKeywordOptimization = () => {
         try {
             await listingsApi.updateListing(editListing._id, editListing);
             toast({ title: 'Saved', description: 'Listing updated successfully.' });
-            
+
             // Update the listings in the table
             setKeywordsData((prev) => prev.map(l => l._id === editListing._id ? editListing : l));
             setSelectedListing(editListing);
@@ -164,15 +164,15 @@ const BulkKeywordOptimization = () => {
     // Navigate to next listing
     const handleNextListing = async () => {
         if (currentListingIndex < 0 || currentListingIndex >= keywordsData.length - 1) return;
-        
+
         const nextIndex = currentListingIndex + 1;
         const nextListing = keywordsData[nextIndex];
-        
+
         setIsNavigating(true);
         try {
             // Fetch fresh data for the next listing
             const freshData = await listingsApi.getListingById(nextListing._id);
-            
+
             // Normalize the fresh data
             const normalizedListing = {
                 ...freshData,
@@ -182,13 +182,13 @@ const BulkKeywordOptimization = () => {
                 backend_search_terms: freshData.backend_search_terms || '',
                 bullet_points: Array.isArray(freshData.bullet_points) ? freshData.bullet_points : [],
             };
-            
+
             setSelectedListing(normalizedListing);
             setEditListing(normalizedListing);
             setCurrentListingIndex(nextIndex);
-            
+
             // Update the listing in the cached array with fresh data
-            setKeywordsData(prev => 
+            setKeywordsData(prev =>
                 prev.map(l => l._id === nextListing._id ? normalizedListing : l)
             );
         } catch (error) {
@@ -205,15 +205,15 @@ const BulkKeywordOptimization = () => {
     // Navigate to previous listing
     const handlePreviousListing = async () => {
         if (currentListingIndex <= 0) return;
-        
+
         const prevIndex = currentListingIndex - 1;
         const prevListing = keywordsData[prevIndex];
-        
+
         setIsNavigating(true);
         try {
             // Fetch fresh data for the previous listing
             const freshData = await listingsApi.getListingById(prevListing._id);
-            
+
             // Normalize the fresh data
             const normalizedListing = {
                 ...freshData,
@@ -223,13 +223,13 @@ const BulkKeywordOptimization = () => {
                 backend_search_terms: freshData.backend_search_terms || '',
                 bullet_points: Array.isArray(freshData.bullet_points) ? freshData.bullet_points : [],
             };
-            
+
             setSelectedListing(normalizedListing);
             setEditListing(normalizedListing);
             setCurrentListingIndex(prevIndex);
-            
+
             // Update the listing in the cached array with fresh data
-            setKeywordsData(prev => 
+            setKeywordsData(prev =>
                 prev.map(l => l._id === prevListing._id ? normalizedListing : l)
             );
         } catch (error) {
@@ -254,7 +254,7 @@ const BulkKeywordOptimization = () => {
                 });
                 return;
             }
-            
+
             // Create CSV with only the fields we want
             const csvContent = [
                 ['ASIN', 'SKU', 'Product Title', 'Keywords List', 'Backend Search Terms'].join(','),
@@ -266,7 +266,7 @@ const BulkKeywordOptimization = () => {
                     `"${(listing.backend_search_terms || '').replace(/"/g, '""')}"`
                 ].join(','))
             ].join('\n');
-            
+
             // Create and download the CSV
             const blob = new Blob([csvContent], { type: 'text/csv' });
             const url = window.URL.createObjectURL(blob);
@@ -275,7 +275,7 @@ const BulkKeywordOptimization = () => {
             a.download = `keywords-only-${filename}`;
             a.click();
             window.URL.revokeObjectURL(url);
-            
+
             toast({
                 title: 'Download complete',
                 description: `Keywords-only data from ${filename} has been downloaded.`,
@@ -392,14 +392,14 @@ const BulkKeywordOptimization = () => {
                                             </p>
                                         </div>
                                         <div className="flex gap-2">
-                                                                                         <Button
-                                                 size="sm"
-                                                 variant="default"
-                                                 disabled={!isComplete}
-                                                 onClick={() => openViewKeywords(src.filename, src.file_id)}
-                                             >
-                                                 View Keywords
-                                             </Button>
+                                            <Button
+                                                size="sm"
+                                                variant="default"
+                                                disabled={!isComplete}
+                                                onClick={() => openViewKeywords(src.filename, src.file_id)}
+                                            >
+                                                View Keywords
+                                            </Button>
                                             <Button
                                                 size="sm"
                                                 variant="outline"
@@ -428,16 +428,16 @@ const BulkKeywordOptimization = () => {
                 </CardContent>
             </Card>
 
-                        {/* Keywords Modal/Sheet */}
+            {/* Keywords Modal/Sheet */}
             {viewKeywordsModal.open && (
                 <div className="fixed inset-0 z-50 bg-white">
                     <div className="flex flex-col h-full w-full">
                         {/* Header */}
                         <div className="flex items-center justify-between bg-white px-8 py-6 border-b shadow-sm flex-shrink-0">
                             <div className="font-bold text-2xl text-gray-900">Keywords for {viewKeywordsModal.filename}</div>
-                            <Button 
-                                variant="ghost" 
-                                size="lg" 
+                            <Button
+                                variant="ghost"
+                                size="lg"
                                 className="text-lg hover:bg-gray-100"
                                 onClick={() => setViewKeywordsModal({ open: false, filename: null })}
                             >
@@ -445,20 +445,20 @@ const BulkKeywordOptimization = () => {
                             </Button>
                         </div>
 
-                                                 {/* Content */}
-                         <div className="flex-1 flex flex-col bg-gray-50 min-h-0">
-                             {isLoadingKeywords ? (
-                                 <div className="flex items-center justify-center py-16">
-                                     <div className="text-center">
-                                         <Loader2 className="h-12 w-12 animate-spin text-secondary mx-auto mb-4" />
-                                         <p className="text-lg text-gray-600">Loading keywords...</p>
-                                     </div>
-                                 </div>
-                             ) : editListing ? (
-                                 // Edit mode
-                                 <div className="flex flex-col h-full">
-                                     <div className="flex-1 overflow-y-auto">
-                                         <div className="max-w-4xl mx-auto p-8 space-y-6">
+                        {/* Content */}
+                        <div className="flex-1 flex flex-col bg-gray-50 min-h-0">
+                            {isLoadingKeywords ? (
+                                <div className="flex items-center justify-center py-16">
+                                    <div className="text-center">
+                                        <Loader2 className="h-12 w-12 animate-spin text-secondary mx-auto mb-4" />
+                                        <p className="text-lg text-gray-600">Loading keywords...</p>
+                                    </div>
+                                </div>
+                            ) : editListing ? (
+                                // Edit mode
+                                <div className="flex flex-col h-full">
+                                    <div className="flex-1 overflow-y-auto">
+                                        <div className="max-w-4xl mx-auto p-8 space-y-6">
                                             {/* Basic Info */}
                                             <div className="bg-white rounded-lg p-6 shadow-sm border">
                                                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Basic Information</h3>
@@ -523,23 +523,23 @@ const BulkKeywordOptimization = () => {
                                                                     const newKeywords = editListing.keywords_list?.filter((_, i) => i !== index) || [];
                                                                     handleEditField('keywords_list', newKeywords);
                                                                 }}
-                                                                className="h-11 px-4 hover:bg-red-50 hover:text-red-600 hover:border-red-300"
+                                                                className="h-11 px-4 bg-[#ee8245]"
                                                             >
                                                                 <Trash2 className="h-4 w-4" />
                                                             </Button>
                                                         </div>
                                                     ))}
-                                                                                                         <Button
-                                                         type="button"
-                                                         variant="outline"
-                                                         onClick={() => {
-                                                             const newKeywords = [...(editListing.keywords_list || []), ''];
-                                                             handleEditField('keywords_list', newKeywords);
-                                                         }}
-                                                         className="w-full h-11 border-dashed border-2 hover:border-secondary hover:bg-secondary/10 text-secondary"
-                                                     >
-                                                         + Add New Keyword
-                                                     </Button>
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        onClick={() => {
+                                                            const newKeywords = [...(editListing.keywords_list || []), ''];
+                                                            handleEditField('keywords_list', newKeywords);
+                                                        }}
+                                                        className="w-full h-11 border-dashed border-2 hover:border-secondary hover:bg-secondary/10 text-secondary"
+                                                    >
+                                                        + Add New Keyword
+                                                    </Button>
                                                 </div>
                                             </div>
 
@@ -564,9 +564,9 @@ const BulkKeywordOptimization = () => {
                                             <Button
                                                 type="button"
                                                 variant="outline"
-                                                onClick={() => { 
-                                                    setEditListing(null); 
-                                                    setCurrentListingIndex(-1); 
+                                                onClick={() => {
+                                                    setEditListing(null);
+                                                    setCurrentListingIndex(-1);
                                                 }}
                                                 className="flex items-center gap-2 h-12 px-6"
                                             >
@@ -598,14 +598,14 @@ const BulkKeywordOptimization = () => {
                                             </Button>
                                         </div>
                                         <div className="flex items-center gap-4">
-                                                                                         <Button 
-                                                 type="button" 
-                                                 onClick={handleSaveListing} 
-                                                 disabled={isSavingListing}
-                                                 className="h-12 px-8 bg-secondary hover:bg-secondary/80 text-white font-semibold"
-                                             >
-                                                 {isSavingListing ? 'Saving...' : 'Save Changes'}
-                                             </Button>
+                                            <Button
+                                                type="button"
+                                                onClick={handleSaveListing}
+                                                disabled={isSavingListing}
+                                                className="h-12 px-8 bg-secondary hover:bg-secondary/80 text-white font-semibold"
+                                            >
+                                                {isSavingListing ? 'Saving...' : 'Save Changes'}
+                                            </Button>
                                         </div>
                                     </div>
                                 </div>

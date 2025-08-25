@@ -146,7 +146,7 @@ export const BusinessReports = () => {
   }, [modalPage]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 p-10">
       <div>
         <h2 className="text-3xl font-bold text-gray-900">Business Reports</h2>
         <p className="text-gray-600 mt-2">Upload and manage your Amazon Business Report snapshots for performance tracking.</p>
@@ -198,12 +198,12 @@ export const BusinessReports = () => {
         <CardContent>
           {/* Available Report Dates Styled Like Reports */}
           {availableDates.length > 0 && (
-            <div className="space-y-4 mb-8">
+            <div className="space-y-4 mb-8 ">
               {availableDates.map(date => (
                 <div key={date} className="border rounded-lg p-4 hover:bg-gray-50 transition-colors flex items-center justify-between">
                   <div className="flex items-center space-x-4">
-                    <div className="h-10 w-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                      <FileText className="h-5 w-5 text-blue-600" />
+                    <div className="h-10 w-10 bg-[#fff4e5] rounded-lg flex items-center justify-center">
+                      <FileText className="h-5 w-5 text-[#ee8243]" />
                     </div>
                     <div>
                       <h4 className="font-medium text-gray-900">{new Date(date).toLocaleDateString()}</h4>
@@ -246,7 +246,7 @@ export const BusinessReports = () => {
               {modalLoading ? (
                 <div className="text-gray-500 p-8">Loading report data...</div>
               ) : modalError ? (
-                <div className="text-red-500 p-8">{modalError}</div>
+                <div className="text-[#ee8243] p-8">{modalError}</div>
               ) : modalData.length === 0 ? (
                 <div className="text-gray-500 py-8 text-center">No report data available for this date.</div>
               ) : (
@@ -272,7 +272,7 @@ export const BusinessReports = () => {
                               <td className="text-base px-4 py-2 border-b">{data.total_order_items}</td>
                               <td className="text-base px-4 py-2 border-b">${data.ordered_product_sales?.toLocaleString?.() ?? data.ordered_product_sales}</td>
                               <td className="text-base px-4 py-2 border-b">
-                                <Badge 
+                                <Badge
                                   variant={(data.unit_session_percentage * 100) >= 3.5 ? "default" : "secondary"}
                                   className="px-3"
                                 >
@@ -302,7 +302,7 @@ export const BusinessReports = () => {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-4">
                     <div className="h-10 w-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                      <FileText className="h-5 w-5 text-blue-600" />
+                      <FileText className="h-5 w-5 text-[#ee8243]" />
                     </div>
                     <div>
                       <h4 className="font-medium text-gray-900">{report.filename}</h4>
@@ -318,14 +318,14 @@ export const BusinessReports = () => {
                       </div>
                     </div>
                   </div>
-                  <Button 
-                    variant="outline" 
+                  <Button
+                    variant="outline"
                     onClick={() => setSelectedReport(selectedReport?.id === report.id ? null : report)}
                   >
                     {selectedReport?.id === report.id ? 'Hide Details' : 'View Details'}
                   </Button>
                 </div>
-                
+
                 {selectedReport?.id === report.id && (
                   <div className="mt-6 pt-4 border-t">
                     <h5 className="font-medium mb-3">Report Data</h5>
@@ -348,7 +348,7 @@ export const BusinessReports = () => {
                               <TableCell>{data.total_order_items}</TableCell>
                               <TableCell>${data.ordered_product_sales?.toLocaleString?.() ?? data.ordered_product_sales}</TableCell>
                               <TableCell>
-                                <Badge 
+                                <Badge
                                   variant={(data.unit_session_percentage * 100) >= 3.5 ? "default" : "secondary"}
                                   className="px-3"
                                 >

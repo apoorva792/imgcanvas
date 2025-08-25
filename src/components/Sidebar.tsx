@@ -181,7 +181,7 @@ export const Sidebar: React.FC = () => {
                       cn(
                         "flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors",
                         isActive
-                          ? "bg-purple-50 text-purple-700 border-r-2 border-purple-700"
+                          ? "bg-[#fff4e5] text-[#ee8243] border-r-2 border-[#ee8243]"
                           : "text-gray-700 hover:bg-gray-50 hover:text-gray-900"
                       )
                     }

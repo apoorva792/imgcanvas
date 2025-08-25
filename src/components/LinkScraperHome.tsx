@@ -297,7 +297,7 @@ const LinkScraperForHome: React.FC = () => {
             <Card className="w-full max-w-4xl mx-auto mb-8 bg-white">
                 <CardHeader className="text-center">
                     <div className="flex items-center justify-center gap-3 mb-2">
-                        <LinkIcon className="w-6 h-6 text-orange-500" />
+                        <LinkIcon className="w-6 h-6 text-[#ee8243]" />
                         <CardTitle className="text-xl font-semibold">
                             Amazon Listing Analyzer
                         </CardTitle>
@@ -314,7 +314,7 @@ const LinkScraperForHome: React.FC = () => {
           </div> */}
 
                     <div className="flex items-center bg-muted/50 rounded-full shadow-sm border border-border  transition-all duration-200 overflow-hidden">
-                        <span className="pl-4 text-orange-500">
+                        <span className="pl-4 text-[#ee8243]">
                             <LinkIcon className="w-5 h-5" />
                         </span>
                         <Input
@@ -333,11 +333,11 @@ const LinkScraperForHome: React.FC = () => {
                             }}
                             onClick={handleFetch}
                             disabled={loading || !url}
-                            className="h-full bg-secondary text-primary-foreground px-6 py-3 font-medium hover:bg-primary/90 disabled:opacity-50 transition-colors"
+                            className="h-full bg-[#ee8243] text-primary-foreground px-6 py-3 font-medium hover:bg-primary/90 disabled:opacity-50 transition-colors"
                         >
                             {loading ? (
                                 <div className="flex items-center gap-2">
-                                    <div className="w-4 h-4 border-2 border-primary-foreground border-t-transparent rounded-full animate-spin"></div>
+                                    <div className="w-4 h-4 border-2 bg-[#ee8243] border-t-transparent rounded-full animate-spin"></div>
                                     Analyzing...
                                 </div>
                             ) : (
@@ -368,7 +368,7 @@ const LinkScraperForHome: React.FC = () => {
                     <div className="grid sm:grid-cols-3 gap-6 mt-8 text-center">
                         <div className="flex flex-col items-center">
                             <div className="bg-primary/10 p-3 rounded-full mb-3">
-                                <LinkIcon className="w-6 h-6 text-orange-500" />
+                                <LinkIcon className="w-6 h-6 text-[#ee8243]" />
                             </div>
                             <h3 className="font-medium text-foreground">Step 1: Paste Link</h3>
                             <p className="text-sm text-muted-foreground">
@@ -378,7 +378,7 @@ const LinkScraperForHome: React.FC = () => {
 
                         <div className="flex flex-col items-center">
                             <div className="bg-primary/10 p-3 rounded-full mb-3">
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-[#ee8243]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7l6 6-6 6M21 7l-6 6 6 6" />
                                 </svg>
                             </div>
@@ -390,7 +390,7 @@ const LinkScraperForHome: React.FC = () => {
 
                         <div className="flex flex-col items-center">
                             <div className="bg-primary/10 p-3 rounded-full mb-3">
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-[#ee8243]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                                 </svg>
                             </div>

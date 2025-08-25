@@ -25,7 +25,7 @@ export const OptimizeListings = () => {
 
       <Tabs defaultValue="bulk" className="space-y-6 ">
         <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="bulk" className="flex items-center space-x-2">
+          <TabsTrigger value="bulk" className="flex items-center space-x-2 ">
             <Upload className="h-4 w-4" />
             <span>Bulk CSV Upload</span>
           </TabsTrigger>

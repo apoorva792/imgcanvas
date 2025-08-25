@@ -509,7 +509,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
             </div>
             <Button variant="secondary"
               size="sm"
-              className="flex items-center space-x-4 px-5"
+              className="flex items-center space-x-4 px-5 bg-[#ee8245] hover:bg-[#ee8245] text-white"
               onClick={() => setShowHelp(true)}>
               Need Help ?
             </Button>
@@ -538,7 +538,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                 <Button
                   onClick={() => setShowFeatureDialog(true)}
                   size="lg"
-                  className="flex items-center space-x-2"
+                  className="flex items-center space-x-2 bg-[#ee8245] hover:bg-[#ee8245]"
                 >
                   <Upload className="h-5 w-5" />
                   <span>Choose Feature</span>
@@ -693,7 +693,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-medium">Your Uploaded Files</h3>
-                <Button onClick={downloadAllCsv} className="flex items-center space-x-2">
+                <Button onClick={downloadAllCsv} className="flex items-center space-x-2 ">
                   <Download className="h-4 w-4" />
                   <span>Download All Enriched</span>
                 </Button>
@@ -743,9 +743,9 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                         </Button>
                         <Button
                           onClick={() => openViewListings(source)}
-                          variant="secondary"
+
                           size="sm"
-                          className="flex items-center space-x-2"
+                          className="flex items-center space-x-2 "
                           disabled={!isComplete}
                         >
                           <FileText className="h-4 w-4" />

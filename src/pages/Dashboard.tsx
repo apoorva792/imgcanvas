@@ -30,10 +30,10 @@ export const Dashboard = () => {
                 <div>
                   <p className="text-sm font-medium text-gray-600">{stat.name}</p>
                   <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
-                  <p className="text-sm text-green-600">{stat.change} from last month</p>
+                  <p className="text-sm text-[#ee8243]">{stat.change} from last month</p>
                 </div>
-                <div className="h-12 w-12 bg-blue-50 rounded-lg flex items-center justify-center">
-                  <stat.icon className="h-6 w-6 text-blue-600" />
+                <div className="h-12 w-12 bg-[#fff4e5] rounded-lg flex items-center justify-center">
+                  <stat.icon className="h-6 w-6 text-[#ee8243]" />
                 </div>
               </div>
             </CardContent>
@@ -46,7 +46,7 @@ export const Dashboard = () => {
         <Card className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate('/app/optimize')}>
           <CardHeader>
             <CardTitle className="flex items-center">
-              <Zap className="mr-2 h-5 w-5 text-blue-600" />
+              <Zap className="mr-2 h-5 w-5 text-[#ee8243]" />
               Optimize New Listings
             </CardTitle>
             <CardDescription>
@@ -61,7 +61,7 @@ export const Dashboard = () => {
         <Card className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate('/app/reports')}>
           <CardHeader>
             <CardTitle className="flex items-center">
-              <Upload className="mr-2 h-5 w-5 text-green-600" />
+              <Upload className="mr-2 h-5 w-5 text-[#ee8243]" />
               Upload Business Report
             </CardTitle>
             <CardDescription>
@@ -76,7 +76,7 @@ export const Dashboard = () => {
         <Card className="hover:shadow-md transition-shadow cursor-pointer" onClick={() => navigate('/app/compare')}>
           <CardHeader>
             <CardTitle className="flex items-center">
-              <BarChart3 className="mr-2 h-5 w-5 text-purple-600" />
+              <BarChart3 className="mr-2 h-5 w-5 text-[#ee8243]" />
               Compare Performance
             </CardTitle>
             <CardDescription>
