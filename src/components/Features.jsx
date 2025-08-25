@@ -31,7 +31,7 @@ export default function Features() {
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 animate-fade-in-up">
             Still not convinced?
             <br />
-            <span className="bg-gradient-to-r from-orange-500 to-yellow-400 bg-clip-text text-transparent animate-gradient">
+            <span className="text-[#ee8245] bg-clip-text  animate-gradient">
               Here's more you can do.
             </span>
           </h1>
@@ -47,7 +47,7 @@ export default function Features() {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center space-x-2 px-6 py-3 rounded-xl font-medium transition-all duration-300 transform hover:scale-105 hover:-translate-y-1 ${activeTab === tab.id
-                  ? 'bg-gradient-to-r from-orange-500 to-yellow-400 text-white shadow-lg shadow-orange-200 animate-pulse-slow'
+                  ? 'bg-[#ee8245] text-white shadow-lg shadow-orange-200 animate-pulse-slow'
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200 hover:shadow-md'
                   }`}
                 style={{
@@ -64,16 +64,16 @@ export default function Features() {
 
         {/* Content Sections */}
         {activeTab === 'listing' && (
-          <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-3xl p-8 mb-8 animate-slide-in-up">
-            <h2 className="text-3xl font-bold text-purple-600 mb-8 animate-fade-in">Product Listing Management</h2>
+          <div className="bg-[#fff4e5] rounded-3xl p-8 mb-8 animate-slide-in-up">
+            <h2 className="text-3xl font-bold text-[#ee8245] mb-8 animate-fade-in">Product Listing Management</h2>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               {/* Bulk CSV Upload */}
-              <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:scale-105 hover:-translate-y-2 animate-slide-in-left group">
+              <div className="bg-white rounded-2xl  border border-black p-6 shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:scale-105 hover:-translate-y-2 animate-slide-in-left group">
                 <div className="flex items-center space-x-3 mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-r from-green-400 to-green-600 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110">
+                  <div className="w-12 h-12 bg-[#ee8245] rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110">
                     <Upload className="w-6 h-6 text-white animate-bounce-slow" />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 group-hover:text-green-600 transition-colors duration-300">100+ Products In. Optimized Listings Out.</h3>
+                  <h3 className="text-xl font-bold text-gray-900 group-hover:text-[#ee8245] transition-colors duration-300">100+ Products In. Optimized Listings Out.</h3>
                 </div>
                 <p className="text-gray-600 mb-6 transition-colors duration-300 group-hover:text-gray-700">
                   Upload a CSV with basic product info.
@@ -94,12 +94,12 @@ export default function Features() {
               </div>
 
               {/* Manual Entry */}
-              <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:scale-105 hover:-translate-y-2 animate-slide-in-right group">
+              <div className="bg-white rounded-2xl  border border-black p-6 shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:scale-105 hover:-translate-y-2 animate-slide-in-right group">
                 <div className="flex items-center space-x-3 mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-r from-blue-400 to-blue-600 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110">
+                  <div className="w-12 h-12 bg-[#ee8245] rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110">
                     <Edit3 className="w-6 h-6 text-white animate-bounce-slow" />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 group-hover:text-blue-600 transition-colors duration-300">Have a Product? We'll Write the Perfect Listing.</h3>
+                  <h3 className="text-xl font-bold text-gray-900 group-hover:text-[#ee8245] transition-colors duration-300">Have a Product? We'll Write the Perfect Listing.</h3>
                 </div>
                 <p className="text-gray-600 mb-6 transition-colors duration-300 group-hover:text-gray-700">
                   Just give us the basics — product info, an image link — and let the AI craft it all.
@@ -122,19 +122,19 @@ export default function Features() {
         )}
 
         {activeTab === 'upload' && (
-          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-3xl p-8 mb-8 animate-slide-in-up">
-            <h2 className="text-3xl font-bold text-blue-600 mb-8 animate-fade-in">Upload New Report</h2>
+          <div className="bg-[#fff4e5] rounded-3xl p-8 mb-8 animate-slide-in-up">
+            <h2 className="text-3xl font-bold text-[#ee8245] mb-8 animate-fade-in">Upload New Report</h2>
             <p className="text-lg text-gray-600 mb-8 animate-fade-in-up delay-200">
               Upload your Amazon Business Report CSV to create a new performance snapshot
             </p>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               {/* CSV Upload Interface */}
-              <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:scale-105 hover:-translate-y-2 animate-slide-in-left group">
+              <div className="bg-white rounded-2xl  border border-black p-6 shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:scale-105 hover:-translate-y-2 animate-slide-in-left group">
                 <div className="flex items-center space-x-3 mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-r from-orange-400 to-orange-600 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110">
+                  <div className="w-12 h-12 bg-[#ee8245] rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110">
                     <FileText className="w-6 h-6 text-white animate-bounce-slow" />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 group-hover:text-orange-600 transition-colors duration-300">Business Report Upload</h3>
+                  <h3 className="text-xl font-bold text-gray-900 group-hover:text-[#ee8245] transition-colors duration-300">Business Report Upload</h3>
                 </div>
                 <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-orange-400 transition-all duration-300 group-hover:bg-orange-50">
                   <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4 group-hover:text-orange-400 transition-colors duration-300 animate-float" />
@@ -144,12 +144,12 @@ export default function Features() {
               </div>
 
               {/* Report Analytics */}
-              <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:scale-105 hover:-translate-y-2 animate-slide-in-right group">
+              <div className="bg-white rounded-2xl p-6  border border-black shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:scale-105 hover:-translate-y-2 animate-slide-in-right group">
                 <div className="flex items-center space-x-3 mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-r from-purple-400 to-purple-600 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110">
+                  <div className="w-12 h-12 bg-[#ee8245] rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110">
                     <BarChart3 className="w-6 h-6 text-white animate-bounce-slow" />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 group-hover:text-purple-600 transition-colors duration-300">Business Report Comparison</h3>
+                  <h3 className="text-xl font-bold text-gray-900 group-hover:text-[#ee8245] transition-colors duration-300">Business Report Comparison</h3>
                 </div>
                 <p className="text-gray-600 mb-6 transition-colors duration-300 group-hover:text-gray-700">
                   See What Changed. And Why It Matters.
@@ -227,19 +227,19 @@ export default function Features() {
         )}
 
         {activeTab === 'scraper' && (
-          <div className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-3xl p-8 mb-8 animate-slide-in-up">
-            <h2 className="text-3xl font-bold text-indigo-600 mb-8 animate-fade-in">Listing Analyzer</h2>
+          <div className="bg-[#fff4e5] rounded-3xl p-8 mb-8 animate-slide-in-up">
+            <h2 className="text-3xl font-bold text-[#ee8245] mb-8 animate-fade-in">Listing Analyzer</h2>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               {/* Product Research */}
               <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:scale-105 hover:-translate-y-2 animate-slide-in-left group">
                 <div className="flex items-center space-x-3 mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-r from-cyan-400 to-cyan-600 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110">
+                  <div className="w-12 h-12 bg-[#ee8245] rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110">
                     <Search className="w-6 h-6 text-white animate-bounce-slow" />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 group-hover:text-cyan-600 transition-colors duration-300">Ready to List Smarter?</h3>
+                  <h3 className="text-xl font-bold text-gray-900 group-hover:text-[#ee8245] transition-colors duration-300">Ready to List Smarter?</h3>
                 </div>
                 <p className="text-gray-600 mb-6 transition-colors duration-300 group-hover:text-gray-700">
-                 Paste Any Amazon URL. Get an Instant Listing Score.
+                  Paste Any Amazon URL. Get an Instant Listing Score.
                   See exactly what’s holding back your listing — and how to fix it.
                 </p>
                 <div className="flex w-full flex-wrap justify-between">
@@ -253,7 +253,7 @@ export default function Features() {
                       <span>{feature}</span>
                     </div>
                   ))} */}
-                  <button className="group bg-orange-500 hover:bg-orange-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-orange-500/25 text-sm sm:text-base" onClick={() => { navigate("/app") }}>
+                  <button className="group bg-[#ee8245] hover:bg-[#ef8545] text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-orange-500/25 text-sm sm:text-base" onClick={() => { navigate("/app") }}>
                     Analyze Listing Score
                     <ArrowRight className="inline-block ml-2 w-4 sm:w-5 h-4 sm:h-5 group-hover:translate-x-1 transition-transform" />
                   </button>
@@ -268,10 +268,10 @@ export default function Features() {
               {/* Data Export */}
               <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-500 transform hover:scale-105 hover:-translate-y-2 animate-slide-in-right group">
                 <div className="flex items-center space-x-3 mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-r from-teal-400 to-teal-600 rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110">
+                  <div className="w-12 h-12 bg-[#ee8245] rounded-xl flex items-center justify-center transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110">
                     <Download className="w-6 h-6 text-white animate-bounce-slow" />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 group-hover:text-teal-600 transition-colors duration-300">Listing Analyzer</h3>
+                  <h3 className="text-xl font-bold text-gray-900 group-hover:text-[#ee8245] transition-colors duration-300">Listing Analyzer</h3>
                 </div>
                 <p className="text-gray-600 mb-6 transition-colors duration-300 group-hover:text-gray-700">
 

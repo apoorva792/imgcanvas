@@ -148,7 +148,6 @@ const ProductDetail: React.FC = () => {
             specs: selectedListing.specs,
             image_url: selectedListing.image || selectedListing.images?.[0],
         };
-
         try {
             console.log("Enrichment Payload:", payload);
             const result = await listingsApi.addSingleListing(payload);

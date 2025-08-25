@@ -247,7 +247,7 @@ export const ProductManagementUI = () => {
                         <p className="text-gray-600 mt-1">View and manage all your product listings</p>
                     </div>
                     <div className="flex items-center gap-3">
-                        <button className="flex items-center gap-2 px-4 py-2 border bg-yellow-400 text-white rounded-lg hover:bg-yellow-500">
+                        <button className="flex items-center gap-2 px-4 py-2 border bg-yellow-400 text-white rounded-lg hover:bg-yellow-500" onClick={() => { navigate("/app/enhance") }}>
                             <Upload className="h-4 w-4" />
                             Upload CSV
                         </button>
@@ -325,10 +325,10 @@ export const ProductManagementUI = () => {
                                     <span className="font-medium">Select All</span>
                                 </div>
                             </div>}
-                            <button className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 shadow-sm transition">
+                            {/* <button className="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 shadow-sm transition">
                                 <Filter className="h-4 w-4 text-gray-600" />
                                 <span className="text-sm font-medium text-gray-700">Filters</span>
-                            </button>
+                            </button> */}
 
                             <div className="flex border border-gray-300 rounded-lg overflow-hidden shadow-sm">
                                 <button

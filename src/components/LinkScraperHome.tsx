@@ -24,18 +24,18 @@ const LinkScraperForHome: React.FC = () => {
     const [url, setUrl] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
-    const [scrapedListings, setScrapedListings] = useState < any[] > ([]);
-    const [selectedListing, setSelectedListing] = useState < any | null > (null);
+    const [scrapedListings, setScrapedListings] = useState<any[]>([]);
+    const [selectedListing, setSelectedListing] = useState<any | null>(null);
     const [showComparison, setShowComparison] = useState(false);
     const [showSingleView, setShowSingleView] = useState(false);
     const { toast } = useToast();
     const [currentPage, setCurrentPage] = useState(1);
     const listingsPerPage = 5;
     const [enrichLoading, setEnrichLoading] = useState(false);
-    const [enrichError, setEnrichError] = useState < string | null > (null);
+    const [enrichError, setEnrichError] = useState<string | null>(null);
     const [enrichReady, setEnrichReady] = useState(false);
-    const [enrichedData, setEnrichedData] = useState < any > (null);
-    const [enrichedId, setEnrichedId] = useState < string | null > (null);
+    const [enrichedData, setEnrichedData] = useState<any>(null);
+    const [enrichedId, setEnrichedId] = useState<string | null>(null);
     const [externalLoading, setExternalLoading] = useState(false);
 
     const { user } = useAuth();
@@ -148,7 +148,7 @@ const LinkScraperForHome: React.FC = () => {
         try {
             console.log(payload)
             const result = await listingsApi.addSingleListing(payload);
-            
+
             setEnrichedId(result.id);
             toast({ title: 'Listing enriched successfully', description: 'Fetching enhanced listing...' });
             // Immediately show comparison view after enrichment
@@ -233,7 +233,7 @@ const LinkScraperForHome: React.FC = () => {
                     originalTitle={selectedListing.product_title}
                     originalBullets={selectedListing.bullet_points || []}
                     originalDescription={selectedListing.product_description || ''}
-                    originalImage={selectedListing.images[0]|| ''}
+                    originalImage={selectedListing.images[0] || ''}
                     improvedTitle={enrichedData.product_title || ''}
                     improvedBullets={enrichedData.bullet_points || []}
                     improvedDescription={enrichedData.product_description || ''}
@@ -292,7 +292,7 @@ const LinkScraperForHome: React.FC = () => {
 
     // Main screen: Input + listings
     return (
-        <div className="w-full bg-background min-h-screen px-4 md:px-8 py-6">
+        <div className="w-full bg-background h-135 px-4 md:px-8 py-6">
             {/* Input Section */}
             <Card className="w-full max-w-4xl mx-auto mb-8 bg-white">
                 <CardHeader className="text-center">

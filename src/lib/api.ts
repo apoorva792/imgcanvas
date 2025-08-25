@@ -469,7 +469,7 @@ export const listingsApi = {
 
     scrapeListingForHome  : async (asin: string) => {
     const response = await fetchWithAuthRetry(
-      `http://127.0.0.1:8000/listings/scrape-asin/${encodeURIComponent(asin)}`,
+      `${API_CONFIG.BASE_URL}/listings/scrape-asin/${encodeURIComponent(asin)}`,
       {
         method: 'get',
         headers: {
