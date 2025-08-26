@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -94,7 +94,7 @@ const extractFileIdFromKey = (fileKey: string) => {
 
 export const BulkOptimization = () => {
   const [file, setFile] = useState<File | null>(null);
-  const [fakeProgressMap, setFakeProgressMap] = React.useState<Record<string, number>>({});
+  const [fakeProgressMap, setFakeProgressMap] = useState<Record<string, number>>({});
   const [isProcessing, setIsProcessing] = useState(false);
   const [optimizedListings, setOptimizedListings] = useState<OptimizedListing[]>([]);
   const [csvSources, setCsvSources] = useState<CsvSource[]>([]);
@@ -144,14 +144,14 @@ export const BulkOptimization = () => {
         setSelectedListing(null);
       }
     }
-  }, [showOnlyWithRestrictedKeywords, listingsForFile]);
+  }, [showOnlyWithRestrictedKeywords, listingsForFile, currentListingIndex]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     connect();
   }, [connect]);
 
-  const csvSourcesRef = React.useRef(csvSources);
-  const fileProgressRef = React.useRef(fileProgress);
+  const csvSourcesRef = useRef(csvSources);
+  const fileProgressRef = useRef(fileProgress);
 
   useEffect(() => {
     csvSourcesRef.current = csvSources;
@@ -199,19 +199,22 @@ export const BulkOptimization = () => {
   // Fetch status for all files once on mount or when csvSources or listingMap change
   useEffect(() => {
     if (csvSources.length > 0) {
-      csvSources.forEach(async (source) => {
-        if (!source.filename || !source.file_id) return;
-        const fileKey = createFileKey(source.filename, source.file_id);
-        try {
-          const status = await listingsApi.getFileStatus(source.filename, source.file_id);
-          setFileProgress((prev) => ({ ...prev, [fileKey]: status }));
-        } catch { }
-      });
+      const fetchStatuses = async () => {
+        for (const source of csvSources) {
+          if (!source.filename || !source.file_id) continue;
+          const fileKey = createFileKey(source.filename, source.file_id);
+          try {
+            const status = await listingsApi.getFileStatus(source.filename, source.file_id);
+            setFileProgress((prev) => ({ ...prev, [fileKey]: status }));
+          } catch { }
+        }
+      };
+      fetchStatuses();
     }
   }, [csvSources, listingMap]);
 
   // Subscribe to WebSocket for task_completed
-  React.useEffect(() => {
+  useEffect(() => {
     const unsubscribe = addListener(async (message) => {
       console.log('WebSocket message received:', message);
 
@@ -256,7 +259,7 @@ export const BulkOptimization = () => {
   }, [addListener]);
 
   // ✅ SAFE useEffect for simulated progress
-  React.useEffect(() => {
+  useEffect(() => {
     const interval = setInterval(() => {
       setFakeProgressMap(prev => {
         const next: Record<string, number> = { ...prev };
@@ -543,23 +546,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
     setVisibleCount(5);
   }, [csvSources]);
 
-  // Add keyboard navigation
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (!editListing) return;
-
-      if (event.key === 'ArrowRight' && !event.ctrlKey && !event.metaKey) {
-        event.preventDefault();
-        handleNextListing();
-      } else if (event.key === 'ArrowLeft' && !event.ctrlKey && !event.metaKey) {
-        event.preventDefault();
-        handlePreviousListing();
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [editListing, handleNextListing, handlePreviousListing]);
+  // Keyboard navigation removed - only button clicks will navigate
 
   // Restore handleFileUpload function
   const handleFileUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
@@ -956,7 +943,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                     </div>
                     <div className="space-y-4">
                       {(editListing?.bullet_points || []).map((bp: string, idx: number) => (
-                        <div key={idx} className="w-full">
+                        <div key={`${editListing?._id || 'no-id'}-bullet-${idx}`} className="w-full">
                           {editListing ? (
                             <ReactQuill
                               theme="snow"
@@ -1127,13 +1114,13 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                                 style={{ verticalAlign: 'top' }}
                               >
                                 <div
-                                  className={`line-clamp-3 ${isLong ? 'text-gray-900' : ''}`}
+                                  className={`${key === 'bullet_points' ? 'line-clamp-6' : 'line-clamp-3'} ${isLong ? 'text-gray-900' : ''}`}
                                   title={typeof value === 'string' ? value.replace(/<[^>]+>/g, '') : ''}
                                 >
                                   {key === 'product_title' && typeof value === 'string'
                                     ? renderRedHighlights(value)
-                                    : key === 'bullet_points' && Array.isArray(value)
-                                      ? value.map((bp, i) => <div key={i}>{renderRedHighlights(bp)}</div>)
+                                                                          : key === 'bullet_points' && Array.isArray(value)
+                                        ? value.map((bp, i) => <div key={`${listing._id || 'no-id'}-table-bullet-${i}`}>{renderRedHighlights(bp)}</div>)
                                       : ['product_description'].includes(key)
                                         ? <span>{typeof value === 'string' ? parse(value) : Array.isArray(value) ? value.join(', ') : String(value ?? '')}</span>
                                         : Array.isArray(value)

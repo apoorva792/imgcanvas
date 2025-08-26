@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -92,9 +92,9 @@ const extractFileIdFromKey = (fileKey: string) => {
 };
 
 export const GetAllBulkListings = () => {
-    // const [file, setFile] = useState<File | null>(null);
-    const [fakeProgressMap, setFakeProgressMap] = React.useState<Record<string, number>>({});
-    // const [isProcessing, setIsProcessing] = useState(false);
+    const [file, setFile] = useState<File | null>(null);
+    const [fakeProgressMap, setFakeProgressMap] = useState<Record<string, number>>({});
+    const [isProcessing, setIsProcessing] = useState(false);
     const [optimizedListings, setOptimizedListings] = useState<OptimizedListing[]>([]);
     const [csvSources, setCsvSources] = useState<CsvSource[]>([]);
     const [isLoadingSources, setIsLoadingSources] = useState(false);
@@ -142,14 +142,14 @@ export const GetAllBulkListings = () => {
                 setSelectedListing(null);
             }
         }
-    }, [showOnlyWithRestrictedKeywords, listingsForFile]);
+    }, [showOnlyWithRestrictedKeywords, listingsForFile, currentListingIndex]);
 
-    React.useEffect(() => {
+    useEffect(() => {
         connect();
     }, [connect]);
 
-    const csvSourcesRef = React.useRef(csvSources);
-    const fileProgressRef = React.useRef(fileProgress);
+    const csvSourcesRef = useRef(csvSources);
+    const fileProgressRef = useRef(fileProgress);
 
     useEffect(() => {
         csvSourcesRef.current = csvSources;
@@ -204,19 +204,22 @@ export const GetAllBulkListings = () => {
     // Fetch status for all files once on mount or when csvSources or listingMap change
     useEffect(() => {
         if (csvSources.length > 0) {
-            csvSources.forEach(async (source) => {
-                if (!source.filename || !source.file_id) return;
-                const fileKey = createFileKey(source.filename, source.file_id);
-                try {
-                    const status = await listingsApi.getFileStatus(source.filename, source.file_id);
-                    setFileProgress((prev) => ({ ...prev, [fileKey]: status }));
-                } catch { }
-            });
+            const fetchStatuses = async () => {
+                for (const source of csvSources) {
+                    if (!source.filename || !source.file_id) continue;
+                    const fileKey = createFileKey(source.filename, source.file_id);
+                    try {
+                        const status = await listingsApi.getFileStatus(source.filename, source.file_id);
+                        setFileProgress((prev) => ({ ...prev, [fileKey]: status }));
+                    } catch { }
+                }
+            };
+            fetchStatuses();
         }
     }, [csvSources, listingMap]);
 
     // Subscribe to WebSocket for task_completed
-    React.useEffect(() => {
+    useEffect(() => {
         const unsubscribe = addListener(async (message) => {
             console.log('WebSocket message received:', message);
 
@@ -261,7 +264,7 @@ export const GetAllBulkListings = () => {
     }, [addListener]);
 
     // ✅ SAFE useEffect for simulated progress
-    React.useEffect(() => {
+    useEffect(() => {
         const interval = setInterval(() => {
             setFakeProgressMap(prev => {
                 const next: Record<string, number> = { ...prev };
@@ -290,6 +293,80 @@ export const GetAllBulkListings = () => {
 
 
 
+
+    const downloadSampleTemplate = () => {
+        const sampleData = `seller-sku,asin1,item-name,item-description
+SKU-001,B08XYZ123,Basic Kitchen Knife Set,Professional grade kitchen knife set with wooden block
+SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case`;
+
+        const blob = new Blob([sampleData], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = generateAListerFilename('sample-template');
+        a.click();
+        window.URL.revokeObjectURL(url);
+    };
+
+    const downloadAllCsv = async () => {
+        try {
+            const blob = await listingsApi.downloadAllCsv();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = generateAListerFilename('all-enriched-listings');
+            a.click();
+            window.URL.revokeObjectURL(url);
+
+            toast({
+                title: "Download complete",
+                description: "All enriched listings have been downloaded.",
+            });
+        } catch (error: any) {
+            toast({
+                title: "Download failed",
+                description: error.message || "Failed to download CSV file",
+                variant: "destructive",
+            });
+        }
+    };
+
+    const processFile = async () => {
+        if (!file) return;
+        setIsProcessing(true);
+        try {
+            // Use HTTP API for upload
+            const response = await listingsApi.uploadCsv(file);
+            toast({
+                title: 'Upload successful!',
+                description: `Successfully uploaded ${response.total_listings} listings. Processing has started.`,
+            });
+            const newMap = await refreshSourcesAndMap();
+            // Get the new fileId for the uploaded file
+            const newFileIds = findFileIds(file.name, newMap);
+            if (newFileIds && newFileIds.length > 0) {
+                // Get the most recent fileId (last in the array)
+                const newFileId = newFileIds[newFileIds.length - 1];
+                const fileKey = createFileKey(file.name, newFileId);
+                setUploadingFileKey(fileKey);
+                const status = await listingsApi.getFileStatus(file.name, newFileId);
+                setFileProgress((prev) => ({ ...prev, [fileKey]: status }));
+            }
+            setFile(null);
+            const fileInput = document.getElementById('csv-upload') as HTMLInputElement;
+            if (fileInput) {
+                fileInput.value = '';
+            }
+        } catch (error: any) {
+            toast({
+                title: 'Upload failed',
+                description: error.message || 'Failed to upload CSV file',
+                variant: 'destructive',
+            });
+        } finally {
+            setIsProcessing(false);
+        }
+    };
 
     const downloadCsvByFilename = async (filename: string, fileId?: string) => {
         try {
@@ -475,25 +552,23 @@ export const GetAllBulkListings = () => {
         setVisibleCount(5);
     }, [csvSources]);
 
-    // Add keyboard navigation
-    useEffect(() => {
-        const handleKeyDown = (event: KeyboardEvent) => {
-            if (!editListing) return;
-
-            if (event.key === 'ArrowRight' && !event.ctrlKey && !event.metaKey) {
-                event.preventDefault();
-                handleNextListing();
-            } else if (event.key === 'ArrowLeft' && !event.ctrlKey && !event.metaKey) {
-                event.preventDefault();
-                handlePreviousListing();
-            }
-        };
-
-        document.addEventListener('keydown', handleKeyDown);
-        return () => document.removeEventListener('keydown', handleKeyDown);
-    }, [editListing, handleNextListing, handlePreviousListing]);
+    // Keyboard navigation removed - only button clicks will navigate
 
     // Restore handleFileUpload function
+    const handleFileUpload = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+        const selectedFile = event.target.files?.[0];
+        if (selectedFile) {
+            if (selectedFile.type !== 'text/csv' && !selectedFile.name.endsWith('.csv')) {
+                toast({
+                    title: "Invalid file type",
+                    description: "Please upload a CSV file.",
+                    variant: "destructive",
+                });
+                return;
+            }
+            setFile(selectedFile);
+        }
+    }, [toast]);
 
     const filteredSources = sortedSources.filter((source) => {
         const fileKey = source.file_id
@@ -885,8 +960,8 @@ export const GetAllBulkListings = () => {
                                             <span className="text-xs text-gray-500">{(editListing?.bullet_points || []).reduce((acc, bp) => acc + (bp?.length || 0), 0)}/1000</span>
                                         </div>
                                         <div className="space-y-4">
-                                            {(editListing?.bullet_points || []).map((bp: string, idx: number) => (
-                                                <div key={idx} className="w-full">
+                                                                                         {(editListing?.bullet_points || []).map((bp: string, idx: number) => (
+                                                 <div key={`${editListing?._id || 'no-id'}-bullet-${idx}`} className="w-full">
                                                     {editListing ? (
                                                         <ReactQuill
                                                             theme="snow"
@@ -1057,13 +1132,13 @@ export const GetAllBulkListings = () => {
                                                                 style={{ verticalAlign: 'top' }}
                                                             >
                                                                 <div
-                                                                    className={`line-clamp-3 ${isLong ? 'text-gray-900' : ''}`}
+                                                                    className={`${key === 'bullet_points' ? 'line-clamp-6' : 'line-clamp-3'} ${isLong ? 'text-gray-900' : ''}`}
                                                                     title={typeof value === 'string' ? value.replace(/<[^>]+>/g, '') : ''}
                                                                 >
                                                                     {key === 'product_title' && typeof value === 'string'
                                                                         ? renderRedHighlights(value)
-                                                                        : key === 'bullet_points' && Array.isArray(value)
-                                                                            ? value.map((bp, i) => <div key={i}>{renderRedHighlights(bp)}</div>)
+                                                                                                                : key === 'bullet_points' && Array.isArray(value)
+                                            ? value.map((bp, i) => <div key={`${listing._id || 'no-id'}-table-bullet-${i}`}>{renderRedHighlights(bp)}</div>)
                                                                             : ['product_description'].includes(key)
                                                                                 ? <span>{typeof value === 'string' ? parse(value) : Array.isArray(value) ? value.join(', ') : String(value ?? '')}</span>
                                                                                 : Array.isArray(value)
