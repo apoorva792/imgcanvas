@@ -13,6 +13,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { TrackedButton, trackError } from '@/components/ButtonTracker';
 import axios from 'axios';
 import { useAuth } from '@/contexts/AuthContext';
+import { usePostHog } from 'posthog-js/react';
 
 // Utility to extract ASIN from Amazon URL
 function extractASIN(url: string): string | null {
@@ -37,8 +38,9 @@ const LinkScraper: React.FC = () => {
   const [enrichedData, setEnrichedData] = useState<any>(null);
   const [enrichedId, setEnrichedId] = useState<string | null>(null);
   const [externalLoading, setExternalLoading] = useState(false);
-
+  const posthog = usePostHog();
   const { user } = useAuth();
+
   // Sort listings by created_at descending (if available)
   const sortedListings = [...scrapedListings].sort((a, b) => {
     if (a.created_at && b.created_at) {
@@ -67,7 +69,7 @@ const LinkScraper: React.FC = () => {
       const res = await listingsApi.getAllScrapedListings();
       setScrapedListings(res.data || []);
     } catch (err: any) {
-      trackError(err, { location: 'fetchAllScrapedListings', type: 'Amazon Scraper' });
+      trackError(err, { location: 'fetchAllScrapedListings', type: 'Amazon Scraper' }, posthog, user);
       setError('Failed to fetch scraped listings: ' + (err.message || 'Unknown error'));
     }
     setLoading(false);
@@ -97,7 +99,7 @@ const LinkScraper: React.FC = () => {
       setShowSingleView(true);
       setUrl('');
     } catch (err: any) {
-      trackError(err, { location: 'handleFetch', type: 'Amazon Scraper' });
+      trackError(err, { location: 'handleFetch', type: 'Amazon Scraper' }, posthog, user);
       setError('Scraping failed: ' + (err.message || 'Unknown error'));
     }
     setLoading(false);
@@ -153,7 +155,7 @@ const LinkScraper: React.FC = () => {
       // Immediately show comparison view after enrichment
       handleFetchEnriched(result.id);
     } catch (err: any) {
-      trackError(err, { location: 'handleEnrich', type: 'Amazon Scraper' });
+      trackError(err, { location: 'handleEnrich', type: 'Amazon Scraper' }, posthog, user);
       setEnrichError(err.message || 'Failed to enrich listing');
       toast({ title: 'Enhancement failed', description: err.message || 'Failed to enrich listing', variant: 'destructive' });
     } finally {
@@ -194,7 +196,7 @@ const LinkScraper: React.FC = () => {
             bullet_points: Array.isArray(improved.bullet_points) ? improved.bullet_points : [],
           });
         } catch (err) {
-          trackError(err, { location: 'fetchimporvedListing', type: 'Amazon Scraper' });
+          trackError(err, { location: 'fetchimporvedListing', type: 'Amazon Scraper' }, posthog, user);
           setEnrichError('Failed to fetch improved listing from external endpoint.');
         } finally {
           setExternalLoading(false);
