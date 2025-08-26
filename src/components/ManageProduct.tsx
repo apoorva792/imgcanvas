@@ -3,6 +3,8 @@ import axios from "axios";
 import { Search, Filter, Grid3X3, List, Upload, Eye, Edit, ChevronDown, ConeIcon, Star } from 'lucide-react';
 import { listingsApi } from '@/lib/api';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { toast } from '@/hooks/use-toast';
+// import { listingsApi, keyWordApi } from '@/lib/api';
 
 export const ProductManagementUI = () => {
     const navigate = useNavigate();
@@ -38,6 +40,7 @@ export const ProductManagementUI = () => {
     const [totalPages, setTotalPages] = useState(1);
 
     const yourAuthToken = sessionStorage.getItem('access_token');
+
 
 
     const fetchProducts = async (currentPage = 1, currentFileId = fileId, currentDate = filters.dateRange) => {
@@ -235,6 +238,38 @@ export const ProductManagementUI = () => {
         setPage(1);
     };
 
+    const handleEnhanceSelected = async () => {
+        if (selectedProducts.size === 0) return;
+
+        // shows ["id1", "id2", ...]
+        const listings = Array.from(selectedProducts)
+        console.log(listings)
+
+        try {
+            listingsApi.enhanceMultipleListings(listings);
+
+            // console.log("Enhance response:", res);
+
+            toast({
+                title: "Enhancement Started",
+                description: "Enhancement has been triggered for selected products.",
+            });
+
+            // Refresh products using your store function
+            // await getAllListings();
+
+        } catch (error: any) {
+            console.error("Failed to enhance listings:", error);
+
+            toast({
+                title: "Error",
+                description: error.message || "Failed to enhance listings. Please try again.",
+                variant: "destructive",
+            });
+        }
+    };
+
+
     if (error) return <div className="p-6 text-red-500">{error}</div>;
 
     return (
@@ -363,7 +398,10 @@ export const ProductManagementUI = () => {
                                 <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 shadow-sm transition">
                                     Get Keywords
                                 </button>
-                                <button className="flex items-center gap-2 px-4 py-2 bg-[#ee8243] text-white rounded-lg hover:bg-[#ee8243]">
+                                <button
+                                    className="flex items-center gap-2 px-4 py-2 bg-[#ee8243] text-white rounded-lg hover:bg-[#ee8243]"
+                                    onClick={handleEnhanceSelected}   // <-- ADD THIS
+                                >
                                     <Star className="h-4 w-4" />
                                     Enhance Selected
                                 </button>

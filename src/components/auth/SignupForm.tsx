@@ -154,7 +154,7 @@ export const SignupForm: React.FC<SignupFormProps> = ({ onSwitchToLogin }) => {
             </div>
           </div>
 
-          <Button type="submit" className="w-full bg-secondary hover:bg-secondary/80 text-white" disabled={loading}>
+          <Button type="submit" className="w-full bg-[#ee8245] hover:bg-secondary/80 text-white" disabled={loading}>
             {loading ? 'Creating account...' : 'Create Account'}
           </Button>
         </form>
@@ -164,7 +164,7 @@ export const SignupForm: React.FC<SignupFormProps> = ({ onSwitchToLogin }) => {
           <button
             type="button"
             onClick={onSwitchToLogin}
-            className="text-secondary hover:underline font-medium"
+            className="text-[#ee8245] hover:underline font-medium"
           >
             Sign in
           </button>

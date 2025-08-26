@@ -25,7 +25,7 @@ export const SPApiIntegration = () => {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 p-10">
       <div>
         <h2 className="text-3xl font-bold text-gray-900">SP-API Integration</h2>
         <p className="text-gray-600 mt-2">Connect your Amazon Seller account to sync listings and performance data automatically.</p>
@@ -52,7 +52,7 @@ export const SPApiIntegration = () => {
             </Badge>
           </CardTitle>
           <CardDescription>
-            {isConnected 
+            {isConnected
               ? "Your Amazon Seller account is connected and ready for data sync."
               : "Connect your Amazon Seller account to enable automatic listing sync."
             }
@@ -67,7 +67,7 @@ export const SPApiIntegration = () => {
                   <Input
                     id="client-id"
                     value={credentials.clientId}
-                    onChange={(e) => setCredentials({...credentials, clientId: e.target.value})}
+                    onChange={(e) => setCredentials({ ...credentials, clientId: e.target.value })}
                     placeholder="amzn1.application-oa2-client..."
                   />
                 </div>
@@ -77,7 +77,7 @@ export const SPApiIntegration = () => {
                     id="client-secret"
                     type="password"
                     value={credentials.clientSecret}
-                    onChange={(e) => setCredentials({...credentials, clientSecret: e.target.value})}
+                    onChange={(e) => setCredentials({ ...credentials, clientSecret: e.target.value })}
                     placeholder="Enter your client secret"
                   />
                 </div>
@@ -86,7 +86,7 @@ export const SPApiIntegration = () => {
                   <Input
                     id="refresh-token"
                     value={credentials.refreshToken}
-                    onChange={(e) => setCredentials({...credentials, refreshToken: e.target.value})}
+                    onChange={(e) => setCredentials({ ...credentials, refreshToken: e.target.value })}
                     placeholder="Atzr|IwEBIA..."
                   />
                 </div>
@@ -95,7 +95,7 @@ export const SPApiIntegration = () => {
                   <Input
                     id="marketplace-id"
                     value={credentials.marketplaceId}
-                    onChange={(e) => setCredentials({...credentials, marketplaceId: e.target.value})}
+                    onChange={(e) => setCredentials({ ...credentials, marketplaceId: e.target.value })}
                     placeholder="ATVPDKIKX0DER (US)"
                   />
                 </div>

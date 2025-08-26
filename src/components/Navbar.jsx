@@ -36,7 +36,7 @@ const Navbar = () => {
               trackingName="signup_start_free_trial"
               trackingContext={{ location: 'HeroSection' }}
               onClick={() => navigate('/login')}
-              className="bg-gradient-to-r from-orange-500 to-yellow-400 text-white px-6 py-2 rounded-lg hover:from-orange-600 hover:to-yellow-500 transition-all duration-200 shadow-md hover:shadow-lg"
+              className="bg-[#ee8245] text-white px-6 py-2 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg"
             >
               SignUp/Start Free Trial
             </TrackedButton>

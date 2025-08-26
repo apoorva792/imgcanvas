@@ -43,7 +43,7 @@ export const TypewriterSearchBar: React.FC = () => {
   return (
     <div className="w-full max-w-xl flex items-center bg-white/60 backdrop-blur-md rounded-2xl px-8 py-5 shadow-lg hover:shadow-2xl hover:scale-[1.03] transition-all border border-gray-200 group cursor-pointer">
       <span className="mr-4 text-gray-500 group-hover:text-gray-700 transition-colors">
-        <svg width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <svg width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
       </span>
       <span className="text-xl text-gray-800 font-medium whitespace-nowrap">
         {displayedText}

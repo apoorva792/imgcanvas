@@ -147,7 +147,7 @@ export const BeforeAfterVideo = ({
 
           {/* After Badge */}
           <div className="absolute top-4 right-4 z-20">
-            <div className="bg-gradient-to-r from-[#ee8245] to-yellow-400 text-black text-sm px-4 py-1 rounded-full font-semibold shadow-md">
+            <div className="bg-[#ee8245] text-black text-sm px-4 py-1 rounded-full font-semibold shadow-md">
               After
             </div>
           </div>

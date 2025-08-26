@@ -80,7 +80,7 @@ const ProductDetail: React.FC = () => {
                     ? stripHtml(editListing.product_title)
                     : "",
                 bullet_points: Array.isArray(editListing.bullet_points)
-                    ? editListing.bullet_points.map((bp: string) => stripHtml(bp))
+                    ? editListing?.bullet_points.map((bp: string) => stripHtml(bp))
                     : [],
             };
 
@@ -133,7 +133,7 @@ const ProductDetail: React.FC = () => {
 
         const bulletPointsText = (bulletPoints || []).join('\n');
         const specsText = selectedListing.specs
-            ? Object.entries(selectedListing.specs)
+            ? Object.entries(selectedListing?.specs)
                 .map(([key, value]) => `${key}: ${value}`)
                 .join('\n')
             : '';
@@ -522,7 +522,7 @@ const ProductDetail: React.FC = () => {
                                     />
                                 ) : (
                                     <div className="flex flex-wrap gap-2">
-                                        {(selectedListing?.keywords_list).map((keyword: string, idx: number) => (
+                                        {(selectedListing?.keywords_list || []).map((keyword: string, idx: number) => (
                                             <span
                                                 key={idx}
                                                 className="bg-[#fbbd23] text-black text-sm font-medium px-3 py-1 rounded-full shadow-sm"

@@ -204,6 +204,7 @@ export const BulkOptimization = () => {
     if (csvSources.length > 0) {
       const topFive = csvSources.slice(0, 5); // ✅ only first 5
       topFive.forEach(async (source) => {
+        console.log(source)
         if (!source.filename || !source.file_id) return;
         const fileKey = createFileKey(source.filename, source.file_id);
         try {
@@ -587,7 +588,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
           ) : (
             // STEP 3: Feature + File Selected
             <div className="border border-green-200 rounded-xl p-6 text-center bg-green-50">
-              <Badge className="mb-3 px-3 py-1 text-sm bg-green-600 text-white">
+              <Badge className="mb-3 px-3 py-1 text-sm bg-[#ee8245] text-white">
                 {getFeatureDisplayName(selectedFeature)}
               </Badge>
               <p className="text-sm text-gray-700 mb-4">
@@ -687,7 +688,7 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
         <CardContent>
           {isLoadingSources ? (
             <div className="flex items-center justify-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#ee8245]"></div>
             </div>
           ) : csvSources.length > 0 ? (
             <div className="space-y-4">
@@ -713,9 +714,16 @@ SKU-002,B09ABC456,Wireless Earbuds,Bluetooth wireless earbuds with charging case
                             <p className="font-medium">{source.filename}</p>
                             {progressInfo ? (
                               !isComplete && (
-                                <p className="text-xs text-gray-500">
-                                  {progressInfo?.processed} done out of {progressInfo?.total}
-                                </p>
+                                <div className="w-40 bg-gray-200 rounded-full h-2 flex justify-center item-center">
+                                  <p className="text-xs text-gray-500">
+                                    {progressInfo?.processed}/{progressInfo?.total}
+                                  </p>
+                                  <div
+                                    className="bg-green-500 h-2 rounded-full"
+                                    style={{ width: `${(progressInfo?.processed / progressInfo?.total) * 100}%` }}
+                                  ></div>
+                                </div>
+
                               )
                             ) : (
                               <p className="text-xs text-gray-400">Waiting to start...</p>

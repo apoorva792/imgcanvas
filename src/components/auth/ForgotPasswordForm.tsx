@@ -106,7 +106,7 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({ onSwitch
                 />
               </div>
             </div>
-            <button type="submit" className="w-full bg-yellow-500 text-white py-2 rounded" disabled={loading}>
+            <button type="submit" className="w-full bg-[#ee8245] text-white py-2 rounded" disabled={loading}>
               {loading ? 'Sending Email...' : 'Send Reset Email'}
             </button>
           </form>
@@ -151,7 +151,7 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({ onSwitch
           <button
             type="button"
             onClick={onSwitchToLogin}
-            className="text-primary hover:underline font-medium flex items-center justify-center gap-2 mx-auto"
+            className="text-[#ee8245] hover:underline font-medium flex items-center justify-center gap-2 mx-auto"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Sign In

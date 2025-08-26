@@ -160,7 +160,7 @@ type NavItem = {
 
 const mainNavigation: NavItem[] = [
   { name: "Dashboard", href: "/app/dashboard", icon: LayoutDashboard },
-  { name: "Manage My Products", href: "/app/manage", icon: Key },
+  { name: "Manage Products", href: "/app/manage", icon: Key },
   { name: "Enhance Listings", href: "/app/enhance", icon: Zap },
 ];
 

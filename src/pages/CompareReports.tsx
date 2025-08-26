@@ -111,7 +111,7 @@ export const CompareReports = () => {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 p-10">
       <div>
         <h2 className="text-3xl font-bold text-gray-900">Compare Reports</h2>
         <p className="text-gray-600 mt-2">Compare performance between two business report snapshots to measure optimization impact.</p>
@@ -180,8 +180,8 @@ export const CompareReports = () => {
           </div>
 
           <div className="flex items-center space-x-2">
-            <Checkbox 
-              id="only-optimized" 
+            <Checkbox
+              id="only-optimized"
               checked={onlyOptimized}
               onCheckedChange={(checked) => setOnlyOptimized(checked as boolean)}
             />
@@ -190,7 +190,7 @@ export const CompareReports = () => {
             </Label>
           </div>
 
-          <Button 
+          <Button
             onClick={handleCompareReports}
             disabled={!snapshotA || !snapshotB || isComparing}
             className="w-full"

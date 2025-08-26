@@ -96,7 +96,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup, onSwitch
             <button
               type="button"
               onClick={onSwitchToForgotPassword}
-              className="text-sm text-secondary hover:underline flex items-center gap-1"
+              className="text-sm text-[#ee8245] hover:underline flex items-center gap-1"
             >
               <HelpCircle className="h-4 w-4" />
               Forgot Password?
@@ -105,7 +105,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup, onSwitch
 
           <Button
             type="submit"
-            className="w-full h-12 rounded-[10px] bg-gradient-to-r from-yellow-400 to-orange-400 shadow-md hover:shadow-xl hover:scale-[1.04] hover:brightness-105 transition-all text-white font-semibold text-lg focus:outline-none focus:ring-2 focus:ring-yellow-300 disabled:opacity-60"
+            className="w-full h-12 rounded-[10px] bg-[#ee8245] shadow-md hover:shadow-xl hover:scale-[1.04] hover:brightness-105 transition-all text-white font-semibold text-lg focus:outline-none focus:ring-2 focus:ring-yellow-300 disabled:opacity-60"
             disabled={loading}
           >
             {loading ? 'Signing in...' : 'Sign In'}
@@ -117,7 +117,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup, onSwitch
           <button
             type="button"
             onClick={onSwitchToSignup}
-            className="text-secondary hover:underline font-medium"
+            className="text-[#ee8245] hover:underline font-medium"
           >
             Sign up
           </button>
