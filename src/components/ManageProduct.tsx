@@ -4,7 +4,9 @@ import { Search, Filter, Grid3X3, List, Upload, Eye, Edit, ChevronDown, ConeIcon
 import { listingsApi } from '@/lib/api';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
-// import { listingsApi, keyWordApi } from '@/lib/api';
+import { AnyARecord } from 'dns';
+
+type CsvSource = { file: string; dates: string[]; file_id: string };
 
 export const ProductManagementUI = () => {
     const navigate = useNavigate();
@@ -29,9 +31,10 @@ export const ProductManagementUI = () => {
     const [viewMode, setViewMode] = useState('grid');
     const [searchTerm, setSearchTerm] = useState('');
     const [products, setProducts] = useState([]);
-    const [csvFiles, setCsvFiles] = useState<object[]>([]);
+    type CsvFileOption = { file_id: string; file: string };
+    const [csvFiles, setCsvFiles] = useState<CsvFileOption[]>([]);
     const [dateOptions, setDateOptions] = useState<string[]>([]);
-    const [csvSources, setCsvSources] = useState<{ file: string; dates: string[] }[]>([]);
+    const [csvSources, setCsvSources] = useState<CsvSource[]>([]);
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -39,27 +42,35 @@ export const ProductManagementUI = () => {
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
 
-    const yourAuthToken = sessionStorage.getItem('access_token');
 
 
 
-    const fetchProducts = async (currentPage = 1, currentFileId = fileId, currentDate = filters.dateRange) => {
+    const fetchProducts = async (
+        currentFileId: any = fileId,
+        currentDate: any = filters.dateRange
+    ) => {
         setLoading(true);
         setError(null);
-        try {
-            const params: any = {
-                page: currentPage,
-                limit: 12,
-            };
-            if (currentFileId && currentFileId !== 'all') params.file_id = currentFileId;
-            if (currentDate && currentDate !== 'All dates') params.date = currentDate;
 
-            const res = await axios.get("http://127.0.0.1:8000/listings/get_listings", {
-                params,
-                headers: { Authorization: `Bearer ${yourAuthToken}` }
-            });
-            setProducts(res.data.listings || res.data);
-            setTotalPages(res.data.metadata?.pages || 1);
+        try {
+            // Case 1: "all" or no file id -> fetch everything
+            if (!currentFileId || currentFileId === "all") {
+                const res = await listingsApi.getAllListings();
+                setProducts(res.listings || res);
+                return;
+            }
+
+            // Case 2: specific fileId -> fetch by filename + fileId
+            const selectedFile = csvSources.find(f => f.file_id === currentFileId);
+            const filename = selectedFile?.file || "";
+
+            if (!filename) {
+                setProducts([]);
+                return;
+            }
+
+            const res = await listingsApi.getListingsByFilename(filename, currentFileId);
+            setProducts(res.listings || res);  // adjust if API returns differently
         } catch (err) {
             console.error(err);
             setError("Failed to fetch products");
@@ -110,7 +121,7 @@ export const ProductManagementUI = () => {
     }, [filters.dateRange, csvSources]);
 
     useEffect(() => {
-        fetchProducts(page, fileId, filters.dateRange);
+        fetchProducts(fileId, filters.dateRange);
         fetchCsvSources();
     }, [page]);
 
@@ -119,7 +130,7 @@ export const ProductManagementUI = () => {
         if (fileId && fileId !== "all") params.file = fileId;
         if (filters.dateRange && filters.dateRange !== "All dates") params.date = filters.dateRange;
         setSearchParams(params);
-        fetchProducts(1, fileId, filters.dateRange);
+        fetchProducts(fileId, filters.dateRange);
     }, [fileId, filters.dateRange]);
 
     useEffect(() => {
@@ -159,83 +170,85 @@ export const ProductManagementUI = () => {
         return true;
     });
 
-    const renderPagination = () => {
-        const pages = [];
-        const totalPageCount = totalPages;
-        const current = page;
+    const renderPagination = () => { }
+    // => {
+    //     const pages = [];
+    //     const totalPageCount = totalPages;
+    //     const current = page;
 
-        if (totalPageCount <= 5) {
-            for (let i = 1; i <= totalPageCount; i++) {
-                pages.push(i);
-            }
-        } else {
+    //     if (totalPageCount <= 5) {
+    //         for (let i = 1; i <= totalPageCount; i++) {
+    //             pages.push(i);
+    //         }
+    //     } else {
 
-            pages.push(1);
+    //         pages.push(1);
 
-            if (current > 3) pages.push('start-ellipsis');
+    //         if (current > 3) pages.push('start-ellipsis');
 
-            const startPage = Math.max(2, current - 1);
-            const endPage = Math.min(totalPageCount - 1, current + 1);
+    //         const startPage = Math.max(2, current - 1);
+    //         const endPage = Math.min(totalPageCount - 1, current + 1);
 
-            for (let i = startPage; i <= endPage; i++) {
-                pages.push(i);
-            }
+    //         for (let i = startPage; i <= endPage; i++) {
+    //             pages.push(i);
+    //         }
 
-            if (current < totalPageCount - 2) pages.push('end-ellipsis');
+    //         if (current < totalPageCount - 2) pages.push('end-ellipsis');
 
-            pages.push(totalPageCount);
-        }
+    //         pages.push(totalPageCount);
+    //     }
 
-        return (
-            <div className="flex justify-center mt-4 gap-2">
-                <button
-                    onClick={() => setPage(prev => Math.max(prev - 1, 1))}
-                    disabled={page === 1}
-                    className="px-3 py-1 rounded bg-white border border-gray-300 hover:bg-gray-100 disabled:opacity-50"
-                >
-                    Prev
-                </button>
+    //     return (
+    //         <div className="flex justify-center mt-4 gap-2">
+    //             <button
+    //                 onClick={() => setPage(prev => Math.max(prev - 1, 1))}
+    //                 disabled={page === 1}
+    //                 className="px-3 py-1 rounded bg-white border border-gray-300 hover:bg-gray-100 disabled:opacity-50"
+    //             >
+    //                 Prev
+    //             </button>
 
-                {pages.map((p, idx) => {
-                    if (p === 'start-ellipsis' || p === 'end-ellipsis') {
-                        return (
-                            <span key={idx} className="px-3 py-1">
-                                ...
-                            </span>
-                        );
-                    }
+    //             {pages.map((p, idx) => {
+    //                 if (p === 'start-ellipsis' || p === 'end-ellipsis') {
+    //                     return (
+    //                         <span key={idx} className="px-3 py-1">
+    //                             ...
+    //                         </span>
+    //                     );
+    //                 }
 
-                    return (
-                        <button
-                            key={p}
-                            onClick={() => setPage(p)}
-                            className={`px-3 py-1 rounded ${page === p ? 'bg-[#ee8243] text-white' : 'bg-white border border-gray-300 hover:bg-gray-100'}`}
-                        >
-                            {p}
-                        </button>
-                    );
-                })}
+    //                 return (
+    //                     <button
+    //                         key={p}
+    //                         onClick={() => setPage(p)}
+    //                         className={`px-3 py-1 rounded ${page === p ? 'bg-[#ee8243] text-white' : 'bg-white border border-gray-300 hover:bg-gray-100'}`}
+    //                     >
+    //                         {p}
+    //                     </button>
+    //                 );
+    //             })}
 
-                <button
-                    onClick={() => setPage(prev => Math.min(prev + 1, totalPageCount))}
-                    disabled={page === totalPageCount}
-                    className="px-3 py-1 rounded bg-white border border-gray-300 hover:bg-gray-100 disabled:opacity-50"
-                >
-                    Next
-                </button>
-            </div>
-        );
-    };
+    //             <button
+    //                 onClick={() => setPage(prev => Math.min(prev + 1, totalPageCount))}
+    //                 disabled={page === totalPageCount}
+    //                 className="px-3 py-1 rounded bg-white border border-gray-300 hover:bg-gray-100 disabled:opacity-50"
+    //             >
+    //                 Next
+    //             </button>
+    //         </div>
+    //     );
+    // };
 
     const handleFileFilterChange = (selectedFileId: string) => {
         setFileId(selectedFileId);
-        setPage(1);
+        fetchProducts(selectedFileId, filters.dateRange);
     };
 
     const handleDateChange = (date: string) => {
         setFilters(prev => ({ ...prev, dateRange: date }));
-        setFileId(null);
-        setPage(1);
+        if (fileId && fileId !== "all") {
+            fetchProducts(fileId, date);
+        }
     };
 
     const handleEnhanceSelected = async () => {
@@ -248,15 +261,12 @@ export const ProductManagementUI = () => {
         try {
             listingsApi.enhanceMultipleListings(listings);
 
-            // console.log("Enhance response:", res);
 
             toast({
                 title: "Enhancement Started",
                 description: "Enhancement has been triggered for selected products.",
             });
 
-            // Refresh products using your store function
-            // await getAllListings();
 
         } catch (error: any) {
             console.error("Failed to enhance listings:", error);
@@ -287,6 +297,7 @@ export const ProductManagementUI = () => {
                             Upload CSV
                         </button>
                     </div>
+
                 </div>
             </div>
 
@@ -419,7 +430,7 @@ export const ProductManagementUI = () => {
 
                     {/* Product Grid/List - Scrollable */}
                     {!loading && (
-                        <div className="flex-1 overflow-y-auto">
+                        < div className="flex-1 overflow-y-auto">
                             {viewMode === 'grid' && (
                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                                     {filteredProducts.map((product) => (
@@ -542,6 +553,6 @@ export const ProductManagementUI = () => {
                     {!loading && renderPagination()}
                 </div>
             </div>
-        </div>
+        </div >
     );
 };

@@ -14,7 +14,7 @@ import { useNavigate } from 'react-router-dom';
 
 export const Header = () => {
   const { user, logout } = useAuth();
-  const Navigate = useNavigate()
+  const navigate = useNavigate()
 
   const navigation = [
     // { name: 'Dashboard (Coming Soon)', href: '/app/dashboard', icon: LayoutDashboard },
@@ -30,7 +30,7 @@ export const Header = () => {
   return (
     <header className="fixed w-full top-0 z-50 bg-white border-b border-gray-200 px-6 py-4">
       <div className="flex items-center justify-between">
-        <div className="flex items-end space-x-4 cursor-pointer" onClick={() => { Navigate("/") }}>
+        <div className="flex items-end space-x-4 cursor-pointer" onClick={() => { navigate("/") }}>
           <img src="/alister-logo.png" alt="aLister Logo" className="h-10 w-auto mr-35" />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -51,11 +51,16 @@ export const Header = () => {
             >
               {navigation.map((item, idx) => {
                 const Icon = item.icon;
-                const isActive = idx === 0; // just for demo: make first one "active"
+                const isActive = idx === 0;
+
+                // just for demo: make first one "active"
                 return (
                   <DropdownMenuItem
                     key={item.title}
-                    onClick={() => Navigate(item.href)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigate(item.href);
+                    }}
                     className={`
     group flex flex-col items-center justify-center gap-2 rounded-xl border cursor-pointer p-6 transition
     bg-gray-50 hover:bg-orange-50 hover:border-orange-200
@@ -115,7 +120,7 @@ export const Header = () => {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56 bg-gray-50">
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => { Navigate("/app/all-listings/bulk") }} className='cursor-pointer'>My Listings</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => { navigate("/app/all-listings/bulk") }} className='cursor-pointer'>My Listings</DropdownMenuItem>
 
               <DropdownMenuSeparator />
               <DropdownMenuItem className="flex items-center">

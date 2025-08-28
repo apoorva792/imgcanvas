@@ -337,7 +337,6 @@ export const listingsApi = {
     const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/get_listings`, {
       headers: getAuthHeaders(),
     });
-
     return handleResponse(response);
   },
 
