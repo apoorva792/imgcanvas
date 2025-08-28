@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useRef, useCallback } from 'react';
 import { trackError } from '@/components/ButtonTracker';
+import { usePostHog } from 'posthog-js/react';
 
 interface WebSocketContextType {
   connect: () => void;
@@ -14,6 +15,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const wsRef = useRef<WebSocket | null>(null);
   const listenersRef = useRef<((msg: any) => void)[]>([]);
   const messageQueueRef = useRef<any[]>([]);
+  const posthog = usePostHog();
 
   const connect = useCallback(() => {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
@@ -66,7 +68,7 @@ export const WebSocketProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         console.error('[WebSocket] Error:', event);
       };
     } catch (err) {
-      trackError(err, { location: 'Connect', type: 'WebSockets' });
+      trackError(err, { location: 'Connect', type: 'WebSockets' }, posthog, null);
       console.error('[WebSocket] Failed to create connection:', err);
     }
   }, []);

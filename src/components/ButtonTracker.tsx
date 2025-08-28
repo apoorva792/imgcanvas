@@ -129,35 +129,32 @@ export const withTracking = <P extends object>(
 
 export const trackError = (
   error: any,
-  context: Record<string, any> = {}
+  context: Record<string, any> = {},
+  posthog: ReturnType<typeof usePostHog>,
+  user: ReturnType<typeof useAuth>['user']
 ) => {
-  const posthog = usePostHog();
-  const { user } = useAuth();
+  const userName = user?.name || 'Guest';
+  const errorMessage = error?.message || String(error);
+  const stackTrace = error?.stack || 'No stack trace';
 
-  React.useEffect(() => {
-    const userName = user?.name || 'Guest';
-    const errorMessage = error?.message || String(error);
-    const stackTrace = error?.stack || 'No stack trace';
+  console.error('PostHog error tracking:', {
+    errorMessage,
+    stackTrace,
+    userName,
+    user,
+    ...context
+  });
 
-    console.error('PostHog error tracking:', {
-      errorMessage,
-      stackTrace,
-      userName,
-      user,
-      ...context
-    });
-
-    posthog.capture('error_occurred', {
-      error_message: errorMessage,
-      stack_trace: stackTrace,
-      user_name: userName,
-      user_email: user?.email || 'unknown',
-      user_id: user?.id || 'unknown',
-      timestamp: new Date().toISOString(),
-      page_url: window.location.href,
-      page_path: window.location.pathname,
-      ...context
-    });
-  }, [error]);
+  posthog.capture('error_occurred', {
+    error_message: errorMessage,
+    stack_trace: stackTrace,
+    user_name: userName,
+    user_email: user?.email || 'unknown',
+    user_id: user?.id || 'unknown',
+    timestamp: new Date().toISOString(),
+    page_url: window.location.href,
+    page_path: window.location.pathname,
+    ...context
+  });
 };
 

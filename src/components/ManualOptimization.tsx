@@ -17,6 +17,8 @@ import ValidationScorecard from './ValidationScorecard';
 import { TrackedButton, trackError } from "./ButtonTracker";
 import HelpDialog from './HelpDialog';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/contexts/AuthContext';
+import { usePostHog } from 'posthog-js/react';
 
 
 interface Listing {
@@ -51,6 +53,8 @@ export const ManualOptimization = () => {
   const [isShowHelp, setShowHelp] = useState(false);
   const [showMoreDialogOpen, setShowMoreDialogOpen] = useState(false);
   const navigate = useNavigate();
+  const posthog = usePostHog();
+  const { user } = useAuth();
 
 
   // Fetch manual listings on mount
@@ -104,7 +108,7 @@ export const ManualOptimization = () => {
       setStep(2);
       toast({ title: 'Listing submitted!', description: response.message });
     } catch (error: any) {
-      trackError(error, { location: 'handleEnrich', type: 'Manual Optimization' });
+      trackError(error, { location: 'handleEnrich', type: 'Manual Optimization' }, posthog, user);
 
       console.error('Enrich error:', error);
       let errorMessage = error.message;
@@ -169,7 +173,7 @@ export const ManualOptimization = () => {
       toast({ title: 'Listing saved!', description: 'Your optimized listing has been saved successfully.' });
     } catch (error: any) {
       console.error('Save error:', error);
-      trackError(error, { location: 'handleSave', type: 'Manual Optimization' });
+      trackError(error, { location: 'handleSave', type: 'Manual Optimization' }, posthog, user);
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
     } finally {
       setIsLoading(false);
@@ -208,7 +212,7 @@ export const ManualOptimization = () => {
       a.click();
       window.URL.revokeObjectURL(url);
     } catch (error: any) {
-      trackError(error, { location: 'handleDownloadListing', type: 'Manual Optimization' });
+      trackError(error, { location: 'handleDownloadListing', type: 'Manual Optimization' }, posthog, user);
 
       toast({ title: 'Error', description: error.message, variant: 'destructive' });
     } finally {
@@ -225,7 +229,7 @@ export const ManualOptimization = () => {
       setGeneratedImages(data.generated_image_links || []);
       setShowImagesModal(true);
     } catch (error: any) {
-      trackError(error, { location: 'handleFenerateImages', type: 'Manual Optimization' });
+      trackError(error, { location: 'handleFenerateImages', type: 'Manual Optimization' }, posthog, user);
       toast({ title: 'Error', description: error.message || 'Failed to generate images', variant: 'destructive' });
     } finally {
       setIsLoading(false);
@@ -283,7 +287,7 @@ export const ManualOptimization = () => {
       console.log(listingId)
       setStep(2);
     } catch (error: any) {
-      trackError(error, { location: 'handleOpenListingAsStep', type: 'Manual Optimization' });
+      trackError(error, { location: 'handleOpenListingAsStep', type: 'Manual Optimization' }, posthog, user);
       toast({ title: 'Error loading listing', description: error.message, variant: 'destructive' });
     } finally {
       setIsLoading(false);

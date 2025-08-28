@@ -16,6 +16,8 @@ import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext
 import ValidationScorecard from './ValidationScorecard';
 import { TrackedButton, trackError } from "./ButtonTracker";
 import HelpDialog from './HelpDialog';
+import { useAuth } from '@/contexts/AuthContext';
+import { usePostHog } from 'posthog-js/react';
 
 
 interface Listing {
@@ -49,6 +51,8 @@ export const AllManualListings = () => {
     const [visibleManualCount, setVisibleManualCount] = useState(5);
     const [isShowHelp, setShowHelp] = useState(false);
     const [showMoreDialogOpen, setShowMoreDialogOpen] = useState(false);
+    const posthog = usePostHog();
+    const { user } = useAuth();
 
 
     // Fetch manual listings on mount
@@ -102,7 +106,7 @@ export const AllManualListings = () => {
             setStep(2);
             toast({ title: 'Listing submitted!', description: response.message });
         } catch (error: any) {
-            trackError(error, { location: 'handleEnrich', type: 'Manual Optimization' });
+            trackError(error, { location: 'handleEnrich', type: 'Manual Optimization' }, posthog, user);
 
             console.error('Enrich error:', error);
             let errorMessage = error.message;
@@ -157,7 +161,7 @@ export const AllManualListings = () => {
             toast({ title: 'Listing saved!', description: 'Your optimized listing has been saved successfully.' });
         } catch (error: any) {
             console.error('Save error:', error);
-            trackError(error, { location: 'handleSave', type: 'Manual Optimization' });
+            trackError(error, { location: 'handleSave', type: 'Manual Optimization' }, posthog, user);
             toast({ title: 'Error', description: error.message, variant: 'destructive' });
         } finally {
             setIsLoading(false);
@@ -196,7 +200,7 @@ export const AllManualListings = () => {
             a.click();
             window.URL.revokeObjectURL(url);
         } catch (error: any) {
-            trackError(error, { location: 'handleDownloadListing', type: 'Manual Optimization' });
+            trackError(error, { location: 'handleDownloadListing', type: 'Manual Optimization' }, posthog, user);
 
             toast({ title: 'Error', description: error.message, variant: 'destructive' });
         } finally {
@@ -213,7 +217,7 @@ export const AllManualListings = () => {
             setGeneratedImages(data.generated_image_links || []);
             setShowImagesModal(true);
         } catch (error: any) {
-            trackError(error, { location: 'handleFenerateImages', type: 'Manual Optimization' });
+            trackError(error, { location: 'handleFenerateImages', type: 'Manual Optimization' }, posthog, user);
             toast({ title: 'Error', description: error.message || 'Failed to generate images', variant: 'destructive' });
         } finally {
             setIsLoading(false);
@@ -271,7 +275,7 @@ export const AllManualListings = () => {
             console.log(listingId)
             setStep(2);
         } catch (error: any) {
-            trackError(error, { location: 'handleOpenListingAsStep', type: 'Manual Optimization' });
+            trackError(error, { location: 'handleOpenListingAsStep', type: 'Manual Optimization' }, posthog, user);
             toast({ title: 'Error loading listing', description: error.message, variant: 'destructive' });
         } finally {
             setIsLoading(false);
