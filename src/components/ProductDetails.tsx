@@ -178,7 +178,7 @@ const ProductDetail: React.FC = () => {
         }
     };
 
-    const handleProductImageGen = async () => {
+    const handleProductImageGen = async (index) => {
         try {
             setProductImageGenerating(true);
             toast({
@@ -186,7 +186,7 @@ const ProductDetail: React.FC = () => {
                 description: "New product image is being generated...",
             });
 
-            const result = await listingsApi.generateProductImage(selectedListing._id, mainImage, prompt);
+            const result = await listingsApi.generateProductImage(selectedListing._id, selectedListing.images[index], prompt);
             if (result && result.image_url) {
                 const updatedListing = { ...selectedListing };
                 if (Array.isArray(updatedListing.images)) {
@@ -398,7 +398,7 @@ const ProductDetail: React.FC = () => {
                                                         placeholder="Add a note or comment about this product..."
                                                         onChange={(e) => setPrompt(e.target.value)}
                                                     />
-                                                    <Button disabled={productImageGenerating} onClick={handleProductImageGen} className="bg-orange-600 text-white hover:bg-orange-700 px-6 py-2 rounded-lg">
+                                                    <Button disabled={productImageGenerating} onClick={() => handleProductImageGen(idx)} className="bg-orange-600 text-white hover:bg-orange-700 px-6 py-2 rounded-lg">
                                                         <ChevronRight className="h-4 w-4" />
                                                     </Button>
                                                     <Button
