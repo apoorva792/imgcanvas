@@ -333,8 +333,8 @@ export const listingsApi = {
   },
 
   // Get all listings
-  getAllListings: async () => {
-    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/get_listings`, {
+  getAllListings: async (page: number) => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/get_listings?page=${page}`, {
       headers: getAuthHeaders(),
     });
     return handleResponse(response);
@@ -380,8 +380,8 @@ export const listingsApi = {
   },
 
   // Get listings by filename
-  getListingsByFilename: async (filename: string, fileId: string) => {
-    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/by-filename?filename=${encodeURIComponent(filename)}&file_id=${encodeURIComponent(fileId)}`, {
+  getListingsByFilename: async (filename: string, fileId: string, page: number) => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/by-filename?filename=${encodeURIComponent(filename)}&file_id=${encodeURIComponent(fileId)}&page=${page}`, {
       headers: getAuthHeaders(),
     });
 

@@ -57,7 +57,7 @@ export const ProductManagementUI = () => {
         try {
             // Case 1: "all" or no file id -> fetch everything
             if (!currentFileId || currentFileId === "all") {
-                const res = await listingsApi.getAllListings();
+                const res = await listingsApi.getAllListings(page);
                 setProducts(res.listings || res);
                 return;
             }
@@ -71,7 +71,7 @@ export const ProductManagementUI = () => {
                 return;
             }
 
-            const res = await listingsApi.getListingsByFilename(filename, currentFileId);
+            const res = await listingsApi.getListingsByFilename(filename, currentFileId, page);
             setProducts(res.listings || res);  // adjust if API returns differently
         } catch (err) {
             console.error(err);
@@ -362,6 +362,23 @@ export const ProductManagementUI = () => {
 
                         {/* Filters & View Mode */}
                         <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={() => setPage(prev => Math.max(prev - 1, 1))}
+                                    disabled={page === 1}
+                                    className="px-3 py-1 rounded bg-white border border-gray-300 hover:bg-gray-100 disabled:opacity-50"
+                                >
+                                    Prev
+                                </button>
+                                <span className="px-3 py-1">{page}</span>
+                                <button
+                                    onClick={() => setPage(prev => prev + 1)}
+                                    className="px-3 py-1 rounded bg-white border border-gray-300 hover:bg-gray-100"
+                                >
+                                    Next
+                                </button>
+                            </div>
+                                    
                             {viewMode === 'grid' && <div className="py-2 px-3 border  border-gray-300 rounded-lg hover:bg-gray-50 shadow-sm transition">
                                 <div className="flex items-center gap-4">
                                     <input
@@ -450,18 +467,22 @@ export const ProductManagementUI = () => {
                                                     />
                                                 </div>
                                                 <div className="relative h-48 bg-gradient-to-br from-yellow-100 to-yellow-200 flex items-center justify-center group rounded-xl overflow-hidden">
-                                                    <div className="w-24 h-24 bg-gray-300 rounded-full flex items-center justify-center">
+                                                    {/* <div className="w-24 h-24 bg-gray-300 rounded-full flex items-center justify-center">
                                                         <div className="text-4xl">
                                                             {product.id === 1 ? '🎧' : product.id === 2 ? '🖱️' : '☕'}
                                                         </div>
-                                                    </div>
+                                                    </div> */}
 
                                                     {/* Button - hidden until hover */}
-                                                    <button
+                                                    {/* <button
                                                         className="absolute bottom-20 px-4 py-2 bg-gray-500 text-white text-sm font-medium rounded-lg shadow-md opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                                                     >
                                                         + Add Image
-                                                    </button>
+                                                    </button> */}
+
+                                                    <img 
+                                                        src={product.images}
+                                                    />
                                                 </div>
                                             </div>
 
