@@ -12,6 +12,7 @@ import {
     DollarSign,
     Package,
     TrendingUp,
+    ChevronRight,
 } from "lucide-react";
 import { listingsApi } from "@/lib/api"; // adjust path as per your structure
 import { toast } from "@/components/ui/use-toast"; // adjust if toast hook is in another path
@@ -35,12 +36,14 @@ const ProductDetail: React.FC = () => {
     const [isLoading, setIsLoading] = useState(true);
     const listingId = id
     const [mainImage, setMainImage] = useState<string | null>(null);
+    const [prompt, setPrompt] = useState<string>("");
 
     const [enrichLoading, setEnrichLoading] = useState(false);
     const [enrichError, setEnrichError] = useState<string | null>(null);
     const [enrichReady, setEnrichReady] = useState(false);
     const [enrichedData, setEnrichedData] = useState<any>(null);
     const [enrichedId, setEnrichedId] = useState<string | null>(null);
+    const [productImageGenerating, setProductImageGenerating] = useState<boolean>(false);
 
     function stripHtml(html: string) {
         const tmp = document.createElement('div');
@@ -174,11 +177,42 @@ const ProductDetail: React.FC = () => {
             setEnrichLoading(false);
         }
     };
-    const images = [
-        "https://via.placeholder.com/400x400?text=Main+Image",
-        "https://via.placeholder.com/400x400?text=Image+2",
-        "https://via.placeholder.com/400x400?text=Image+3",
-    ];
+
+    const handleProductImageGen = async () => {
+        try {
+            setProductImageGenerating(true);
+            toast({
+                title: "Generating",
+                description: "New product image is being generated...",
+            });
+
+            const result = await listingsApi.generateProductImage(selectedListing._id, mainImage, prompt);
+            if (result && result.image_url) {
+                const updatedListing = { ...selectedListing };
+                if (Array.isArray(updatedListing.images)) {
+                    updatedListing.images = [result.image_url, ...updatedListing.images];
+                } else {
+                    updatedListing.images = [result.image_url];
+                }
+                setSelectedListing(updatedListing);
+                toast({
+                    title: "Image Generated",
+                    description: "New product image generated successfully.",
+                });
+            } else {
+                throw new Error("Image generation failed");
+            }
+        } catch (err: any) {
+            console.error("Error generating product image:", err);
+            toast({
+                title: "Image generation failed",
+                description: err.message || "Failed to generate product image",
+                variant: "destructive",
+            });
+        } finally {
+            setProductImageGenerating(false);
+        }
+    }
 
     if (isLoading) {
         return (
@@ -267,22 +301,97 @@ const ProductDetail: React.FC = () => {
                     <div className="col-span-2 flex gap-4 flex-col">
                         <div className=" flex gap-4 border rounded-lg p-5 h-fit">
                             {/* Main Image */}
-                            <div className="w-full flex justify-center">
-                                <Swiper
-                                    modules={[Navigation]}
-                                    // navigation
-                                    spaceBetween={20}
-                                    slidesPerView={1} // show only 1 image at a time
-                                    className="w-96 h-80 rounded-lg border shadow-sm"
-                                >
-                                    {[...Array(6)].map((_, idx) => (
-                                        <SwiperSlide key={idx}>
-                                            <div className="h-full w-full flex items-center justify-center border-2 border-dashed rounded-lg bg-gray-50 text-gray-400">
-                                                📷 {idx + 1}
-                                            </div>
-                                        </SwiperSlide>
-                                    ))}
-                                </Swiper>
+                            <div className="w-full flex flex-col gap-5 items-center">
+                                <div className="z-20 flex justify-center pt-2">
+                                    <label className="flex items-center gap-2 bg-orange-600 text-white px-4 py-2 rounded-lg cursor-pointer hover:bg-orange-700">
+                                        <Plus className="h-4 w-4" />
+                                        Upload Image
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            className="hidden"
+                                            onChange={(e) => {
+                                                // Add your upload logic here
+                                                const file = e.target.files?.[0];
+                                                if (file) {
+                                                    // handle file upload
+                                                }
+                                            }}
+                                        />
+                                    </label>
+                                </div>
+
+                                <div className="relative w-96 h-80">
+                                    {/* Swiper Navigation Buttons (outside image) */}
+                                    <button
+                                        className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 z-10 bg-white border rounded-full shadow p-2 hover:bg-gray-100"
+                                        type="button"
+                                        id="custom-swiper-prev"
+                                    >
+                                        <ChevronLeft className="h-5 w-5" />
+                                    </button>
+                                    <button
+                                        className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 z-10 bg-white border rounded-full shadow p-2 hover:bg-gray-100"
+                                        type="button"
+                                        id="custom-swiper-next"
+                                    >
+                                        <ChevronRight className="h-5 w-5" />
+                                    </button>
+                                    <Swiper
+                                        modules={[Navigation]}
+                                        navigation={{
+                                            prevEl: "#custom-swiper-prev",
+                                            nextEl: "#custom-swiper-next",
+                                        }}
+                                        spaceBetween={20}
+                                        slidesPerView={1}
+                                        className="w-96 h-80 rounded-lg border shadow-sm"
+                                    >
+                                        {selectedListing.images ? selectedListing.images.map((image_url, idx) => (
+                                            <SwiperSlide key={idx} className="flex-col h-fit">
+                                                <div className="h-65 w-full flex items-center justify-center border-2 border-dashed rounded-lg bg-gray-50 text-gray-400">
+                                                    <img src={image_url} alt={`Image ${idx + 1}`} className="object-contain" />
+                                                </div>
+                                                <div className="h-15 w-96 rounded-lg border shadow-sm flex items-center justify-center border-2 border-dashed rounded-lg bg-gray-50 text-gray-400 gap-2">
+                                                    <textarea
+                                                        className="w-90 h-15 p-3  rounded-lg outline-none text-sm resize-none"
+                                                        placeholder="Add a note or comment about this product..."
+                                                        onChange={(e) => setPrompt(e.target.value)}
+                                                    />
+                                                    <Button disabled={productImageGenerating} onClick={handleProductImageGen} className="bg-orange-600 text-white hover:bg-orange-700 px-6 py-2 rounded-lg">
+                                                        <ChevronRight className="h-4 w-4" />
+                                                    </Button>
+                                                    <Button
+                                                        type="button"
+                                                        variant="destructive"
+                                                        size="sm"
+                                                        onClick={async () => {
+                                                            if (!selectedListing?._id) return;
+                                                            if (!window.confirm("Are you sure you want to delete this product?")) return;
+                                                            try {
+                                                                await listingsApi.deleteListing(selectedListing._id);
+                                                                toast({
+                                                                    title: "Deleted",
+                                                                    description: "Product deleted successfully.",
+                                                                });
+                                                                navigate(-1);
+                                                            } catch (error: any) {
+                                                                toast({
+                                                                    title: "Error",
+                                                                    description: error.message || "Failed to delete product",
+                                                                    variant: "destructive",
+                                                                });
+                                                            }
+                                                        }}
+                                                        className="flex items-center gap-2"
+                                                    >
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </Button>
+                                                </div>
+                                            </SwiperSlide>
+                                        )) : <p>No images available</p>}
+                                    </Swiper>
+                                </div>
                             </div>
                         </div>
                         <div className="lg:col-span-2 p-6 border rounded-2xl shadow-sm">

@@ -432,6 +432,16 @@ export const listingsApi = {
     return handleResponse(response);
   },
 
+  // Generate product images for a listing
+  generateProductImage: async (listingId: string, image_url: string, prompt: string) => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/generate_product_image/${listingId}`, {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ image_url, prompt }),
+    });
+    return handleResponse(response);
+  },
+
   // Get file processing status by filename and fileId
   getFileStatus: async (filename: string, fileId: string) => {
     const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/file-status?filename=${encodeURIComponent(filename)}&file_id=${encodeURIComponent(fileId)}`, {
