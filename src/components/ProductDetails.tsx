@@ -214,6 +214,31 @@ const ProductDetail: React.FC = () => {
         }
     }
 
+    const handleProductImageUpload = async (e) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            try {
+                const result = await listingsApi.uploadProductImage(selectedListing._id, file);
+                if (result.image_url) {
+                    setSelectedListing((prev) => ({
+                        ...prev,
+                        images: [result.image_url, ...(prev.images || [])],
+                    }));
+                    toast({
+                        title: "Image Uploaded",
+                        description: "Product image uploaded successfully.",
+                    });
+                }
+            } catch (err: any) {
+                toast({
+                    title: "Upload failed",
+                    description: err.message || "Failed to upload product image",
+                    variant: "destructive",
+                });
+            }
+        }
+    }
+
     if (isLoading) {
         return (
             <div className="p-6 text-gray-500">
@@ -310,13 +335,7 @@ const ProductDetail: React.FC = () => {
                                             type="file"
                                             accept="image/*"
                                             className="hidden"
-                                            onChange={(e) => {
-                                                // Add your upload logic here
-                                                const file = e.target.files?.[0];
-                                                if (file) {
-                                                    // handle file upload
-                                                }
-                                            }}
+                                            onChange={handleProductImageUpload}
                                         />
                                     </label>
                                 </div>

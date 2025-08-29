@@ -442,6 +442,22 @@ export const listingsApi = {
     return handleResponse(response);
   },
 
+  uploadProductImage: async (listingId: string, file: File) => {
+      const formData = new FormData();
+      formData.append("image", file); 
+
+      // Remove Content-Type header so browser sets it automatically
+      const headers = { ...getAuthHeaders() };
+      delete headers['Content-Type'];
+
+      const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/upload-product-image/${listingId}`, {
+          method: "POST",
+          headers,
+          body: formData,
+      });
+      return handleResponse(response);
+  },
+
   // Get file processing status by filename and fileId
   getFileStatus: async (filename: string, fileId: string) => {
     const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/file-status?filename=${encodeURIComponent(filename)}&file_id=${encodeURIComponent(fileId)}`, {
