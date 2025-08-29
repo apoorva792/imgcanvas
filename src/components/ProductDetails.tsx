@@ -222,7 +222,7 @@ const ProductDetail: React.FC = () => {
                 if (result.image_url) {
                     setSelectedListing((prev) => ({
                         ...prev,
-                        images: [result.image_url, ...(prev.images || [])],
+                        images: [...(prev.images || []), result.image_url],
                     }));
                     toast({
                         title: "Image Uploaded",
@@ -318,7 +318,7 @@ const ProductDetail: React.FC = () => {
                     <ChevronLeft className="h-4 w-4" />
                     Back to Products
                 </Button> */}
-                {
+                {/* {
                     localStorage.getItem("allListings") ? <Button
                         variant="ghost"
                         size="sm"
@@ -335,9 +335,9 @@ const ProductDetail: React.FC = () => {
                         <ChevronLeft className="h-4 w-4" />
                         Previous product
                     </Button> : <></>
-                }
+                } */}
 
-                {
+                {/* {
                     localStorage.getItem("allListings") ? <Button
                         variant="ghost"
                         size="sm"
@@ -352,7 +352,7 @@ const ProductDetail: React.FC = () => {
                         <ChevronRight className="h-4 w-4" />
                         Next Product
                     </Button> : <></>
-                }
+                } */}
             </div>
 
             <div className="flex items-center justify-between px-6">
@@ -661,7 +661,7 @@ const ProductDetail: React.FC = () => {
                     {/* Analytics and Pricing */}
                     <div className="lg:col-span-1 space-y-6">
                         {/* Analytics Insights */}
-                        <div className="p-6  border rounded-2xl shadow-sm">
+                        {/* <div className="p-6  border rounded-2xl shadow-sm">
                             <h2 className="text-lg font-semibold flex items-center gap-2 mb-4">
                                 <TrendingUp className="w-5 h-5 text-blue-600" />
                                 Analytics Insights
@@ -695,6 +695,24 @@ const ProductDetail: React.FC = () => {
                                     </div>
                                     <span className="font-semibold">8.5/10</span>
                                 </div>
+                            </div>
+                        </div> */}
+
+                        <div className="p-6  border rounded-2xl shadow-sm">
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                    <Package className="w-4 h-4 text-blue-500" />
+                                    ASIN
+                                </div>
+                                <span className="font-semibold">{selectedListing.asin}</span>
+                            </div>
+
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                    <Package className="w-4 h-4 text-blue-500" />
+                                    SKU
+                                </div>
+                                <span className="font-semibold">{selectedListing.sku}</span>
                             </div>
                         </div>
 

@@ -281,6 +281,14 @@ export const listingsApi = {
     return handleResponse(response);
   },
 
+  getCsvSourceCount: async (csvSource: string) => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/csv-source-count?csvSource=${csvSource}`, {
+      headers: getAuthHeaders(),
+    });
+
+    return handleResponse(response);
+  },
+
   enhanceMultipleListings: async (listingIds: []) => {
     const response = await fetchWithAuthRetry(`http://127.0.0.1:8000/listings/multiple-listings`, {
       method: 'POST',

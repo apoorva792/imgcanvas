@@ -36,6 +36,9 @@ export const ProductManagementUI = () => {
     const [dateOptions, setDateOptions] = useState<string[]>([]);
     const [csvSources, setCsvSources] = useState<CsvSource[]>([]);
 
+    const [csvDoneCount, setCsvDoneCount] = useState(0);
+    const [csvTotalCount, setCsvTotalCount] = useState(0);
+
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
@@ -43,9 +46,9 @@ export const ProductManagementUI = () => {
     const [totalPages, setTotalPages] = useState(1);
 
 
-    useEffect(() => {
-        localStorage.setItem("allListings", JSON.stringify(products));  
-    }, [products])
+    // useEffect(() => {
+    //     localStorage.setItem("allListings", JSON.stringify(products));  
+    // }, [products])
 
     const fetchProducts = async (
         currentFileId: any = fileId,
@@ -72,6 +75,11 @@ export const ProductManagementUI = () => {
             }
 
             const res = await listingsApi.getListingsByFilename(filename, currentFileId, page);
+            const countResponse = await listingsApi.getCsvSourceCount(filename);
+
+            setCsvDoneCount(countResponse.count.doneCount || 0);
+            setCsvTotalCount(countResponse.count.totalCount || 0);
+
             setProducts(res.listings || res);  // adjust if API returns differently
         } catch (err) {
             console.error(err);
@@ -85,7 +93,7 @@ export const ProductManagementUI = () => {
             .sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
 
     // Fetch CSV sources
-    const fetchCsvSources = async () => {
+    const fetchCsvSources = async () => {  
         try {
             const sourcesResp = await listingsApi.getCsvSources();
             const raw = sourcesResp?.sources ?? [];
@@ -362,6 +370,9 @@ export const ProductManagementUI = () => {
 
                         {/* Filters & View Mode */}
                         <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2">
+                                {csvDoneCount} / {csvTotalCount}
+                            </div>
                             <div className="flex items-center gap-2">
                                 <button
                                     onClick={() => setPage(prev => Math.max(prev - 1, 1))}
