@@ -43,7 +43,9 @@ export const ProductManagementUI = () => {
     const [totalPages, setTotalPages] = useState(1);
 
 
-
+    useEffect(() => {
+        localStorage.setItem("allListings", JSON.stringify(products));  
+    }, [products])
 
     const fetchProducts = async (
         currentFileId: any = fileId,

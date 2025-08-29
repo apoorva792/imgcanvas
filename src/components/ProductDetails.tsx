@@ -309,7 +309,7 @@ const ProductDetail: React.FC = () => {
         <div className="min-h-screen bg-gray-50">
             {/* Header */}
             <div className="flex items-center justify-between p-4">
-                <Button
+                {/* <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => navigate(-1)}
@@ -317,7 +317,42 @@ const ProductDetail: React.FC = () => {
                 >
                     <ChevronLeft className="h-4 w-4" />
                     Back to Products
-                </Button>
+                </Button> */}
+                {
+                    localStorage.getItem("allListings") ? <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                            const listings = localStorage.getItem("allListings");
+                            const listingsArr = listings ? JSON.parse(listings) : [];
+                            const currentIndex = listingsArr.findIndex((doc: any) => doc._id === id);
+                            if (currentIndex > 0 && listingsArr[currentIndex - 1]) {
+                                navigate(`/app/product-details/${listingsArr[currentIndex - 1]._id}`);
+                            }
+                        }}
+                        className="flex items-center gap-2"
+                    >
+                        <ChevronLeft className="h-4 w-4" />
+                        Previous product
+                    </Button> : <></>
+                }
+
+                {
+                    localStorage.getItem("allListings") ? <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                            const listings = localStorage.getItem("allListings");
+                            const listingsArr = listings ? JSON.parse(listings) : [];
+                            const currentIndex = listingsArr.findIndex((doc: any) => doc._id === id);
+                            navigate(`/app/product-details/${listingsArr[currentIndex + 1]?._id}`);
+                        }}
+                        className="flex items-center gap-2"
+                    >
+                        <ChevronRight className="h-4 w-4" />
+                        Next Product
+                    </Button> : <></>
+                }
             </div>
 
             <div className="flex items-center justify-between px-6">
