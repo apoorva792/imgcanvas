@@ -466,6 +466,15 @@ export const listingsApi = {
       return handleResponse(response);
   },
 
+  uploadProductImageLink: async (listingId: string, imageUrl: string) => {
+      const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/upload-product-image-link/${listingId}`, {
+          method: "POST",
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ image_url: imageUrl }),
+      });
+      return handleResponse(response);
+  },
+
   // Get file processing status by filename and fileId
   getFileStatus: async (filename: string, fileId: string) => {
     const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/file-status?filename=${encodeURIComponent(filename)}&file_id=${encodeURIComponent(fileId)}`, {

@@ -260,6 +260,34 @@ const ProductDetail: React.FC = () => {
         }
     }
 
+    const handleProductImageLinkUpload = async (e) => {
+        e.preventDefault();
+        const form = e.target as HTMLFormElement;
+        const input = form.elements.namedItem("imageUrl") as HTMLInputElement;
+        const url = input.value.trim();
+        if (!url) return;
+        try {
+            const result = await listingsApi.uploadProductImageLink(selectedListing._id, url);
+            if (result.image_url) {
+                setSelectedListing((prev) => ({
+                    ...prev,
+                    images: [...(prev.images || []), result.image_url],
+                }));
+                toast({
+                    title: "Image Added",
+                    description: "Product image added successfully.",
+                });
+                form.reset();
+            }
+        } catch (err: any) {
+            toast({
+                title: "Add failed",
+                description: err.message || "Failed to add image link",
+                variant: "destructive",
+            });
+        }
+    }
+
     if (isLoading) {
         return (
             <div className="p-6 text-gray-500">
@@ -348,7 +376,8 @@ const ProductDetail: React.FC = () => {
                         <div className=" flex gap-4 border rounded-lg p-5 h-fit">
                             {/* Main Image */}
                             <div className="w-full flex flex-col gap-5 items-center">
-                                <div className="z-20 flex justify-center pt-2">
+                                <div className="z-20 flex flex-col items-center pt-2 gap-3">
+                                    {/* Upload Image Button */}
                                     <label className="flex items-center gap-2 bg-orange-600 text-white px-4 py-2 rounded-lg cursor-pointer hover:bg-orange-700">
                                         <Plus className="h-4 w-4" />
                                         Upload Image
@@ -359,6 +388,22 @@ const ProductDetail: React.FC = () => {
                                             onChange={handleProductImageUpload}
                                         />
                                     </label>
+                                    {/* Add Image by Link */}
+                                    <form
+                                        className="flex gap-2"
+                                        onSubmit={handleProductImageLinkUpload}
+                                    >
+                                        <input
+                                            type="url"
+                                            name="imageUrl"
+                                            placeholder="Paste image link..."
+                                            className="border rounded-lg px-3 py-2 text-sm w-64"
+                                            required
+                                        />
+                                        <Button type="submit" className="bg-orange-600 text-white hover:bg-orange-700 px-4 py-2 rounded-lg">
+                                            Add Link
+                                        </Button>
+                                    </form>
                                 </div>
 
                                 <div className="relative w-96 h-80">
