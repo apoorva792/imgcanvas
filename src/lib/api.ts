@@ -361,6 +361,14 @@ export const listingsApi = {
     return handleResponse(response);
   },
 
+  deleteListingProductImage: async (listingId: string, imageIndex: number) => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/delete-image?_id=${listingId}&index_to_del=${imageIndex}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders(),
+    });
+    return handleResponse(response);
+  },
+
   // Delete all listings
   deleteAllListings: async () => {
     const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/ete-all`, {
