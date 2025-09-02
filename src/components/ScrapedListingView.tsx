@@ -84,8 +84,7 @@ const ScrapedListingView: React.FC<ScrapedListingViewProps> = ({
         {/* Action buttons */}
         <div className="flex flex-wrap gap-3 pt-4 border-t">
           {onEnrich && (
-            user ? (
-              <TrackedButton
+            <TrackedButton
                 trackingName="enhance_listing_click"
                 trackingContext={{
                   section: 'ScrapedListingView'
@@ -96,15 +95,6 @@ const ScrapedListingView: React.FC<ScrapedListingViewProps> = ({
               >
                 Enhance Listing
               </TrackedButton>
-            ) : (
-              <Button
-                size="lg"
-                className="flex-1 min-w-48"
-                onClick={() => navigate('/login')} // or open signup dialog
-              >
-                Signup to Enhance
-              </Button>
-            )
           )}
           {onSave && (
             <Button onClick={onSave} size="lg" variant="secondary" className="flex-1 min-w-36">

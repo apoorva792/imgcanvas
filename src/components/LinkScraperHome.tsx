@@ -13,6 +13,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { TrackedButton, trackError } from '@/components/ButtonTracker';
 import axios from 'axios';
 import { useAuth } from '@/contexts/AuthContext';
+import { Dialog, DialogContent } from '@radix-ui/react-dialog';
 
 // Utility to extract ASIN from Amazon URL
 function extractASIN(url: string): string | null {
@@ -90,10 +91,7 @@ const LinkScraperForHome: React.FC = () => {
         try {
             // const result = await listingsApi.scrapeListing(asin);
             const listingRes = await listingsApi.scrapeListingForHome(asin)
-            setSelectedListing({
-                ...listingRes.data,
-                bullet_points: listingRes.data.bullet_points || listingRes.data.bullets || listingRes.data.bulletPoints || [],
-            });
+            setSelectedListing(listingRes);
             setShowSingleView(true);
             setUrl('');
         } catch (err: any) {
@@ -125,34 +123,28 @@ const LinkScraperForHome: React.FC = () => {
         setEnrichedData(null);
         setEnrichedId(null);
 
-        // Compose description: bullet_points + specs + description
-        const bulletPointsText = (listing.bullet_points || []).join('\n');
-        const specsText = listing.product_specs
-            ? Object.entries(listing.product_specs)
-                .map(([key, value]) => `${key}: ${value}`)
-                .join('\n')
-            : '';
-        const fullDescription = [bulletPointsText, specsText, listing.product_description || '']
+        // Compose description: about the item + features
+        const fullDescription = [listing.about_this_item, listing.features]
             .filter(Boolean)
             .join('\n');
 
         // Prepare payload
         const payload = {
-            title: listing.product_title,
-            bullet_points: listing.bullet_points,
-            description: fullDescription,
-            specs: listing.product_specs,
-            image_url: listing.images[0],
+            product_title: listing.product_title,
+            product_description: fullDescription
         };
 
         try {
             console.log(payload)
-            const result = await listingsApi.addSingleListing(payload);
+            const result = await listingsApi.addSingleGuestListing(payload);
 
-            setEnrichedId(result.id);
+            setEnrichedData(result);
+            setShowComparison(true);
+
+            // setEnrichedId(result.id);
             toast({ title: 'Listing enriched successfully', description: 'Fetching enhanced listing...' });
             // Immediately show comparison view after enrichment
-            handleFetchEnriched(result.id);
+            // handleFetchEnriched(result.id);
         } catch (err: any) {
             trackError(err, { location: 'handleEnrich', type: 'Amazon Scraper' });
             setEnrichError(err.message || 'Failed to enrich listing');

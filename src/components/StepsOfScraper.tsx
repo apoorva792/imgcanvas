@@ -2,6 +2,7 @@ import { Link, BarChart3, Wand2, ShoppingCart, Zap } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import ScraperAtHomePage from './ScraperAtHomepage';
+import LinkScraperForHome from './LinkScraperHome';
 
 
 const steps = [
@@ -79,16 +80,15 @@ export default function ScrollStackedSteps() {
                     </div>
                 ))}
             </div>
-            <div className="w-full flex justify-center bg-[#fff4e5] pb-16 pt-7">
-                <button
-                    className="group bg-[#ee8245] hover:bg-[#ee8245]/90 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-[#ee8245]/25 animate-pulse hover:animate-none"
-                    onClick={() => setScraperOpen(true)}
-                >
-                    Try This Feature
-                    <Zap className="inline-block ml-2 w-4 h-4 sm:w-5 sm:h-5 group-hover:rotate-12 transition-transform duration-300" />
-                </button>
+            {/* <ScraperAtHomePage open={true} setOpen={setScraperOpen} /> */}
+
+            <div>
+                <div className="h-fit bg-[#fff4e5] p-0 bg-white">
+                    <div className="p-4">
+                        <LinkScraperForHome />
+                    </div>
+                </div>
             </div>
-            <ScraperAtHomePage open={scraperOpen} setOpen={setScraperOpen} />
         </div>
     );
 }
