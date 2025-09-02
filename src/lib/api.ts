@@ -417,6 +417,25 @@ export const listingsApi = {
     return response.json();
   },
 
+  addSingleGuestListing: async (listingData: any) => {
+    const response = await fetchWithAuthRetry(`${API_CONFIG.BASE_URL}/listings/generate-listing`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(listingData),
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+    }
+
+    const enrichedData = await response.json();
+    enrichedData.images = [enrichedData.image_url];
+
+    return enrichedData;
+  },
+
   // Download Enriched Listings by filename and fileId
   downloadCsvById: async (filename: string, fileId: string) => {
     const token = sessionStorage.getItem('access_token');
@@ -536,16 +555,27 @@ export const listingsApi = {
   },
 
   scrapeListingForHome: async (asin: string) => {
-    const response = await fetchWithAuthRetry(
-      `${API_CONFIG.BASE_URL}/listings/scrape-asin/${encodeURIComponent(asin)}`,
+    const scraperResponse = await fetchWithAuthRetry(
+      `${API_CONFIG.BASE_URL}/scraping/single-asin?asin=${encodeURIComponent(asin)}`,
       {
-        method: 'get',
+        method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
       }
     );
-    return handleResponse(response);
+
+    const parsedScraperResponse = await handleResponse(scraperResponse);
+
+    const productTitle = parsedScraperResponse.title;
+    const productDescription = parsedScraperResponse.about_this_item + " " + parsedScraperResponse.features;
+    const images = [parsedScraperResponse.image_url];
+
+    return {
+      "product_title": productTitle,
+      "product_description": productDescription,
+      "images": images
+    }
   },
 
   // Get a single scraped listing by scraping_id
