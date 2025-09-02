@@ -353,7 +353,7 @@ export const ProductManagementUI = () => {
                 </div>
 
                 {/* Main Content */}
-                <div className="flex-1 p-6 flex flex-col">
+                <div className="flex-1 flex flex-col">
                     {/* Search and Controls */}
                     <div className="flex flex-col md:flex-row items-center justify-between mb-6 gap-4 md:gap-0">
                         {/* Search Box */}
@@ -460,11 +460,11 @@ export const ProductManagementUI = () => {
 
                     {/* Product Grid/List - Scrollable */}
                     {!loading && (
-                        < div className="flex-1 overflow-y-auto">
+                        <div className="flex-1 overflow-y-auto p-2">
                             {viewMode === 'grid' && (
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                <div className="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                                     {filteredProducts.map((product) => (
-                                        <div key={product._id || product.id} className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                                        <div key={product._id || product.id} className="p-2 bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
                                             <div className="relative">
                                                 <div className="absolute top-3 left-3 z-10">
                                                     <input
@@ -497,7 +497,7 @@ export const ProductManagementUI = () => {
                                                 </div>
                                             </div>
 
-                                            <div className="p-4">
+                                            <div className="">
                                                 <h3 className="font-medium text-gray-900 mb-2 line-clamp-2">{product.product_title || product.title}</h3>
                                                 <p className="text-sm text-gray-600 mb-1">{product.category}</p>
 
@@ -541,7 +541,7 @@ export const ProductManagementUI = () => {
                                     </div>
                                     <div className="divide-y divide-gray-200">
                                         {filteredProducts.map((product) => (
-                                            <div key={product._id || product.id} className="p-4 flex items-center gap-4 hover:bg-gray-50">
+                                            <div key={product._id || product.id} className="flex items-center gap-4 hover:bg-gray-50">
                                                 <input
                                                     type="checkbox"
                                                     checked={selectedProducts.has(product._id)}
@@ -556,7 +556,7 @@ export const ProductManagementUI = () => {
                                                         {product.id === 1 ? '🎧' : product.id === 2 ? '🖱️' : '☕'}
                                                     </span>
                                                 </div>
-                                                <div className="flex-1">
+                                                <div className="flex-1 w-[30vw]">
                                                     <h3 className="font-medium text-gray-900 mb-2 line-clamp-2">{product.product_title || product.title}</h3>
                                                     <p className="text-sm text-gray-600 mb-1">{product.category}</p>
                                                     <p className="text-xs text-gray-500 mb-2 line-clamp-1">From: {product.raw_csv_source}</p>
