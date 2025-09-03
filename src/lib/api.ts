@@ -431,7 +431,6 @@ export const listingsApi = {
     }
 
     const enrichedData = await response.json();
-    enrichedData.images = [enrichedData.image_url];
 
     return enrichedData;
   },
