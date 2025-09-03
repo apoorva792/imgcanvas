@@ -13,7 +13,8 @@ import { useToast } from '@/components/ui/use-toast';
 import { TrackedButton, trackError } from '@/components/ButtonTracker';
 import axios from 'axios';
 import { useAuth } from '@/contexts/AuthContext';
-import { Dialog, DialogContent } from '@radix-ui/react-dialog';
+import { Dialog, DialogContent, DialogOverlay } from '@radix-ui/react-dialog';
+import HomePageScrapedResult from './HomePageScrapedResult'
 
 // Utility to extract ASIN from Amazon URL
 function extractASIN(url: string): string | null {
@@ -199,88 +200,48 @@ const LinkScraperForHome: React.FC = () => {
     }, [showComparison, enrichedId]);
 
     // Show comparison view
-    if (showComparison && selectedListing) {
-        if (externalLoading || !enrichedData) {
-            return (
-                <div className="w-full bg-background min-h-screen px-4 md:px-8 py-6 flex items-center justify-center">
-                    <LoadingAnimation message="Loading enhanced listing..." />
-                </div>
-            );
-        }
-        return (
-            <div className="w-full bg-background min-h-screen px-4 md:px-8 py-6">
-                <div className="mb-6">
-                    <Button variant="ghost" size="sm" onClick={handleBack} className="flex items-center gap-2">
-                        <ArrowLeft className="w-4 h-4" />
-                        Back to Listings
-                    </Button>
-                </div>
-                <div className="mb-8">
-                    <h1 className="text-2xl font-semibold text-foreground mb-2">
-                        Listing Enhancement Results
-                    </h1>
-                    <p className="text-muted-foreground">Compare your original listing with the AI-enhanced version</p>
-                </div>
-                <ListingComparison
-                    originalTitle={selectedListing.product_title}
-                    originalBullets={selectedListing.bullet_points || []}
-                    originalDescription={selectedListing.product_description || ''}
-                    originalImage={selectedListing.images[0] || ''}
-                    improvedTitle={enrichedData.product_title || ''}
-                    improvedBullets={enrichedData.bullet_points || []}
-                    improvedDescription={enrichedData.product_description || ''}
-                    improvedImage={enrichedData.image_url || selectedListing.images[0] || ''}
-                />
-            </div>
-        );
-    }
+    // if (showComparison && selectedListing) {
+    //     if (externalLoading || !enrichedData) {
+    //         return (
+    //             <div className="w-full bg-background min-h-screen px-4 md:px-8 py-6 flex items-center justify-center">
+    //                 <LoadingAnimation message="Loading enhanced listing..." />
+    //             </div>
+    //         );
+    //     }
+    //     return (
+    //         <div className="w-full bg-background min-h-screen px-4 md:px-8 py-6">
+    //             <div className="mb-6">
+    //                 <Button variant="ghost" size="sm" onClick={handleBack} className="flex items-center gap-2">
+    //                     <ArrowLeft className="w-4 h-4" />
+    //                     Back to Listings
+    //                 </Button>
+    //             </div>
+    //             <div className="mb-8">
+    //                 <h1 className="text-2xl font-semibold text-foreground mb-2">
+    //                     Listing Enhancement Results
+    //                 </h1>
+    //                 <p className="text-muted-foreground">Compare your original listing with the AI-enhanced version</p>
+    //             </div>
+    //             <ListingComparison
+    //                 originalTitle={selectedListing.product_title}
+    //                 originalBullets={selectedListing.bullet_points || []}
+    //                 originalDescription={selectedListing.product_description || ''}
+    //                 originalImage={selectedListing.images[0] || ''}
+    //                 improvedTitle={enrichedData.product_title || ''}
+    //                 improvedBullets={enrichedData.bullet_points || []}
+    //                 improvedDescription={enrichedData.product_description || ''}
+    //                 improvedImage={enrichedData.image_url || selectedListing.images[0] || ''}
+    //             />
+    //         </div>
+    //     );
+    // }
 
     // Show single scraped listing view with validation
-    if (showSingleView && selectedListing) {
-        return (
-            <div className="w-full bg-background min-h-screen px-4 md:px-8 py-6">
-                <div className="mb-6">
-                    <Button variant="ghost" size="sm" onClick={handleBack} className="flex items-center gap-2">
-                        <ArrowLeft className="w-4 h-4" />
-                        Back to Listings
-                    </Button>
-                </div>
+    // if (showSingleView && selectedListing) {
+    //     return (
 
-                {enrichLoading ? (
-                    <LoadingAnimation message="Analyzing and enhancing your listing..." />
-                ) : enrichError ? (
-                    <div className="flex flex-col items-center justify-center min-h-[40vh] text-destructive">
-                        <span className="text-lg font-medium mb-2">{enrichError}</span>
-                        {enrichReady && (
-                            <Button onClick={() => handleFetchEnriched()} className="mt-4">
-                                Try Fetching Again
-                            </Button>
-                        )}
-                    </div>
-                ) : (
-                    <div className="grid lg:grid-cols-3 gap-6">
-                        <div className="lg:col-span-2">
-                            <ScrapedListingView
-                                title={selectedListing.product_title}
-                                bullet_points={selectedListing.bullet_points || []}
-                                description={selectedListing.product_description || ''}
-                                image_url={selectedListing.images[0] || ''}
-                                onEnrich={() => handleEnrich(selectedListing)}
-                            />
-                        </div>
-                        <div className="lg:col-span-1">
-                            <ValidationScorecard
-                                title={selectedListing.product_title}
-                                bulletPoints={selectedListing.bullet_points || []}
-                                description={selectedListing.product_description || ''}
-                                imageUrl={selectedListing.images[0] || ''}
-                            />
-                        </div>
-                    </div>
-                )}
-            </div>
-        );
-    }
+    //     );
+    // }
 
     // Main screen: Input + listings
     return (
@@ -392,6 +353,112 @@ const LinkScraperForHome: React.FC = () => {
                             </p>
                         </div>
                     </div>
+
+                    {showSingleView && selectedListing && (
+                        // Modal Overlay
+                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+                            <div className="relative w-full max-w-7xl max-h-[90vh] bg-white rounded-lg shadow-xl overflow-y-auto p-8">
+                                <div className="w-full min-h-screen px-4 md:px-8 py-6 bg-white rounded-lg">
+                                    <div className="mb-6">
+                                        <Button variant="ghost" size="sm" onClick={handleBack} className="flex items-center gap-2">
+                                            <ArrowLeft className="w-4 h-4" />
+                                            Back to Listings
+                                        </Button>
+                                    </div>
+
+                                    {enrichLoading ? (
+                                        <LoadingAnimation message="Analyzing and enhancing your listing..." />
+                                    ) : enrichError ? (
+                                        <div className="flex flex-col items-center justify-center min-h-[40vh] text-destructive">
+                                            <span className="text-lg font-medium mb-2">{enrichError}</span>
+                                            {enrichReady && (
+                                                <Button onClick={() => handleFetchEnriched()} className="mt-4">
+                                                    Try Fetching Again
+                                                </Button>
+                                            )}
+                                        </div>
+                                    ) : (
+                                        <div className="grid lg:grid-cols-3 gap-6">
+                                            <div className="lg:col-span-2">
+                                                <ScrapedListingView
+                                                    title={selectedListing.product_title}
+                                                    bullet_points={selectedListing.bullet_points || []}
+                                                    description={selectedListing.product_description || ''}
+                                                    image_url={selectedListing.images[0] || ''}
+                                                    onEnrich={() => handleEnrich(selectedListing)}
+                                                />
+                                            </div>
+                                            <div className="lg:col-span-1">
+                                                <ValidationScorecard
+                                                    title={selectedListing.product_title}
+                                                    bulletPoints={selectedListing.bullet_points || []}
+                                                    description={selectedListing.product_description || ''}
+                                                    imageUrl={selectedListing.images[0] || ''}
+                                                />
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                                {/* Optional: Close Button */}
+                                <button
+                                    onClick={handleBack}
+                                    className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-2xl"
+                                    aria-label="Close Modal"
+                                >
+                                    &times;
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {showComparison && selectedListing && (
+                        // Modal Overlay
+                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+                            {/* Modal Container */}
+                            <div className="relative w-full max-w-7xl max-h-[90vh] bg-white rounded-lg shadow-xl overflow-y-auto p-8">
+                                {externalLoading || !enrichedData ? (
+                                    <div className="w-full flex items-center justify-center">
+                                        <LoadingAnimation message="Loading enhanced listing..." />
+                                    </div>
+                                ) : (
+                                    <>
+                                        <div className="mb-6">
+                                            <Button variant="ghost" size="sm" onClick={handleBack} className="flex items-center gap-2">
+                                                <ArrowLeft className="w-4 h-4" />
+                                                Back to Listings
+                                            </Button>
+                                        </div>
+                                        <div className="mb-8">
+                                            <h1 className="text-2xl font-semibold text-foreground mb-2">
+                                                Listing Enhancement Results
+                                            </h1>
+                                            <p className="text-muted-foreground">Compare your original listing with the AI-enhanced version</p>
+                                        </div>
+                                        <ListingComparison
+                                            originalTitle={selectedListing.product_title}
+                                            originalBullets={selectedListing.bullet_points || []}
+                                            originalDescription={selectedListing.product_description || ''}
+                                            originalImage={selectedListing.images[0] || ''}
+                                            improvedTitle={enrichedData.product_title || ''}
+                                            improvedBullets={enrichedData.bullet_points || []}
+                                            improvedDescription={enrichedData.product_description || ''}
+                                            improvedImage={enrichedData.image_url || selectedListing.images[0] || ''}
+                                        />
+                                    </>
+                                )}
+                                {/* Optional Close Button */}
+                                <button
+                                    onClick={handleBack}
+                                    className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 text-2xl"
+                                    aria-label="Close Modal"
+                                >
+                                    &times;
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+
 
                 </CardContent>
             </Card>
