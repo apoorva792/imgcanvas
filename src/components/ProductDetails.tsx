@@ -20,7 +20,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import ValidationScorecard from "./ValidationScorecard";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
-import { Swiper, SwiperSlide } from "swiper/react";
+import { Swiper, SwiperSlide, useSwiper } from "swiper/react";
 import { Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
@@ -44,6 +44,8 @@ const ProductDetail: React.FC = () => {
     const [enrichedData, setEnrichedData] = useState<any>(null);
     const [enrichedId, setEnrichedId] = useState<string | null>(null);
     const [productImageGenerating, setProductImageGenerating] = useState<boolean>(false);
+
+    const swiper = useSwiper();
 
     function stripHtml(html: string) {
         const tmp = document.createElement('div');
@@ -406,94 +408,57 @@ const ProductDetail: React.FC = () => {
                     {/* Product Image */}
                     <div className="flex flex-col 2xl:flex-row gap-4">
                         <div className="flex flex-col lg:flex-row">
-                            <div className=" flex gap-4 border rounded-lg p-5 h-fit">
+                            <div className="flex justify-center gap-4 border rounded-lg p-5 h-fit">
                                 {/* Main Image */}
-                                <div className="w-full flex flex-col gap-5 items-center">
-                                    <div className="z-20 flex flex-col items-center pt-2 gap-3">
-                                        {/* Upload Image Button */}
-                                        <label className="flex items-center gap-2 bg-orange-600 text-white px-4 py-2 rounded-lg cursor-pointer hover:bg-orange-700">
-                                            <Plus className="h-4 w-4" />
-                                            Upload Image
-                                            <input
-                                                type="file"
-                                                accept="image/*"
-                                                className="hidden"
-                                                onChange={handleProductImageUpload}
-                                            />
-                                        </label>
-                                        {/* Add Image by Link */}
-                                        <form
-                                            className="flex gap-2"
-                                            onSubmit={handleProductImageLinkUpload}
-                                        >
-                                            <input
-                                                type="url"
-                                                name="imageUrl"
-                                                placeholder="Paste image link..."
-                                                className="border rounded-lg px-3 py-2 text-sm w-64"
-                                                required
-                                            />
-                                            <Button type="submit" className="bg-orange-600 text-white hover:bg-orange-700 px-4 py-2 rounded-lg">
-                                                Add Link
-                                            </Button>
-                                        </form>
-                                    </div>
-
-                                    <div className="relative w-96 h-80">
-                                        {/* Swiper Navigation Buttons (outside image) */}
-                                        <button
-                                            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 z-10 bg-white border rounded-full shadow p-2 hover:bg-gray-100"
-                                            type="button"
-                                            id="custom-swiper-prev"
-                                        >
-                                            <ChevronLeft className="h-5 w-5" />
-                                        </button>
-                                        <button
-                                            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 z-10 bg-white border rounded-full shadow p-2 hover:bg-gray-100"
-                                            type="button"
-                                            id="custom-swiper-next"
-                                        >
-                                            <ChevronRight className="h-5 w-5" />
-                                        </button>
+                                <div className="w-fit flex flex-col gap-5 items-center border-2 border-red-600">
+                                    <div className="relative w-[25vw] min-w-[200px] aspect-square ">
                                         <Swiper
                                             modules={[Navigation]}
-                                            navigation={{
-                                                prevEl: "#custom-swiper-prev",
-                                                nextEl: "#custom-swiper-next",
-                                            }}
                                             spaceBetween={20}
                                             slidesPerView={1}
-                                            className="w-96 h-80 rounded-lg border shadow-sm"
+                                            className="w-[25vw] min-w-[200px] aspect-square rounded-lg border shadow-sm"
+                                            onSwiper={(swiperInstance) => {
+                                                // Save swiper instance to state for external navigation
+                                                // (You may want to use useRef instead of useSwiper for this)
+                                                // setSwiper(swiperInstance);
+                                                // If you want to keep using useSwiper, you can ignore this.
+                                            }}
+                                            ref={(node) => {
+                                                // If you want to use swiper variable for navigation, use ref instead of useSwiper
+                                                // Example: setSwiper(node?.swiper)
+                                                // But if you use useSwiper, it only works inside SwiperSlide children.
+                                            }}
                                         >
                                             {selectedListing.images ? selectedListing.images.map((image_url, idx) => (
-                                                <SwiperSlide key={idx} className="flex-col h-fit">
-                                                    <div className="h-65 w-full flex items-center justify-center border-2 border-dashed rounded-lg bg-gray-50 text-gray-400">
-                                                        <img src={image_url} alt={`Image ${idx + 1}`} className="object-contain" />
-                                                    </div>
-                                                    <div className="h-15 w-96 rounded-lg border shadow-sm flex items-center justify-center border-2 border-dashed rounded-lg bg-gray-50 text-gray-400 gap-2">
-                                                        <textarea
-                                                            className="w-90 h-15 p-3  rounded-lg outline-none text-sm resize-none"
-                                                            placeholder="Add a note or comment about this product..."
-                                                            onChange={(e) => setPrompt(e.target.value)}
-                                                        />
-                                                        <Button disabled={productImageGenerating} onClick={() => handleProductImageGen(idx)} className="bg-orange-600 text-white hover:bg-orange-700 px-6 py-2 rounded-lg">
-                                                            <ChevronRight className="h-4 w-4" />
-                                                        </Button>
-                                                        <Button
-                                                            type="button"
-                                                            variant="destructive"
-                                                            size="sm"
-                                                            onClick={() => {
-                                                                handleProductImageDelete(idx);
-                                                            }}
-                                                            className="flex items-center gap-2"
-                                                        >
-                                                            <Trash2 className="h-4 w-4" />
-                                                        </Button>
+                                                <SwiperSlide key={idx} className="flex-col h-fit w-fit">
+                                                    <div className="w-[25vw] min-w-[200px] aspect-square flex items-center justify-center border-2 border-dashed rounded-lg bg-gray-50 text-gray-400">
+                                                        <img src={image_url} alt={`Image ${idx + 1}`} className="" />
                                                     </div>
                                                 </SwiperSlide>
                                             )) : <p>No images available</p>}
                                         </Swiper>
+                                    </div>
+
+                                    <div className="relative w-[25vw] min-w-[200px] aspect-sqaure flex gap-2">
+                                        <div className="flex flex-wrap gap-2 mt-4"></div>
+                                        {selectedListing.images && selectedListing.images.length > 0 ? (
+                                            selectedListing.images.map((imgUrl: string, idx: number) => (
+                                                <button
+                                                    key={idx}
+                                                    className={`w-16 h-16 border rounded overflow-hidden flex items-center justify-center bg-gray-100 focus:outline-none ${swiper?.activeIndex === idx ? "ring-2 ring-[#ee8243]" : ""}`}
+                                                    onClick={() => swiper?.slideTo(idx)}
+                                                    type="button"
+                                                >
+                                                    <img
+                                                        src={imgUrl}
+                                                        alt={`Preview ${idx + 1}`}
+                                                        className="object-cover w-full h-full"
+                                                    />
+                                                </button>
+                                            ))
+                                        ) : (
+                                            <span className="text-gray-400">No image previews</span>
+                                        )}
                                     </div>
                                 </div>
                             </div>
