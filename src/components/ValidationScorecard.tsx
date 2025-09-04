@@ -136,7 +136,7 @@ const ValidationScorecard: React.FC<ValidationScorecardProps> = ({
   };
 
   return (
-    <Card className="bg-gray-50 border-gray-200">
+    <Card className="bg-gray-50 border-gray-200 min-w-[20vw]">
       <CardContent className="p-4">
         {/* Enhancement Status */}
         <div className="mb-4">

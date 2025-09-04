@@ -355,10 +355,7 @@ const ProductDetail: React.FC = () => {
                 } */}
             </div>
 
-            <div className="flex items-center justify-between px-6">
-                <div className=" text-gray-900 font-bold text-xl" >
-                    {selectedListing?.product_title}
-                </div>
+            <div className="flex justify-end items-center px-6">
                 <div className="flex items-center gap-2">
                     <button
                         onClick={handleEnrich}
@@ -403,260 +400,268 @@ const ProductDetail: React.FC = () => {
                 </div>
             </div>
             {/* Main Content */}
-            <div className="p-6 max-w-7xl mx-auto">
+            <div className="p-6 mx-auto">
                 {/* Top Row - Image and Analytics/Pricing */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <div className="flex flex-col gap-6 mb-6">
                     {/* Product Image */}
-                    <div className="col-span-2 flex gap-4 flex-col">
-                        <div className=" flex gap-4 border rounded-lg p-5 h-fit">
-                            {/* Main Image */}
-                            <div className="w-full flex flex-col gap-5 items-center">
-                                <div className="z-20 flex flex-col items-center pt-2 gap-3">
-                                    {/* Upload Image Button */}
-                                    <label className="flex items-center gap-2 bg-orange-600 text-white px-4 py-2 rounded-lg cursor-pointer hover:bg-orange-700">
-                                        <Plus className="h-4 w-4" />
-                                        Upload Image
-                                        <input
-                                            type="file"
-                                            accept="image/*"
-                                            className="hidden"
-                                            onChange={handleProductImageUpload}
-                                        />
-                                    </label>
-                                    {/* Add Image by Link */}
-                                    <form
-                                        className="flex gap-2"
-                                        onSubmit={handleProductImageLinkUpload}
-                                    >
-                                        <input
-                                            type="url"
-                                            name="imageUrl"
-                                            placeholder="Paste image link..."
-                                            className="border rounded-lg px-3 py-2 text-sm w-64"
-                                            required
-                                        />
-                                        <Button type="submit" className="bg-orange-600 text-white hover:bg-orange-700 px-4 py-2 rounded-lg">
-                                            Add Link
-                                        </Button>
-                                    </form>
-                                </div>
+                    <div className="flex flex-col 2xl:flex-row gap-4">
+                        <div className="flex flex-col lg:flex-row">
+                            <div className=" flex gap-4 border rounded-lg p-5 h-fit">
+                                {/* Main Image */}
+                                <div className="w-full flex flex-col gap-5 items-center">
+                                    <div className="z-20 flex flex-col items-center pt-2 gap-3">
+                                        {/* Upload Image Button */}
+                                        <label className="flex items-center gap-2 bg-orange-600 text-white px-4 py-2 rounded-lg cursor-pointer hover:bg-orange-700">
+                                            <Plus className="h-4 w-4" />
+                                            Upload Image
+                                            <input
+                                                type="file"
+                                                accept="image/*"
+                                                className="hidden"
+                                                onChange={handleProductImageUpload}
+                                            />
+                                        </label>
+                                        {/* Add Image by Link */}
+                                        <form
+                                            className="flex gap-2"
+                                            onSubmit={handleProductImageLinkUpload}
+                                        >
+                                            <input
+                                                type="url"
+                                                name="imageUrl"
+                                                placeholder="Paste image link..."
+                                                className="border rounded-lg px-3 py-2 text-sm w-64"
+                                                required
+                                            />
+                                            <Button type="submit" className="bg-orange-600 text-white hover:bg-orange-700 px-4 py-2 rounded-lg">
+                                                Add Link
+                                            </Button>
+                                        </form>
+                                    </div>
 
-                                <div className="relative w-96 h-80">
-                                    {/* Swiper Navigation Buttons (outside image) */}
-                                    <button
-                                        className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 z-10 bg-white border rounded-full shadow p-2 hover:bg-gray-100"
-                                        type="button"
-                                        id="custom-swiper-prev"
-                                    >
-                                        <ChevronLeft className="h-5 w-5" />
-                                    </button>
-                                    <button
-                                        className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 z-10 bg-white border rounded-full shadow p-2 hover:bg-gray-100"
-                                        type="button"
-                                        id="custom-swiper-next"
-                                    >
-                                        <ChevronRight className="h-5 w-5" />
-                                    </button>
-                                    <Swiper
-                                        modules={[Navigation]}
-                                        navigation={{
-                                            prevEl: "#custom-swiper-prev",
-                                            nextEl: "#custom-swiper-next",
-                                        }}
-                                        spaceBetween={20}
-                                        slidesPerView={1}
-                                        className="w-96 h-80 rounded-lg border shadow-sm"
-                                    >
-                                        {selectedListing.images ? selectedListing.images.map((image_url, idx) => (
-                                            <SwiperSlide key={idx} className="flex-col h-fit">
-                                                <div className="h-65 w-full flex items-center justify-center border-2 border-dashed rounded-lg bg-gray-50 text-gray-400">
-                                                    <img src={image_url} alt={`Image ${idx + 1}`} className="object-contain" />
-                                                </div>
-                                                <div className="h-15 w-96 rounded-lg border shadow-sm flex items-center justify-center border-2 border-dashed rounded-lg bg-gray-50 text-gray-400 gap-2">
-                                                    <textarea
-                                                        className="w-90 h-15 p-3  rounded-lg outline-none text-sm resize-none"
-                                                        placeholder="Add a note or comment about this product..."
-                                                        onChange={(e) => setPrompt(e.target.value)}
-                                                    />
-                                                    <Button disabled={productImageGenerating} onClick={() => handleProductImageGen(idx)} className="bg-orange-600 text-white hover:bg-orange-700 px-6 py-2 rounded-lg">
-                                                        <ChevronRight className="h-4 w-4" />
-                                                    </Button>
-                                                    <Button
-                                                        type="button"
-                                                        variant="destructive"
-                                                        size="sm"
-                                                        onClick={() => {
-                                                            handleProductImageDelete(idx);
-                                                        }}
-                                                        className="flex items-center gap-2"
-                                                    >
-                                                        <Trash2 className="h-4 w-4" />
-                                                    </Button>
-                                                </div>
-                                            </SwiperSlide>
-                                        )) : <p>No images available</p>}
-                                    </Swiper>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="lg:col-span-2 p-6 border rounded-2xl shadow-sm">
-                            <h2 className="text-xl font-semibold mb-6">Product Details</h2>
-
-                            <div className="space-y-6">
-                                {/* Title */}
-                                <div>
-                                    <label className="text-sm font-medium text-gray-700 block mb-2">
-                                        Title
-                                    </label>
-                                    {editMode ? (
-                                        <ReactQuill
-                                            value={editListing?.product_title || ""}
-                                            onChange={(value) => handleEditField("product_title", value)}
-                                            className="bg-white rounded-lg"
-                                            modules={{
-                                                toolbar: [
-                                                    ["bold", "italic", "underline"], // basic text formatting
-                                                    [{ header: [1, 2, false] }],
-                                                    ["clean"], // remove formatting
-                                                ],
+                                    <div className="relative w-96 h-80">
+                                        {/* Swiper Navigation Buttons (outside image) */}
+                                        <button
+                                            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 z-10 bg-white border rounded-full shadow p-2 hover:bg-gray-100"
+                                            type="button"
+                                            id="custom-swiper-prev"
+                                        >
+                                            <ChevronLeft className="h-5 w-5" />
+                                        </button>
+                                        <button
+                                            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 z-10 bg-white border rounded-full shadow p-2 hover:bg-gray-100"
+                                            type="button"
+                                            id="custom-swiper-next"
+                                        >
+                                            <ChevronRight className="h-5 w-5" />
+                                        </button>
+                                        <Swiper
+                                            modules={[Navigation]}
+                                            navigation={{
+                                                prevEl: "#custom-swiper-prev",
+                                                nextEl: "#custom-swiper-next",
                                             }}
-                                        />
-                                    ) : (
-                                        <div
-                                            className="text-lg font-semibold text-gray-900"
-                                            dangerouslySetInnerHTML={{
-                                                __html: selectedListing?.product_title || "",
-                                            }}
-                                        />
-                                    )}
-                                </div>
-
-                                {/* Price */}
-                                <div>
-                                    <label className="text-sm font-medium text-gray-700 block mb-2">
-                                        Price
-                                    </label>
-                                    <div className="text-2xl font-bold text-green-600">
-                                        ${selectedListing?.price || "89.99"}
+                                            spaceBetween={20}
+                                            slidesPerView={1}
+                                            className="w-96 h-80 rounded-lg border shadow-sm"
+                                        >
+                                            {selectedListing.images ? selectedListing.images.map((image_url, idx) => (
+                                                <SwiperSlide key={idx} className="flex-col h-fit">
+                                                    <div className="h-65 w-full flex items-center justify-center border-2 border-dashed rounded-lg bg-gray-50 text-gray-400">
+                                                        <img src={image_url} alt={`Image ${idx + 1}`} className="object-contain" />
+                                                    </div>
+                                                    <div className="h-15 w-96 rounded-lg border shadow-sm flex items-center justify-center border-2 border-dashed rounded-lg bg-gray-50 text-gray-400 gap-2">
+                                                        <textarea
+                                                            className="w-90 h-15 p-3  rounded-lg outline-none text-sm resize-none"
+                                                            placeholder="Add a note or comment about this product..."
+                                                            onChange={(e) => setPrompt(e.target.value)}
+                                                        />
+                                                        <Button disabled={productImageGenerating} onClick={() => handleProductImageGen(idx)} className="bg-orange-600 text-white hover:bg-orange-700 px-6 py-2 rounded-lg">
+                                                            <ChevronRight className="h-4 w-4" />
+                                                        </Button>
+                                                        <Button
+                                                            type="button"
+                                                            variant="destructive"
+                                                            size="sm"
+                                                            onClick={() => {
+                                                                handleProductImageDelete(idx);
+                                                            }}
+                                                            className="flex items-center gap-2"
+                                                        >
+                                                            <Trash2 className="h-4 w-4" />
+                                                        </Button>
+                                                    </div>
+                                                </SwiperSlide>
+                                            )) : <p>No images available</p>}
+                                        </Swiper>
                                     </div>
                                 </div>
+                            </div>
+                            <div className="p-6 border rounded-2xl shadow-sm">
+                                <h2 className="text-xl font-semibold mb-6">Product Details</h2>
 
-                                {/* Description */}
-                                <div>
-                                    <label className="text-sm font-medium text-gray-700 block mb-2">
-                                        Description
-                                    </label>
+                                <div className="space-y-6">
+                                    {/* Title */}
+                                    <div>
+                                        <label className="text-sm font-medium text-gray-700 block mb-2">
+                                            Title
+                                        </label>
+                                        {editMode ? (
+                                            <ReactQuill
+                                                value={editListing?.product_title || ""}
+                                                onChange={(value) => handleEditField("product_title", value)}
+                                                className="bg-white rounded-lg"
+                                                modules={{
+                                                    toolbar: [
+                                                        ["bold", "italic", "underline"], // basic text formatting
+                                                        [{ header: [1, 2, false] }],
+                                                        ["clean"], // remove formatting
+                                                    ],
+                                                }}
+                                            />
+                                        ) : (
+                                            <div
+                                                className="text-lg font-semibold text-gray-900"
+                                                dangerouslySetInnerHTML={{
+                                                    __html: selectedListing?.product_title || "",
+                                                }}
+                                            />
+                                        )}
+                                    </div>
 
-                                    {editMode ? (
-                                        <ReactQuill
-                                            value={editListing?.product_description || ""}
-                                            onChange={(value) => handleEditField("product_description", value)}
-                                            className="bg-white border rounded-lg min-h-[120px]"
-                                            theme="snow"
-                                        />
-                                    ) : (
-                                        <div
-                                            className="text-gray-700 leading-relaxed"
-                                            dangerouslySetInnerHTML={{
-                                                __html:
-                                                    selectedListing?.product_description ||
-                                                    "Premium wireless headphones with advanced noise cancellation technology. Perfect for music lovers and professionals who demand exceptional sound quality and comfort during extended use.",
-                                            }}
-                                        />
-                                    )}
-                                </div>
+                                    {/* Price */}
+                                    <div>
+                                        <label className="text-sm font-medium text-gray-700 block mb-2">
+                                            Price
+                                        </label>
+                                        <div className="text-2xl font-bold text-green-600">
+                                            ${selectedListing?.price || "89.99"}
+                                        </div>
+                                    </div>
 
-                                {/* Bullet Points */}
-                                <div>
-                                    <label className="text-sm font-medium text-gray-700 block mb-2">
-                                        Key Features
-                                    </label>
+                                    {/* Description */}
+                                    <div>
+                                        <label className="text-sm font-medium text-gray-700 block mb-2">
+                                            Description
+                                        </label>
 
-                                    {editMode ? (
-                                        <div className="space-y-3">
-                                            {(editListing?.bullet_points || []).map((bp: string, idx: number) => (
-                                                <div key={idx} className="flex items-center gap-2 border rounded-lg p-2">
-                                                    <div className="flex-1">
-                                                        <ReactQuill
-                                                            value={bp}
-                                                            onChange={(value) => {
-                                                                const newBullets = [...editListing.bullet_points];
-                                                                newBullets[idx] = value;
+                                        {editMode ? (
+                                            <ReactQuill
+                                                value={editListing?.product_description || ""}
+                                                onChange={(value) => handleEditField("product_description", value)}
+                                                className="bg-white border rounded-lg min-h-[120px]"
+                                                theme="snow"
+                                            />
+                                        ) : (
+                                            <div
+                                                className="text-gray-700 leading-relaxed"
+                                                dangerouslySetInnerHTML={{
+                                                    __html:
+                                                        selectedListing?.product_description ||
+                                                        "Premium wireless headphones with advanced noise cancellation technology. Perfect for music lovers and professionals who demand exceptional sound quality and comfort during extended use.",
+                                                }}
+                                            />
+                                        )}
+                                    </div>
+
+                                    {/* Bullet Points */}
+                                    <div>
+                                        <label className="text-sm font-medium text-gray-700 block mb-2">
+                                            Key Features
+                                        </label>
+
+                                        {editMode ? (
+                                            <div className="space-y-3">
+                                                {(editListing?.bullet_points || []).map((bp: string, idx: number) => (
+                                                    <div key={idx} className="flex items-center gap-2 border rounded-lg p-2">
+                                                        <div className="flex-1">
+                                                            <ReactQuill
+                                                                value={bp}
+                                                                onChange={(value) => {
+                                                                    const newBullets = [...editListing.bullet_points];
+                                                                    newBullets[idx] = value;
+                                                                    handleEditField("bullet_points", newBullets);
+                                                                }}
+                                                                className="bg-white"
+                                                                theme="snow"
+                                                            />
+                                                        </div>
+                                                        <Button
+                                                            type="button"
+                                                            size="icon"
+                                                            variant="ghost"
+                                                            onClick={() => {
+                                                                const newBullets = editListing.bullet_points.filter((_: any, i: number) => i !== idx);
                                                                 handleEditField("bullet_points", newBullets);
                                                             }}
-                                                            className="bg-white"
-                                                            theme="snow"
-                                                        />
+                                                            className="text-red-600"
+                                                        >
+                                                            <Trash2 className="h-4 w-4" />
+                                                        </Button>
                                                     </div>
-                                                    <Button
-                                                        type="button"
-                                                        size="icon"
-                                                        variant="ghost"
-                                                        onClick={() => {
-                                                            const newBullets = editListing.bullet_points.filter((_: any, i: number) => i !== idx);
-                                                            handleEditField("bullet_points", newBullets);
-                                                        }}
-                                                        className="text-red-600"
-                                                    >
-                                                        <Trash2 className="h-4 w-4" />
-                                                    </Button>
-                                                </div>
-                                            ))}
+                                                ))}
 
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={() =>
-                                                    handleEditField("bullet_points", [...(editListing?.bullet_points || []), ""])
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() =>
+                                                        handleEditField("bullet_points", [...(editListing?.bullet_points || []), ""])
+                                                    }
+                                                    className="flex items-center gap-2"
+                                                >
+                                                    <Plus className="h-4 w-4" />
+                                                    Add Feature
+                                                </Button>
+                                            </div>
+                                        ) : (
+                                            <ul className="space-y-2 list-disc pl-6">
+                                                {(selectedListing?.bullet_points || [
+                                                    "Advanced Noise Cancellation Technology",
+                                                    "30+ Hour Battery Life",
+                                                    "Premium Comfort Design",
+                                                    "High-Quality Audio Drivers",
+                                                    "Quick Charge Feature",
+                                                ]).map((bp: string, idx: number) => (
+                                                    <li
+                                                        key={idx}
+                                                        className="text-gray-700"
+                                                        dangerouslySetInnerHTML={{ __html: bp }}
+                                                    />
+                                                ))}
+                                            </ul>
+                                        )}
+                                    </div>
+
+                                    {/* Backend Search Terms */}
+                                    <div>
+                                        <label className="text-sm font-medium text-gray-700 block mb-2">
+                                            Backend Search Terms
+                                        </label>
+                                        {editMode ? (
+                                            <textarea
+                                                className="w-full h-30 border rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-500 resize-vertical"
+                                                value={editListing?.backend_search_terms || ""}
+                                                maxLength={1000}
+                                                onChange={(e) =>
+                                                    handleEditField("backend_search_terms", e.target.value)
                                                 }
-                                                className="flex items-center gap-2"
-                                            >
-                                                <Plus className="h-4 w-4" />
-                                                Add Feature
-                                            </Button>
-                                        </div>
-                                    ) : (
-                                        <ul className="space-y-2 list-disc pl-6">
-                                            {(selectedListing?.bullet_points || [
-                                                "Advanced Noise Cancellation Technology",
-                                                "30+ Hour Battery Life",
-                                                "Premium Comfort Design",
-                                                "High-Quality Audio Drivers",
-                                                "Quick Charge Feature",
-                                            ]).map((bp: string, idx: number) => (
-                                                <li
-                                                    key={idx}
-                                                    className="text-gray-700"
-                                                    dangerouslySetInnerHTML={{ __html: bp }}
-                                                />
-                                            ))}
-                                        </ul>
-                                    )}
-                                </div>
-
-                                {/* Backend Search Terms */}
-                                <div>
-                                    <label className="text-sm font-medium text-gray-700 block mb-2">
-                                        Backend Search Terms
-                                    </label>
-                                    {editMode ? (
-                                        <textarea
-                                            className="w-full h-30 border rounded-lg p-3 text-sm focus:ring-2 focus:ring-blue-500 resize-vertical"
-                                            value={editListing?.backend_search_terms || ""}
-                                            maxLength={1000}
-                                            onChange={(e) =>
-                                                handleEditField("backend_search_terms", e.target.value)
-                                            }
-                                        />
-                                    ) : (
-                                        <p className="text-gray-700 leading-relaxed">
-                                            {selectedListing?.backend_search_terms || "wireless headphones, bluetooth headphones, noise cancelling, audio, music, premium headphones"}
-                                        </p>
-                                    )}
+                                            />
+                                        ) : (
+                                            <p className="text-gray-700 leading-relaxed">
+                                                {selectedListing?.backend_search_terms || "wireless headphones, bluetooth headphones, noise cancelling, audio, music, premium headphones"}
+                                            </p>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
                         </div>
+                        <ValidationScorecard
+                            title={selectedListing?.product_title || ""}
+                            bulletPoints={selectedListing?.bullet_points || []}
+                            description={selectedListing?.product_description || ""}
+                            imageUrl={""}
+                        />
                     </div>
                     {/* Analytics and Pricing */}
                     <div className="lg:col-span-1 space-y-6">
@@ -766,12 +771,6 @@ const ProductDetail: React.FC = () => {
                                 )}
 
                             </div>
-                            <ValidationScorecard
-                                title={selectedListing?.product_title || ""}
-                                bulletPoints={selectedListing?.bullet_points || []}
-                                description={selectedListing?.product_description || ""}
-                                imageUrl={""}
-                            />
                         </div>
                     </div>
                 </div>
