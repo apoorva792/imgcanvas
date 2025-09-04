@@ -146,7 +146,7 @@
 //   );
 // };
 
-import React from "react";
+import React, { useState } from "react";
 import { NavLink } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
 import { LayoutDashboard, Zap, Key } from "lucide-react";
@@ -165,11 +165,36 @@ const mainNavigation: NavItem[] = [
 ];
 
 export const Sidebar: React.FC = () => {
+  const [collapsed, setCollapsed] = useState(false);
+
   return (
-    <div className="flex w-64">
-      {/* Sidebar (styled like your sub-sidebar) */}
-      <aside className="fixed top-[72px] left-0 w-64 bg-white border-r border-gray-200 h-[calc(100vh-72px)] shadow-sm z-30">
-        <nav className="mt-4 px-2">
+    <div className="flex">
+      {/* Sidebar */}
+      <aside
+        className={cn(
+          "fixed top-[72px] left-0 bg-white border-r border-gray-200 h-[calc(100vh-72px)] shadow-sm z-30 transition-all duration-300",
+          collapsed ? "w-16" : "w-64"
+        )}
+      >
+        {/* Collapse/Expand Toggle */}
+        <div className="flex items-center justify-end px-2 pt-4 pb-2">
+          <button
+            onClick={() => setCollapsed((c) => !c)}
+            className=" w-full p-2 rounded hover:bg-gray-100 focus:outline-none"
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {collapsed ? (
+              <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            ) : (
+              <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+            )}
+          </button>
+        </div>
+        <nav className={cn("mt-4 px-2", collapsed && "px-0")}>
           <ul className="space-y-2">
             {mainNavigation.map((item) => {
               const Icon = item.icon;
@@ -180,6 +205,7 @@ export const Sidebar: React.FC = () => {
                     className={({ isActive }) =>
                       cn(
                         "flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors",
+                        collapsed ? "justify-center px-0" : "",
                         isActive
                           ? "bg-[#fff4e5] text-[#ee8243] border-r-2 border-[#ee8243]"
                           : "text-gray-700 hover:bg-gray-50 hover:text-gray-900"
@@ -187,7 +213,7 @@ export const Sidebar: React.FC = () => {
                     }
                   >
                     <Icon className="h-5 w-5 flex-shrink-0" />
-                    <span className="ml-3">{item.name}</span>
+                    {!collapsed && <span className="ml-3">{item.name}</span>}
                   </NavLink>
                 </li>
               );
@@ -197,7 +223,7 @@ export const Sidebar: React.FC = () => {
       </aside>
 
       {/* Page Content */}
-      <main className="flex-1 ml-64 p-6">
+      <main className={cn("flex-1 transition-all duration-300", collapsed ? "ml-16" : "ml-64", "p-6")}>
         {/* Routed content goes here */}
       </main>
     </div>

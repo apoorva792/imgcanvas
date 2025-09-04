@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from "axios";
-import { Search, Filter, Grid3X3, List, Upload, Eye, Edit, ChevronDown, ConeIcon, Star } from 'lucide-react';
+import { Search, Filter, Grid3X3, List, Upload, Eye, Edit, ChevronDown, ConeIcon, Star, ChevronLeft } from 'lucide-react';
 import { listingsApi } from '@/lib/api';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
@@ -13,6 +13,8 @@ export const ProductManagementUI = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const initialFileId = searchParams.get("file") || "all";
     const initialDate = searchParams.get("date") || "All dates";
+
+    const [filtersOpen, setFiltersOpen] = useState(true);
 
     const [fileId, setFileId] = useState(initialFileId);
     const [filters, setFilters] = useState({
@@ -314,42 +316,54 @@ export const ProductManagementUI = () => {
             {/* Body */}
             <div className="flex flex-1 overflow-hidden">
                 {/* Sidebar Filters */}
-                <div className="w-70 bg-white border-r p-6">
-                    <h2 className="text-lg font-semibold mb-4">Filters</h2>
-                    <div className="w-60 bg-white ">
-                        <div className="mb-2">
-                            <label className="block text-sm font-medium text-gray-700 mb-2">CSV Files</label>
-                            <div className="relative">
-                                <select
-                                    value={fileId}
-                                    onChange={(e) => handleFileFilterChange(e.target.value)}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg appearance-none bg-white"
-                                >
-                                    {csvFiles.map((file: any, idx) => (
-                                        <option key={idx} value={file.file_id}>{file.file}</option>
-                                    ))}
-                                </select>
-                                <ChevronDown className="absolute right-3 top-3.5 h-4 w-4 text-gray-400 pointer-events-none" />
-                            </div>
-                        </div>
-
-                        {/* Date Filter */}
-                        <div className="mb-2">
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Date Added</label>
-                            <div className="relative">
-                                <select
-                                    value={filters.dateRange}
-                                    onChange={(e) => handleDateChange(e.target.value)}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg appearance-none bg-white"
-                                >
-                                    {dateOptions.map((date, idx) => (
-                                        <option key={idx} value={date}>{date}</option>
-                                    ))}
-                                </select>
-                                <ChevronDown className="absolute right-3 top-3.5 h-4 w-4 text-gray-400 pointer-events-none" />
-                            </div>
-                        </div>
+                <div className={`w-fit bg-white border-r p-6 transition-all duration-300 ${filtersOpen ? "max-w-xs" : "w-fit"}`}>
+                    <div className="flex items-center justify-between mb-4 w-full ">
+                        <h2 className={`text-lg font-semibold transition-all duration-300 ${filtersOpen ? "opacity-100" : "opacity-0 w-0"}`}>Filters</h2>
+                        <button
+                            className="p-1 rounded hover:bg-gray-100"
+                            onClick={() => setFiltersOpen((open) => !open)}
+                            aria-label={filtersOpen ? "Collapse filters" : "Expand filters"}
+                        >
+                            <ChevronLeft
+                                className={`h-5 w-10 text-gray-500 transition-transform duration-300 ${filtersOpen ? "rotate-0" : "rotate-180"}`}
+                            />
+                        </button>
                     </div>
+                    {filtersOpen && (
+                        <div className="w-60 bg-white">
+                            <div className="mb-2">
+                                <label className="block text-sm font-medium text-gray-700 mb-2">CSV Files</label>
+                                <div className="relative">
+                                    <select
+                                        value={fileId}
+                                        onChange={(e) => handleFileFilterChange(e.target.value)}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg appearance-none bg-white"
+                                    >
+                                        {csvFiles.map((file: any, idx) => (
+                                            <option key={idx} value={file.file_id}>{file.file}</option>
+                                        ))}
+                                    </select>
+                                    <ChevronDown className="absolute right-3 top-3.5 h-4 w-4 text-gray-400 pointer-events-none" />
+                                </div>
+                            </div>
+                            {/* Date Filter */}
+                            <div className="mb-2">
+                                <label className="block text-sm font-medium text-gray-700 mb-2">Date Added</label>
+                                <div className="relative">
+                                    <select
+                                        value={filters.dateRange}
+                                        onChange={(e) => handleDateChange(e.target.value)}
+                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg appearance-none bg-white"
+                                    >
+                                        {dateOptions.map((date, idx) => (
+                                            <option key={idx} value={date}>{date}</option>
+                                        ))}
+                                    </select>
+                                    <ChevronDown className="absolute right-3 top-3.5 h-4 w-4 text-gray-400 pointer-events-none" />
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
 
                 {/* Main Content */}
