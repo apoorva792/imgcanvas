@@ -195,12 +195,12 @@ const LinkScraperForHome: React.FC = () => {
 
     // Main screen: Input + listings
     return (
-        <div className="w-full bg-white h-80 px-4 md:px-8 py-6">
+        <div className="w-full bg-white h-fit px-4 md:px-8 py-6">
             {/* Input Section */}
             <Card className="w-full max-w-4xl mx-auto mb-8 bg-white border-none">
                 <CardHeader className="text-center">
                     <div className="flex items-center justify-center gap-3 mb-2">
-                        <CardTitle className="flex flex-col gap-2 text-5xl font-bold">
+                        <CardTitle className="flex flex-col gap-2 text-3xl md:text-4xl lg:text-5xl font-bold">
                             Transform Your Amazon
                             <span className='py-3 inline-block bg-gradient-to-br from-[hsl(25.18_100%_50%)] to-[hsl(46.96_100%_49.61%)] bg-clip-text text-transparent'
                             >
@@ -219,7 +219,7 @@ const LinkScraperForHome: React.FC = () => {
             </p>
           </div> */}
 
-                    <div className="flex gap-2 items-center transition-all duration-200 overflow-hidden">
+                    <div className="flex flex-col gap-4 md:flex-row md:gap-2 items-center transition-all duration-200 overflow-hidden">
                         <span className="pl-4 text-[#ee8243]">
                             <LinkIcon className="w-5 h-5" />
                         </span>
