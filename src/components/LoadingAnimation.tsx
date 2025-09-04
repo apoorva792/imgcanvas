@@ -25,8 +25,8 @@ const LoadingAnimation: React.FC<LoadingAnimationProps> = ({
   }, []);
 
   return (
-    <Card className="w-full max-w-2xl mx-auto bg-white text-black border-none shadow-lg">
-      <CardContent className="flex flex-col items-center justify-center py-16 space-y-6">
+    <Card className="w-full max-w-2xl mx-auto bg-white text-black border-none">
+      <CardContent className="flex flex-col items-center justify-center py-16 space-y-6 border-none">
         
         {/* Loading Spinner */}
         <div className="relative">

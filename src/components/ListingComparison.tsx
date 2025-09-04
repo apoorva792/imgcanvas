@@ -52,19 +52,6 @@ const ListingComparison: React.FC<ListingComparisonProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Toggle Controls */}
-      <div className="flex justify-center">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setShowDiffs(!showDiffs)}
-          className="flex items-center gap-2"
-        >
-          {showDiffs ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-          {showDiffs ? 'Hide Changes' : 'Show Changes'} 
-        </Button>
-      </div>
-
       {/* Side-by-Side Comparison */}
       <div className="grid md:grid-cols-2 gap-6">
         {/* Original Listing */}

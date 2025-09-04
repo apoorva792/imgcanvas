@@ -34,6 +34,10 @@ const steps = [
         color: 'bg-green-600',
         icon: <ShoppingCart className="w-7 h-7 text-[#ee8245] z-10" />,
     },
+    {
+        id: 5,
+        child: <LinkScraperForHome />
+    },
 ];
 
 export default function ScrollStackedSteps() {
@@ -53,42 +57,40 @@ export default function ScrollStackedSteps() {
                         className="sticky top-10 py-10 px-8 flex items-center justify-between h-auto z-0 bg-[#ffffff] border border-gray-800 shadow-xl w-full max-w-6xl my-10 rounded-2xl transition-all duration-500"
                         style={{ zIndex: index + 1 }}
                     >
-                        {/* Left: Text Content */}
-                        <div className="flex flex-col items-start text-left gap-3 max-w-xl">
-                            {/* Step Number */}
-                            <div className="text-5xl font-extrabold text-gray-400 tracking-wide">0{step.id}</div>
+                        {
+                            step.child ? step.child : <>
+                                {/* Left: Text Content */}
+                                <div className="flex flex-col items-start text-left gap-3 max-w-xl">
+                                    {/* Step Number */}
+                                    <div className="text-5xl font-extrabold text-gray-400 tracking-wide">0{step.id}</div>
 
-                            {/* Title with gradient badge */}
-                            <div
-                                className={`text-white px-6 py-2 rounded-md font-semibold text-2xl shadow-md bg-[#ee8245]`}
-                            >
-                                {step.title}
-                            </div>
+                                    {/* Title with gradient badge */}
+                                    <div
+                                        className={`text-white px-6 py-2 rounded-md font-semibold text-2xl shadow-md bg-[#ee8245]`}
+                                    >
+                                        {step.title}
+                                    </div>
 
-                            {/* Description */}
-                            <p className="text-gray-600 leading-relaxed text-lg">{step.description}</p>
-                        </div>
+                                    {/* Description */}
+                                    <p className="text-gray-600 leading-relaxed text-lg">{step.description}</p>
+                                </div>
 
-                        {/* Right: Icon with logo and glassmorphism */}
-                        <div className="relative w-24 h-24 rounded-full items-center justify-center bg-white/20 backdrop-blur-md shadow-lg border border-gray-300 hidden sm:flex">
-                            <div className="absolute inset-0 w-full h-full rounded-full bg-white/10 backdrop-blur-sm" />
-                            {step.icon}
+                                {/* Right: Icon with logo and glassmorphism */}
+                                <div className="relative w-24 h-24 rounded-full items-center justify-center bg-white/20 backdrop-blur-md shadow-lg border border-gray-300 hidden sm:flex">
+                                    <div className="absolute inset-0 w-full h-full rounded-full bg-white/10 backdrop-blur-sm" />
+                                    {step.icon}
 
-                            {/* If you want to add a logo inside or on top of the icon, you can do something like below */}
-                            {/* <img src="/logo.png" className="absolute bottom-1 right-1 w-6 h-6" alt="Logo" /> */}
-                        </div>
+                                    {/* If you want to add a logo inside or on top of the icon, you can do something like below */}
+                                    {/* <img src="/logo.png" className="absolute bottom-1 right-1 w-6 h-6" alt="Logo" /> */}
+                                </div>
+                            </>
+                        }
                     </div>
                 ))}
             </div>
+
             {/* <ScraperAtHomePage open={true} setOpen={setScraperOpen} /> */}
 
-            <div>
-                <div className="h-fit bg-[#fff4e5] p-0 bg-white">
-                    <div className="p-4">
-                        <LinkScraperForHome />
-                    </div>
-                </div>
-            </div>
         </div>
     );
 }

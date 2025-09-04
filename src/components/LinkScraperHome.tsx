@@ -75,12 +75,6 @@ const LinkScraperForHome: React.FC = () => {
         setLoading(false);
     };
 
-    const handlePaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
-        const pasted = e.clipboardData.getData('Text');
-        setUrl(pasted);
-        setError('');
-    };
-
     const handleFetch = async () => {
         setError('');
         const asin = extractASIN(url);
@@ -199,60 +193,19 @@ const LinkScraperForHome: React.FC = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [showComparison, enrichedId]);
 
-    // Show comparison view
-    // if (showComparison && selectedListing) {
-    //     if (externalLoading || !enrichedData) {
-    //         return (
-    //             <div className="w-full bg-background min-h-screen px-4 md:px-8 py-6 flex items-center justify-center">
-    //                 <LoadingAnimation message="Loading enhanced listing..." />
-    //             </div>
-    //         );
-    //     }
-    //     return (
-    //         <div className="w-full bg-background min-h-screen px-4 md:px-8 py-6">
-    //             <div className="mb-6">
-    //                 <Button variant="ghost" size="sm" onClick={handleBack} className="flex items-center gap-2">
-    //                     <ArrowLeft className="w-4 h-4" />
-    //                     Back to Listings
-    //                 </Button>
-    //             </div>
-    //             <div className="mb-8">
-    //                 <h1 className="text-2xl font-semibold text-foreground mb-2">
-    //                     Listing Enhancement Results
-    //                 </h1>
-    //                 <p className="text-muted-foreground">Compare your original listing with the AI-enhanced version</p>
-    //             </div>
-    //             <ListingComparison
-    //                 originalTitle={selectedListing.product_title}
-    //                 originalBullets={selectedListing.bullet_points || []}
-    //                 originalDescription={selectedListing.product_description || ''}
-    //                 originalImage={selectedListing.images[0] || ''}
-    //                 improvedTitle={enrichedData.product_title || ''}
-    //                 improvedBullets={enrichedData.bullet_points || []}
-    //                 improvedDescription={enrichedData.product_description || ''}
-    //                 improvedImage={enrichedData.image_url || selectedListing.images[0] || ''}
-    //             />
-    //         </div>
-    //     );
-    // }
-
-    // Show single scraped listing view with validation
-    // if (showSingleView && selectedListing) {
-    //     return (
-
-    //     );
-    // }
-
     // Main screen: Input + listings
     return (
-        <div className="w-full bg-background h-135 px-4 md:px-8 py-6">
+        <div className="w-full bg-white h-80 px-4 md:px-8 py-6">
             {/* Input Section */}
-            <Card className="w-full max-w-4xl mx-auto mb-8 bg-white">
+            <Card className="w-full max-w-4xl mx-auto mb-8 bg-white border-none">
                 <CardHeader className="text-center">
                     <div className="flex items-center justify-center gap-3 mb-2">
-                        <LinkIcon className="w-6 h-6 text-[#ee8243]" />
-                        <CardTitle className="text-xl font-semibold">
-                            Amazon Listing Analyzer
+                        <CardTitle className="flex flex-col gap-2 text-5xl font-bold">
+                            Transform Your Amazon
+                            <span className='py-3 inline-block bg-gradient-to-br from-[hsl(25.18_100%_50%)] to-[hsl(46.96_100%_49.61%)] bg-clip-text text-transparent'
+                            >
+                                Listings
+                            </span>
                         </CardTitle>
                     </div>
                     {/* <p className="text-muted-foreground">
@@ -266,7 +219,7 @@ const LinkScraperForHome: React.FC = () => {
             </p>
           </div> */}
 
-                    <div className="flex items-center bg-muted/50 rounded-full shadow-sm border border-border  transition-all duration-200 overflow-hidden">
+                    <div className="flex gap-2 items-center transition-all duration-200 overflow-hidden">
                         <span className="pl-4 text-[#ee8243]">
                             <LinkIcon className="w-5 h-5" />
                         </span>
@@ -275,8 +228,7 @@ const LinkScraperForHome: React.FC = () => {
                             placeholder="https://www.amazon.com/dp/B08XYZ890"
                             value={url}
                             onChange={(e) => { setUrl(e.target.value); setError(''); }}
-                            onPaste={handlePaste}
-                            className="flex-1 bg-transparent outline-none border-none focus:outline-none focus:ring-0 px-3 py-3 text-foreground placeholder:text-muted-foreground text-sm"
+                            className="flex-1 rounded-md bg-transparent outline-none border-2 focus:outline-none focus:ring-0 px-4 py-4 text-lg text-foreground placeholder:text-muted-foreground"
                         />
                         <TrackedButton
                             trackingName="analyze_listing_click"
@@ -318,7 +270,7 @@ const LinkScraperForHome: React.FC = () => {
                         </div>
                     )}
                     {/* Info Section Below Input */}
-                    <div className="grid sm:grid-cols-3 gap-6 mt-8 text-center">
+                    {/* <div className="grid sm:grid-cols-3 gap-6 mt-8 text-center">
                         <div className="flex flex-col items-center">
                             <div className="bg-primary/10 p-3 rounded-full mb-3">
                                 <LinkIcon className="w-6 h-6 text-[#ee8243]" />
@@ -352,11 +304,11 @@ const LinkScraperForHome: React.FC = () => {
                                 Get AI-powered suggestions to improve ranking and conversions.
                             </p>
                         </div>
-                    </div>
+                    </div> */}
 
                     {showSingleView && selectedListing && (
                         // Modal Overlay
-                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
                             <div className="relative w-full max-w-7xl max-h-[90vh] bg-white rounded-lg shadow-xl overflow-y-auto p-8">
                                 <div className="w-full min-h-screen px-4 md:px-8 py-6 bg-white rounded-lg">
                                     <div className="mb-6">
@@ -413,7 +365,7 @@ const LinkScraperForHome: React.FC = () => {
 
                     {showComparison && selectedListing && (
                         // Modal Overlay
-                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
                             {/* Modal Container */}
                             <div className="relative w-full max-w-7xl max-h-[90vh] bg-white rounded-lg shadow-xl overflow-y-auto p-8">
                                 {externalLoading || !enrichedData ? (
@@ -423,7 +375,7 @@ const LinkScraperForHome: React.FC = () => {
                                 ) : (
                                     <>
                                         <div className="mb-6">
-                                            <Button variant="ghost" size="sm" onClick={handleBack} className="flex items-center gap-2">
+                                            <Button size="sm" onClick={handleBack} className="flex items-center gap-2 bg-[#fff4e5]">
                                                 <ArrowLeft className="w-4 h-4" />
                                                 Back to Listings
                                             </Button>
