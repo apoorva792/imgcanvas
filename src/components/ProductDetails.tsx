@@ -25,7 +25,6 @@ import { Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 
-
 const ProductDetail: React.FC = () => {
     const navigate = useNavigate();
     const { id } = useParams();
@@ -45,7 +44,8 @@ const ProductDetail: React.FC = () => {
     const [enrichedId, setEnrichedId] = useState<string | null>(null);
     const [productImageGenerating, setProductImageGenerating] = useState<boolean>(false);
 
-    const swiper = useSwiper();
+    const [swiper, setSwiper] = useState(null);
+    const [swiperActiveIndex, setSwiperActiveIndex] = useState(0);
 
     function stripHtml(html: string) {
         const tmp = document.createElement('div');
@@ -410,23 +410,16 @@ const ProductDetail: React.FC = () => {
                         <div className="flex flex-col lg:flex-row">
                             <div className="flex justify-center gap-4 border rounded-lg p-5 h-fit">
                                 {/* Main Image */}
-                                <div className="w-fit flex flex-col gap-5 items-center border-2 border-red-600">
+                                <div className="w-fit flex flex-col gap-5 items-center">
                                     <div className="relative w-[25vw] min-w-[200px] aspect-square ">
                                         <Swiper
-                                            modules={[Navigation]}
+                                            _swiper={swiper}
                                             spaceBetween={20}
                                             slidesPerView={1}
                                             className="w-[25vw] min-w-[200px] aspect-square rounded-lg border shadow-sm"
-                                            onSwiper={(swiperInstance) => {
-                                                // Save swiper instance to state for external navigation
-                                                // (You may want to use useRef instead of useSwiper for this)
-                                                // setSwiper(swiperInstance);
-                                                // If you want to keep using useSwiper, you can ignore this.
-                                            }}
-                                            ref={(node) => {
-                                                // If you want to use swiper variable for navigation, use ref instead of useSwiper
-                                                // Example: setSwiper(node?.swiper)
-                                                // But if you use useSwiper, it only works inside SwiperSlide children.
+                                            onSwiper={setSwiper}
+                                            onSlideChange={(swiper) => {
+                                                setSwiperActiveIndex(swiper.activeIndex);
                                             }}
                                         >
                                             {selectedListing.images ? selectedListing.images.map((image_url, idx) => (
@@ -439,13 +432,12 @@ const ProductDetail: React.FC = () => {
                                         </Swiper>
                                     </div>
 
-                                    <div className="relative w-[25vw] min-w-[200px] aspect-sqaure flex gap-2">
-                                        <div className="flex flex-wrap gap-2 mt-4"></div>
+                                    <div className="p-4 relative w-[25vw] min-w-[200px] overflow-x-auto  aspect-sqaure flex gap-2">
                                         {selectedListing.images && selectedListing.images.length > 0 ? (
                                             selectedListing.images.map((imgUrl: string, idx: number) => (
                                                 <button
                                                     key={idx}
-                                                    className={`w-16 h-16 border rounded overflow-hidden flex items-center justify-center bg-gray-100 focus:outline-none ${swiper?.activeIndex === idx ? "ring-2 ring-[#ee8243]" : ""}`}
+                                                    className={`w-[10vw] min-w-[50px] aspect-square border rounded flex items-center justify-center bg-gray-100 focus:outline-none ${swiperActiveIndex == idx ? "ring-2 ring-[#ed8242]" : ""}`}
                                                     onClick={() => swiper?.slideTo(idx)}
                                                     type="button"
                                                 >
