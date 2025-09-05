@@ -146,7 +146,7 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
     return () => {
       canvas.dispose();
     };
-  }, [initialWidth, initialHeight]);
+  }, [initialWidth, initialHeight, multiplier]);
 
   const pushHistory = useCallback(() => {
     if (!fabricCanvas) return;
