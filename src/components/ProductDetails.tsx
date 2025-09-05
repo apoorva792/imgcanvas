@@ -13,6 +13,7 @@ import {
     Package,
     TrendingUp,
     ChevronRight,
+    X,
 } from "lucide-react";
 import { listingsApi } from "@/lib/api"; // adjust path as per your structure
 import { toast } from "@/components/ui/use-toast"; // adjust if toast hook is in another path
@@ -24,6 +25,7 @@ import { Swiper, SwiperSlide, useSwiper } from "swiper/react";
 import { Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
+import { CanvasTemplateEditor } from "./CanvasTemplateEditor";
 
 const ProductDetail: React.FC = () => {
     const navigate = useNavigate();
@@ -46,6 +48,7 @@ const ProductDetail: React.FC = () => {
 
     const [swiper, setSwiper] = useState(null);
     const [swiperActiveIndex, setSwiperActiveIndex] = useState(0);
+    const [showCanvasTemplateEditor, setShowCanvasTemplateEditor] = useState(false);
 
     function stripHtml(html: string) {
         const tmp = document.createElement('div');
@@ -290,6 +293,10 @@ const ProductDetail: React.FC = () => {
         }
     }
 
+    const handleCreateTemplate = () => {
+        setShowCanvasTemplateEditor(true);
+    }
+
     if (isLoading) {
         return (
             <div className="p-6 text-gray-500">
@@ -309,56 +316,52 @@ const ProductDetail: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-gray-50">
-            {/* Header */}
-            <div className="flex items-center justify-between p-4">
-                {/* <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => navigate(-1)}
-                    className="flex items-center gap-2"
-                >
-                    <ChevronLeft className="h-4 w-4" />
-                    Back to Products
-                </Button> */}
-                {/* {
-                    localStorage.getItem("allListings") ? <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                            const listings = localStorage.getItem("allListings");
-                            const listingsArr = listings ? JSON.parse(listings) : [];
-                            const currentIndex = listingsArr.findIndex((doc: any) => doc._id === id);
-                            if (currentIndex > 0 && listingsArr[currentIndex - 1]) {
-                                navigate(`/app/product-details/${listingsArr[currentIndex - 1]._id}`);
-                            }
-                        }}
-                        className="flex items-center gap-2"
-                    >
-                        <ChevronLeft className="h-4 w-4" />
-                        Previous product
-                    </Button> : <></>
-                } */}
+            {
+                showCanvasTemplateEditor ?
+                    <div className="fixed inset-0 bg-black/80 z-[1000] flex items-center justify-center p-4">
+                        <div className="bg-white rounded-lg shadow-xl w-full h-full max-w-7xl max-h-[95vh] overflow-hidden">
+                            <div className="flex items-center justify-between p-4 border-b">
+                                <h2 className="text-xl font-semibold">Template Editor</h2>
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => setShowCanvasTemplateEditor(false)}
+                                >
+                                    <X className="w-4 h-4" />
+                                </Button>
+                            </div>
+                            <div className="h-[calc(95vh-80px)] relative transform-none">
+                                <CanvasTemplateEditor
+                                    onImageGenerated={() => {}}
+                                    initialWidth={1000}
+                                    initialHeight={1000}
+                                    autoTextOnOpen
+                                />
+                            </div>
+                        </div>
+                    </div> : <></>
+            }
 
-                {/* {
-                    localStorage.getItem("allListings") ? <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                            const listings = localStorage.getItem("allListings");
-                            const listingsArr = listings ? JSON.parse(listings) : [];
-                            const currentIndex = listingsArr.findIndex((doc: any) => doc._id === id);
-                            navigate(`/app/product-details/${listingsArr[currentIndex + 1]?._id}`);
-                        }}
-                        className="flex items-center gap-2"
-                    >
-                        <ChevronRight className="h-4 w-4" />
-                        Next Product
-                    </Button> : <></>
-                } */}
-            </div>
+            <div className="flex flex-col gap-6 sm:gap-0 sm:flex-row justify-between items-center py-6">
+                <div className="px-6 py-4 border rounded-2xl shadow-sm text-sm">
+                    <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-2">
+                            <Package className="w-4 h-4 text-blue-500" />
+                            ASIN
+                        </div>
+                        <span className="font-semibold">{!selectedListing.asin ? "-" : selectedListing.asin}</span>
+                    </div>
 
-            <div className="flex justify-end items-center px-6">
-                <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                            <Package className="w-4 h-4 text-blue-500" />
+                            SKU
+                        </div>
+                        <span className="font-semibold">{!selectedListing.sku ? "-" : selectedListing.sku}</span>
+                    </div>
+                </div>
+
+                <div className="flex flex-row items-center gap-2">
                     <button
                         onClick={handleEnrich}
                         disabled={enrichLoading}
@@ -402,7 +405,7 @@ const ProductDetail: React.FC = () => {
                 </div>
             </div>
             {/* Main Content */}
-            <div className="p-6 mx-auto">
+            <div className="py-6 mx-auto">
                 {/* Top Row - Image and Analytics/Pricing */}
                 <div className="flex flex-col gap-6 mb-6">
                     {/* Product Image */}
@@ -411,6 +414,19 @@ const ProductDetail: React.FC = () => {
                             <div className="flex justify-center gap-4 border rounded-lg p-5 h-fit">
                                 {/* Main Image */}
                                 <div className="w-fit flex flex-col gap-5 items-center">
+                                    {
+                                        editMode ? <div className="relative w-[25vw] min-w-[200px] h-fit">
+                                            <button
+                                                onClick={handleCreateTemplate}
+                                                disabled={enrichLoading}
+                                                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#ee8243] text-white rounded-lg hover:bg-yellow-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                                            >
+                                                <Star className="h-4 w-4" />
+                                                Create Template
+                                            </button>
+                                        </div> : <></>
+                                    }
+
                                     <div className="relative w-[25vw] min-w-[200px] aspect-square ">
                                         <Swiper
                                             _swiper={swiper}
@@ -659,24 +675,6 @@ const ProductDetail: React.FC = () => {
                                 </div>
                             </div>
                         </div> */}
-
-                        <div className="p-6  border rounded-2xl shadow-sm">
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    <Package className="w-4 h-4 text-blue-500" />
-                                    ASIN
-                                </div>
-                                <span className="font-semibold">{selectedListing.asin}</span>
-                            </div>
-
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                    <Package className="w-4 h-4 text-blue-500" />
-                                    SKU
-                                </div>
-                                <span className="font-semibold">{selectedListing.sku}</span>
-                            </div>
-                        </div>
 
                         {/* Pricing Strategy */}
                         <div className="p-6  border rounded-2xl shadow-sm">
