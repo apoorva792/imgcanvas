@@ -37,13 +37,17 @@ interface CanvasTemplateEditorProps {
   onImageGenerated?: (imageUrl: string) => void;
   initialWidth?: number;
   initialHeight?: number;
+  setInitialWidth?: React.Dispatch<React.SetStateAction<number>>;
+  setInitialHeight?: React.Dispatch<React.SetStateAction<number>>; 
   autoTextOnOpen?: boolean;
 }
 
 export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
   onImageGenerated,
-  initialWidth = 1000,
-  initialHeight = 1000,
+  initialWidth,
+  initialHeight,
+  setInitialWidth,
+  setInitialHeight,
   autoTextOnOpen = false
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -69,6 +73,7 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
   // History stacks for undo/redo
   const undoStack = useRef<string[]>([]);
   const redoStack = useRef<string[]>([]);
+  const [multiplier, setMultiplier] = useState(2); 
 
   // Initialize Fabric.js canvas
   useEffect(() => {
@@ -96,6 +101,41 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
     canvas.on('object:modified', () => {
       canvas.renderAll();
     });
+
+    // // Camera pan on drag (when no object is selected)
+    // let isPanning = false;
+    // let lastPosX = 0;
+    // let lastPosY = 0;
+
+    // canvas.on('mouse:down', (opt: any) => {
+    //   // Only pan if nothing is selected
+    //   if (!canvas.getActiveObject()) {
+    //   isPanning = true;
+    //   lastPosX = opt.e.clientX;
+    //   lastPosY = opt.e.clientY;
+    //   canvas.setCursor('grab');
+    //   }
+    // });
+
+    // canvas.on('mouse:move', (opt: any) => {
+    //   if (isPanning) {
+    //   const deltaX = opt.e.clientX - lastPosX;
+    //   const deltaY = opt.e.clientY - lastPosY;
+    //   lastPosX = opt.e.clientX;
+    //   lastPosY = opt.e.clientY;
+    //   const currentPan = canvas.viewportTransform;
+    //   if (currentPan) {
+    //     currentPan[4] += deltaX;
+    //     currentPan[5] += deltaY;
+    //     canvas.setViewportTransform(currentPan);
+    //   }
+    //   }
+    // });
+
+    // canvas.on('mouse:up', () => {
+    //   isPanning = false;
+    //   canvas.setCursor('default');
+    // });
 
     setFabricCanvas(canvas);
     // seed history
@@ -464,11 +504,11 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
   // Export canvas as image
   const exportImage = useCallback(() => {
     if (!fabricCanvas) return;
-
+    
     const dataURL = fabricCanvas.toDataURL({
       format: 'png',
       quality: 1,
-      multiplier: 2, // Higher resolution
+      multiplier: multiplier
     });
 
     // Create download link
@@ -630,6 +670,51 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
             {(activeObject && ((activeObject as any).type === 'textbox' || typeof (activeObject as any).text === 'string')) && (
               <Card className="rounded-xl bg-muted/20 border shadow-sm">
                 <CardContent className="p-4 space-y-4">
+                  <div>
+                    <h3 className="font-semibold mb-2">Canvas Size Presets</h3>
+                    <div className="flex flex-col gap-2">
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="radio"
+                          name="canvas-size"
+                          checked={initialWidth === 500 && initialHeight === 500 && multiplier === 2}
+                          onChange={() => {
+                            setInitialWidth?.(500);
+                            setInitialHeight?.(500);
+                            setMultiplier(2);
+                          }}
+                        />
+                        <span>1000 x 1000</span>
+                      </label>
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="radio"
+                          name="canvas-size"
+                          checked={initialWidth === 500 && initialHeight === 500 && multiplier === 4}
+                          onChange={() => {
+                            setInitialWidth?.(500);
+                            setInitialHeight?.(500);
+                            setMultiplier(4);
+                          }}
+                        />
+                        <span>2000 x 2000</span>
+                      </label>
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="radio"
+                          name="canvas-size"
+                          checked={initialWidth === 500 && initialHeight === 400 && multiplier === 4}
+                          onChange={() => {
+                            setInitialWidth?.(500);
+                            setInitialHeight?.(400);
+                            setMultiplier(4);
+                          }}
+                        />
+                        <span>2000 x 1600</span>
+                      </label>
+                    </div>
+                  </div>
+
                   <h3 className="font-semibold">Text Properties</h3>
                   <Separator />
                   

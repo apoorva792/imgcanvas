@@ -50,6 +50,9 @@ const ProductDetail: React.FC = () => {
     const [swiperActiveIndex, setSwiperActiveIndex] = useState(0);
     const [showCanvasTemplateEditor, setShowCanvasTemplateEditor] = useState(false);
 
+    const [initialCanvasWidth, setInitialCanvasWidth] = useState(500);
+    const [initialCanvasHeight, setInitialCanvasHeight] = useState(500);
+
     function stripHtml(html: string) {
         const tmp = document.createElement('div');
         tmp.innerHTML = html;
@@ -332,9 +335,11 @@ const ProductDetail: React.FC = () => {
                             </div>
                             <div className="h-[calc(95vh-80px)] relative transform-none">
                                 <CanvasTemplateEditor
-                                    onImageGenerated={() => {}}
-                                    initialWidth={1000}
-                                    initialHeight={1000}
+                                    onImageGenerated={() => { }}
+                                    initialWidth={initialCanvasWidth}
+                                    initialHeight={initialCanvasHeight}
+                                    setInitialHeight={setInitialCanvasHeight}
+                                    setInitialWidth={setInitialCanvasWidth}
                                     autoTextOnOpen
                                 />
                             </div>
@@ -449,24 +454,31 @@ const ProductDetail: React.FC = () => {
                                     </div>
 
                                     <div className="p-4 relative w-[25vw] min-w-[200px] overflow-x-auto  aspect-sqaure flex gap-2">
-                                        {selectedListing.images && selectedListing.images.length > 0 ? (
-                                            selectedListing.images.map((imgUrl: string, idx: number) => (
-                                                <button
-                                                    key={idx}
-                                                    className={`w-[10vw] min-w-[50px] aspect-square border rounded flex items-center justify-center bg-gray-100 focus:outline-none ${swiperActiveIndex == idx ? "ring-2 ring-[#ed8242]" : ""}`}
-                                                    onClick={() => swiper?.slideTo(idx)}
-                                                    type="button"
-                                                >
-                                                    <img
-                                                        src={imgUrl}
-                                                        alt={`Preview ${idx + 1}`}
-                                                        className="object-cover w-full h-full"
-                                                    />
-                                                </button>
-                                            ))
-                                        ) : (
-                                            <span className="text-gray-400">No image previews</span>
-                                        )}
+                                        {selectedListing.images.map((imgUrl: string, idx: number) => (
+                                            <button
+                                                key={idx}
+                                                className={`w-[10vw] min-w-[50px] aspect-square border rounded flex items-center justify-center bg-gray-100 focus:outline-none ${swiperActiveIndex == idx ? "ring-2 ring-[#ed8242]" : ""}`}
+                                                onClick={() => swiper?.slideTo(idx)}
+                                                type="button"
+                                            >
+                                                <img
+                                                    src={imgUrl}
+                                                    alt={`Preview ${idx + 1}`}
+                                                    className="object-cover w-full h-full"
+                                                />
+                                            </button>
+                                        ))}
+
+                                        {
+                                            (selectedListing.images.length < 6 ? <>
+                                                <label className="w-[10vw] min-w-[50px] aspect-square border rounded flex flex-col items-center justify-center bg-gray-100 cursor-pointer text-sm text-gray-500 hover:bg-gray-200">
+                                                    <input type="file" className="hidden" onChange={handleProductImageUpload} />
+                                                    <Plus className="w-6 h-6 mb-1" />
+                                                    Upload
+                                                </label>
+
+                                            </> : <></>)
+                                        }
                                     </div>
                                 </div>
                             </div>
