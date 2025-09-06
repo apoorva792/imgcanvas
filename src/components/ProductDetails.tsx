@@ -222,27 +222,6 @@ const ProductDetail: React.FC = () => {
         }
     }
 
-    const handleProductImageDelete = async (imageIndex: number) => {
-        if (!window.confirm("Are you sure you want to delete this product?")) return;
-        try {
-            await listingsApi.deleteListingProductImage(selectedListing._id, imageIndex);
-            toast({
-                title: "Deleted",
-                description: "Product image deleted successfully.",
-            });
-            setSelectedListing((prev) => ({
-                ...prev,
-                images: prev.images.filter((_, index) => index !== imageIndex),
-            }));
-        } catch (error: any) {
-            toast({
-                title: "Error",
-                description: error.message || "Failed to delete product image",
-                variant: "destructive",
-            });
-        }
-    }
-
     const handleProductImageLinkUpload = async (e) => {
         e.preventDefault();
         const form = e.target as HTMLFormElement;

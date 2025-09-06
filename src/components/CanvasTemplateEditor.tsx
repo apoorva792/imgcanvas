@@ -596,6 +596,27 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
     }
   }
 
+  const handleProductImageDelete = async (imageIndex: number) => {
+    if (!window.confirm("Are you sure you want to delete this product?")) return;
+    try {
+      await listingsApi.deleteListingProductImage(selectedListing._id, imageIndex);
+      toast({
+        title: "Deleted",
+        description: "Product image deleted successfully.",
+      });
+      setSelectedListing((prev) => ({
+        ...prev,
+        images: prev.images.filter((_, index) => index !== imageIndex),
+      }));
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to delete product image",
+        variant: "destructive",
+      });
+    }
+  }
+
   return (
     <div className="flex flex-col h-full bg-background">
       {/* Toolbar */}
@@ -1021,9 +1042,9 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
             />
           </div>
 
-          <div className="p-4 relative w-[25vw] min-w-[200px] overflow-x-auto flex gap-2">
+          <div className="p-4 relative w-[35vw]  overflow-x-auto flex flex-row grow gap-2">
             {selectedListing.images ? selectedListing.images.map((imgUrl: string, idx: number) => (
-              <div className='relative w-[10vw] min-w-[50px] aspect-square' key={idx}>
+              <div className='relative w-[20vw] aspect-square' key={idx}>
                 <button
                   key={idx}
                   className={`aspect-square border rounded flex items-center justify-center bg-gray-100 focus:outline-none`}
@@ -1040,14 +1061,23 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
                   />
                 </button>
                 {imageCanvasLoading && (
-                  <div className="absolute top-3 left-3 bg-transparent">
+                  <div className="absolute bg-transparent top-[40%] left-[40%]">
                     <Loader2 className="w-6 h-6 animate-spin text-gray-600" />
                   </div>
                 )}
+                <button
+                  disabled={imageCanvasLoading}
+                  className={`absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition ${imageCanvasLoading ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
+                  onClick={() => handleProductImageDelete(idx)}
+                  type="button"
+                  aria-label="Delete image"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
               </div>
             )) : <></>}
 
-            <label className="w-[10vw] min-w-[50px] aspect-square border rounded flex flex-col items-center justify-center bg-gray-100 cursor-pointer text-sm text-gray-500 hover:bg-gray-200">
+            <label className="w-[20vw] aspect-square border rounded flex flex-col items-center justify-center bg-gray-100 cursor-pointer text-sm text-gray-500 hover:bg-gray-200">
               <input type="file" className="hidden" onChange={handleProductImageUpload} />
               <Plus className="w-6 h-6 mb-1" />
             </label>
