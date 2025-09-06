@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState, useCallback, act } from 'react';
 import { Canvas as FabricCanvas, FabricObject, Textbox, FabricImage, Point, Rect, Circle as FabricCircle, Line as FabricLine, Triangle, Group } from 'fabric';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,12 +6,12 @@ import { Slider } from '@/components/ui/slider';
 import { Card, CardContent } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { 
-  Type, 
-  Image as ImageIcon, 
-  Download, 
-  Trash2, 
-  Move, 
+import {
+  Type,
+  Image as ImageIcon,
+  Download,
+  Trash2,
+  Move,
   RotateCcw,
   ZoomIn,
   ZoomOut,
@@ -29,17 +29,21 @@ import {
   ArrowLeft,
   ArrowLeftRight,
   Minus,
-  Slash
+  Slash,
+  Loader2
 } from 'lucide-react';
-import { toast } from 'sonner';
+import { useToast } from '@/hooks/use-toast';
+import { listingsApi } from '@/lib/api';
 
 interface CanvasTemplateEditorProps {
   onImageGenerated?: (imageUrl: string) => void;
   initialWidth?: number;
   initialHeight?: number;
   setInitialWidth?: React.Dispatch<React.SetStateAction<number>>;
-  setInitialHeight?: React.Dispatch<React.SetStateAction<number>>; 
+  setInitialHeight?: React.Dispatch<React.SetStateAction<number>>;
   autoTextOnOpen?: boolean;
+  selectedListing?: any;
+  setSelectedListing?: React.Dispatch<React.SetStateAction<any>>;
 }
 
 export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
@@ -48,14 +52,17 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
   initialHeight,
   setInitialWidth,
   setInitialHeight,
-  autoTextOnOpen = false
+  autoTextOnOpen = false,
+  selectedListing,
+  setSelectedListing
 }) => {
+  const { toast } = useToast();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [fabricCanvas, setFabricCanvas] = useState<FabricCanvas | null>(null);
   const [activeObject, setActiveObject] = useState<FabricObject | null>(null);
   const [activeTool, setActiveTool] = useState<'select' | 'text' | 'image'>('select');
-  
+
   // Text properties
   const [fontSize, setFontSize] = useState(40);
   const [fontFamily, setFontFamily] = useState('Arial');
@@ -73,7 +80,9 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
   // History stacks for undo/redo
   const undoStack = useRef<string[]>([]);
   const redoStack = useRef<string[]>([]);
-  const [multiplier, setMultiplier] = useState(2); 
+  const [multiplier, setMultiplier] = useState(2);
+
+  const [imageCanvasLoading, setImageCanvasLoading] = useState(false);
 
   // Initialize Fabric.js canvas
   useEffect(() => {
@@ -83,6 +92,7 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
       width: initialWidth,
       height: initialHeight,
       backgroundColor: '#ffffff',
+      preserveObjectStacking: true
     });
 
     // Canvas event listeners
@@ -102,46 +112,14 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
       canvas.renderAll();
     });
 
-    // // Camera pan on drag (when no object is selected)
-    // let isPanning = false;
-    // let lastPosX = 0;
-    // let lastPosY = 0;
-
-    // canvas.on('mouse:down', (opt: any) => {
-    //   // Only pan if nothing is selected
-    //   if (!canvas.getActiveObject()) {
-    //   isPanning = true;
-    //   lastPosX = opt.e.clientX;
-    //   lastPosY = opt.e.clientY;
-    //   canvas.setCursor('grab');
-    //   }
-    // });
-
-    // canvas.on('mouse:move', (opt: any) => {
-    //   if (isPanning) {
-    //   const deltaX = opt.e.clientX - lastPosX;
-    //   const deltaY = opt.e.clientY - lastPosY;
-    //   lastPosX = opt.e.clientX;
-    //   lastPosY = opt.e.clientY;
-    //   const currentPan = canvas.viewportTransform;
-    //   if (currentPan) {
-    //     currentPan[4] += deltaX;
-    //     currentPan[5] += deltaY;
-    //     canvas.setViewportTransform(currentPan);
-    //   }
-    //   }
-    // });
-
-    // canvas.on('mouse:up', () => {
-    //   isPanning = false;
-    //   canvas.setCursor('default');
-    // });
-
     setFabricCanvas(canvas);
     // seed history
     undoStack.current = [JSON.stringify(canvas.toJSON())];
     redoStack.current = [];
-    toast.success("Canvas ready! Start creating your template!");
+    toast({
+      title: "Canvas Ready",
+      description: "Canvas ready! Start creating your template!",
+    });
 
     return () => {
       canvas.dispose();
@@ -158,7 +136,7 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
         if (undoStack.current.length > 50) undoStack.current.shift();
         redoStack.current = [];
       }
-    } catch {}
+    } catch { }
   }, [fabricCanvas]);
 
   const handleUndo = useCallback(() => {
@@ -210,7 +188,10 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
     fabricCanvas.setActiveObject(textbox);
     fabricCanvas.renderAll();
     setActiveObject(textbox);
-    toast.success("Text added to canvas!");
+    toast({
+      title: "Text added to canvas!",
+      description: "Text has been added to the canvas.",
+    });
     pushHistory();
   }, [fabricCanvas, fontSize, fontFamily, textColor, isBold, isItalic, isUnderline, isStrike, lineHeight, letterSpacing, textBgEnabled, textBgColor, textAlign, pushHistory]);
 
@@ -236,12 +217,12 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
     const reader = new FileReader();
     reader.onload = (e) => {
       const imgUrl = e.target?.result as string;
-      
+
       FabricImage.fromURL(imgUrl).then((fabricImg) => {
         // Scale image if too large
         const maxSize = 400;
         const scale = Math.min(maxSize / fabricImg.width!, maxSize / fabricImg.height!);
-        
+
         fabricImg.set({
           left: 50,
           top: 50,
@@ -253,7 +234,10 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
         fabricCanvas.setActiveObject(fabricImg);
         fabricCanvas.renderAll();
         setActiveObject(fabricImg);
-        toast.success("Image added to canvas!");
+        toast({
+          title: "Image added to canvas!",
+          description: "The image has been successfully added to the canvas.",
+        });
       });
     };
     reader.readAsDataURL(file);
@@ -261,6 +245,40 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
     // Reset input
     event.target.value = '';
   }, [fabricCanvas]);
+
+  // Add image from URL to canvas
+  const addImageFromUrl = useCallback((imgUrl: string) => {
+    if (!fabricCanvas || !imgUrl) return;
+
+    setImageCanvasLoading(true);
+    // Disable cache by appending a cache-busting query param
+    const cacheBustedUrl = imgUrl + (imgUrl.includes('?') ? '&' : '?') + 'cb=' + Date.now();
+
+    FabricImage.fromURL(cacheBustedUrl, { crossOrigin: "anonymous" }).then((fabricImg: any) => {
+      const maxSize = 400;
+      const scale = Math.min(maxSize / fabricImg.width!, maxSize / fabricImg.height!);
+
+      fabricImg.set({
+        left: 50,
+        top: 50,
+        scaleX: scale,
+        scaleY: scale,
+      });
+
+      fabricCanvas.add(fabricImg);
+      fabricCanvas.setActiveObject(fabricImg);
+      fabricCanvas.renderAll();
+      setActiveObject(fabricImg);
+
+      toast({
+        title: "Image added to canvas!",
+        description: "The image has been successfully added to the canvas.",
+      });
+
+      setImageCanvasLoading(false);
+      pushHistory();
+    })
+  }, [fabricCanvas, pushHistory]);
 
   // Update active text object properties
   useEffect(() => {
@@ -287,22 +305,28 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
   // Delete selected object
   const deleteSelected = useCallback(() => {
     if (!fabricCanvas || !activeObject) return;
-    
+
     fabricCanvas.remove(activeObject);
     fabricCanvas.renderAll();
     setActiveObject(null);
-    toast.success("Object deleted!");
+    toast({
+      title: "Object deleted!",
+      description: "The selected object has been removed.",
+    });
   }, [fabricCanvas, activeObject]);
 
   // Clear canvas
   const clearCanvas = useCallback(() => {
     if (!fabricCanvas) return;
-    
+
     fabricCanvas.clear();
     fabricCanvas.backgroundColor = '#ffffff';
     fabricCanvas.renderAll();
     setActiveObject(null);
-    toast.success("Canvas cleared!");
+    toast({
+      title: "Canvas cleared!",
+      description: "The canvas has been cleared."
+    });
     pushHistory();
   }, [fabricCanvas, pushHistory]);
 
@@ -504,7 +528,7 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
   // Export canvas as image
   const exportImage = useCallback(() => {
     if (!fabricCanvas) return;
-    
+
     const dataURL = fabricCanvas.toDataURL({
       format: 'png',
       quality: 1,
@@ -522,7 +546,10 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
       onImageGenerated(dataURL);
     }
 
-    toast.success("Template exported successfully!");
+    toast({
+      title: "Success",
+      description: "Template exported successfully!",
+    });
   }, [fabricCanvas, onImageGenerated]);
 
   // Zoom controls
@@ -544,7 +571,30 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
     fabricCanvas.absolutePan(new Point(0, 0));
   }, [fabricCanvas]);
 
-  // removed crop/resize button logic
+  const handleProductImageUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      try {
+        const result = await listingsApi.uploadProductImage(selectedListing._id, file);
+        if (result.image_url) {
+          setSelectedListing((prev) => ({
+            ...prev,
+            images: [...(prev.images || []), result.image_url],
+          }));
+          toast({
+            title: "Image Uploaded",
+            description: "Product image uploaded successfully.",
+          });
+        }
+      } catch (err: any) {
+        toast({
+          title: "Upload failed",
+          description: err.message || "Failed to upload product image",
+          variant: "destructive",
+        });
+      }
+    }
+  }
 
   return (
     <div className="flex flex-col h-full bg-background">
@@ -559,7 +609,7 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
             <Move className="w-4 h-4" />
             Select
           </Button>
-          
+
           <Button
             variant={activeTool === 'text' ? 'default' : 'outline'}
             size="sm"
@@ -571,7 +621,7 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
             <Type className="w-4 h-4" />
             Add Text
           </Button>
-          
+
           <Button
             variant={activeTool === 'image' ? 'default' : 'outline'}
             size="sm"
@@ -618,17 +668,17 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
           <Button variant="outline" size="sm" onClick={zoomIn}>
             <ZoomIn className="w-4 h-4" />
           </Button>
-          
+
           {activeObject && (
             <Button variant="destructive" size="sm" onClick={deleteSelected}>
               <Trash2 className="w-4 h-4" />
             </Button>
           )}
-          
+
           <Button variant="outline" size="sm" onClick={clearCanvas}>
             Clear All
           </Button>
-          
+
           <Button variant="default" size="sm" onClick={exportImage}>
             <Download className="w-4 h-4" />
             Export
@@ -652,8 +702,15 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
                 fabricCanvas?.discardActiveObject();
                 fabricCanvas?.renderAll();
               }}>Lock/Unlock</Button>
-              <Button variant="outline" size="sm" onClick={() => { (activeObject as any).bringToFront?.(); fabricCanvas?.renderAll(); }}>Bring Front</Button>
-              <Button variant="outline" size="sm" onClick={() => { (activeObject as any).sendToBack?.(); fabricCanvas?.renderAll(); }}>Send Back</Button>
+              <Button variant="outline" size="sm" onClick={() => {
+                fabricCanvas.bringObjectForward(activeObject);
+                fabricCanvas.renderAll();
+              }}> Bring Front </Button>
+
+              <Button variant="outline" size="sm" onClick={() => {
+                fabricCanvas.sendObjectBackwards(activeObject);
+                fabricCanvas.renderAll();
+              }}> Send Back </Button>
             </>
           )}
         </div>
@@ -666,302 +723,334 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
             <div className="text-xs font-medium tracking-wide text-muted-foreground">Editor</div>
           </div>
           <ScrollArea className="h-[calc(100vh-4rem)] p-4 pr-3">
-          <div className="space-y-4">
-            {(activeObject && ((activeObject as any).type === 'textbox' || typeof (activeObject as any).text === 'string')) && (
-              <Card className="rounded-xl bg-muted/20 border shadow-sm">
-                <CardContent className="p-4 space-y-4">
-                  <div>
-                    <h3 className="font-semibold mb-2">Canvas Size Presets</h3>
-                    <div className="flex flex-col gap-2">
-                      <label className="flex items-center gap-2">
-                        <input
-                          type="radio"
-                          name="canvas-size"
-                          checked={initialWidth === 500 && initialHeight === 500 && multiplier === 2}
-                          onChange={() => {
-                            setInitialWidth?.(500);
-                            setInitialHeight?.(500);
-                            setMultiplier(2);
-                          }}
-                        />
-                        <span>1000 x 1000</span>
-                      </label>
-                      <label className="flex items-center gap-2">
-                        <input
-                          type="radio"
-                          name="canvas-size"
-                          checked={initialWidth === 500 && initialHeight === 500 && multiplier === 4}
-                          onChange={() => {
-                            setInitialWidth?.(500);
-                            setInitialHeight?.(500);
-                            setMultiplier(4);
-                          }}
-                        />
-                        <span>2000 x 2000</span>
-                      </label>
-                      <label className="flex items-center gap-2">
-                        <input
-                          type="radio"
-                          name="canvas-size"
-                          checked={initialWidth === 500 && initialHeight === 400 && multiplier === 4}
-                          onChange={() => {
-                            setInitialWidth?.(500);
-                            setInitialHeight?.(400);
-                            setMultiplier(4);
-                          }}
-                        />
-                        <span>2000 x 1600</span>
-                      </label>
-                    </div>
-                  </div>
-
-                  <h3 className="font-semibold">Text Properties</h3>
-                  <Separator />
-                  
-                  <div>
-                    <label className="text-sm font-medium">Font Size</label>
-                    <Slider
-                      value={[fontSize]}
-                      onValueChange={(value) => setFontSize(value[0])}
-                      min={12}
-                      max={120}
-                      step={1}
-                      className="mt-2"
+            <div className="space-y-4">
+              <div>
+                <h3 className="font-semibold mb-2">Canvas Size Presets</h3>
+                <div className="flex flex-col gap-2">
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="canvas-size"
+                      checked={initialWidth === 500 && initialHeight === 500 && multiplier === 2}
+                      onChange={() => {
+                        setInitialWidth?.(500);
+                        setInitialHeight?.(500);
+                        setMultiplier(2);
+                      }}
                     />
-                    <span className="text-sm text-muted-foreground">{fontSize}px</span>
-                  </div>
-
-                  <div>
-                    <label className="text-sm font-medium">Font Family</label>
-                    <select
-                      value={fontFamily}
-                      onChange={(e) => setFontFamily(e.target.value)}
-                      className="w-full mt-1 p-2 border rounded-md"
-                    >
-                      <option value="Arial">Arial</option>
-                      <option value="Helvetica">Helvetica</option>
-                      <option value="Times New Roman">Times New Roman</option>
-                      <option value="Georgia">Georgia</option>
-                      <option value="Impact">Impact</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="text-sm font-medium">Text Color</label>
-                    <Input
-                      type="color"
-                      value={textColor}
-                      onChange={(e) => setTextColor(e.target.value)}
-                      className="w-full mt-1 h-10"
+                    <span>1000 x 1000</span>
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="canvas-size"
+                      checked={initialWidth === 500 && initialHeight === 500 && multiplier === 4}
+                      onChange={() => {
+                        setInitialWidth?.(500);
+                        setInitialHeight?.(500);
+                        setMultiplier(4);
+                      }}
                     />
-                  </div>
+                    <span>2000 x 2000</span>
+                  </label>
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="canvas-size"
+                      checked={initialWidth === 500 && initialHeight === 400 && multiplier === 4}
+                      onChange={() => {
+                        setInitialWidth?.(500);
+                        setInitialHeight?.(400);
+                        setMultiplier(4);
+                      }}
+                    />
+                    <span>2000 x 1600</span>
+                  </label>
+                </div>
+              </div>
 
-                  <div className="flex gap-2">
-                    <Button
-                      variant={isBold ? 'default' : 'secondary'}
-                      size="icon"
-                      className="rounded-full"
-                      onClick={() => setIsBold(!isBold)}
-                    >
-                      <Bold className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      variant={isItalic ? 'default' : 'secondary'}
-                      size="icon"
-                      className="rounded-full"
-                      onClick={() => setIsItalic(!isItalic)}
-                    >
-                      <Italic className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      variant={isUnderline ? 'default' : 'secondary'}
-                      size="icon"
-                      className="rounded-full"
-                      onClick={() => setIsUnderline(!isUnderline)}
-                    >
-                      <span className="text-xs font-semibold">U</span>
-                    </Button>
-                    <Button
-                      variant={isStrike ? 'default' : 'secondary'}
-                      size="icon"
-                      className="rounded-full"
-                      onClick={() => setIsStrike(!isStrike)}
-                    >
-                      <span className="text-xs line-through font-semibold">S</span>
-                    </Button>
-                  </div>
+              {(activeObject && ((activeObject as any).type === 'textbox' || typeof (activeObject as any).text === 'string')) && (
+                <Card className="rounded-xl bg-muted/20 border shadow-sm">
+                  <CardContent className="p-4 space-y-4">
+                    <h3 className="font-semibold">Text Properties</h3>
+                    <Separator />
 
-                  <div className="flex gap-2">
-                    <Button
-                      variant={textAlign === 'left' ? 'default' : 'secondary'}
-                      size="icon"
-                      className="rounded-full"
-                      onClick={() => setTextAlign('left')}
-                    >
-                      <AlignLeft className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      variant={textAlign === 'center' ? 'default' : 'secondary'}
-                      size="icon"
-                      className="rounded-full"
-                      onClick={() => setTextAlign('center')}
-                    >
-                      <AlignCenter className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      variant={textAlign === 'right' ? 'default' : 'secondary'}
-                      size="icon"
-                      className="rounded-full"
-                      onClick={() => setTextAlign('right')}
-                    >
-                      <AlignRight className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      variant={textAlign === 'justify' ? 'default' : 'secondary'}
-                      size="icon"
-                      className="rounded-full"
-                      onClick={() => setTextAlign('justify')}
-                    >
-                      <AlignJustify className="w-4 h-4" />
-                    </Button>
-                  </div>
-
-                  <div className="pt-2">
-                    <Button variant="secondary" size="sm" className="w-full justify-start" onClick={toBulletList}>
-                      <ListIcon className="w-4 h-4" />
-                      Bullet list
-                    </Button>
-                  </div>
-                  <div className="pt-2 grid grid-cols-2 gap-3">
                     <div>
-                      <label className="text-sm font-medium">Line Height</label>
-                      <Slider value={[lineHeight]} min={0.8} max={3} step={0.05} onValueChange={(v)=>setLineHeight(Number(v[0]))} />
-                      <span className="text-xs text-muted-foreground">{lineHeight.toFixed(2)}</span>
+                      <label className="text-sm font-medium">Font Size</label>
+                      <Slider
+                        value={[fontSize]}
+                        onValueChange={(value) => setFontSize(value[0])}
+                        min={12}
+                        max={120}
+                        step={1}
+                        className="mt-2"
+                      />
+                      <span className="text-sm text-muted-foreground">{fontSize}px</span>
                     </div>
+
                     <div>
-                      <label className="text-sm font-medium">Letter Spacing</label>
-                      <Slider value={[letterSpacing]} min={-0.1} max={1} step={0.01} onValueChange={(v)=>setLetterSpacing(Number(v[0]))} />
-                      <span className="text-xs text-muted-foreground">{letterSpacing.toFixed(2)} em</span>
+                      <label className="text-sm font-medium">Font Family</label>
+                      <select
+                        value={fontFamily}
+                        onChange={(e) => setFontFamily(e.target.value)}
+                        className="w-full mt-1 p-2 border rounded-md"
+                      >
+                        <option value="Arial">Arial</option>
+                        <option value="Helvetica">Helvetica</option>
+                        <option value="Times New Roman">Times New Roman</option>
+                        <option value="Georgia">Georgia</option>
+                        <option value="Impact">Impact</option>
+                      </select>
                     </div>
-                  </div>
-                  <div className="pt-2">
-                    <label className="text-sm font-medium">Text Background</label>
-                    <div className="flex items-center gap-2 mt-2">
-                      <Button variant={textBgEnabled ? 'default' : 'secondary'} size="sm" onClick={()=>setTextBgEnabled(!textBgEnabled)}>
-                        {textBgEnabled ? 'On' : 'Off'}
+
+                    <div>
+                      <label className="text-sm font-medium">Text Color</label>
+                      <Input
+                        type="color"
+                        value={textColor}
+                        onChange={(e) => setTextColor(e.target.value)}
+                        className="w-full mt-1 h-10"
+                      />
+                    </div>
+
+                    <div className="flex gap-2">
+                      <Button
+                        variant={isBold ? 'default' : 'secondary'}
+                        size="icon"
+                        className="rounded-full"
+                        onClick={() => setIsBold(!isBold)}
+                      >
+                        <Bold className="w-4 h-4" />
                       </Button>
-                      <Input type="color" value={textBgColor} onChange={(e)=>setTextBgColor(e.target.value)} className="h-10 w-16" />
+                      <Button
+                        variant={isItalic ? 'default' : 'secondary'}
+                        size="icon"
+                        className="rounded-full"
+                        onClick={() => setIsItalic(!isItalic)}
+                      >
+                        <Italic className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant={isUnderline ? 'default' : 'secondary'}
+                        size="icon"
+                        className="rounded-full"
+                        onClick={() => setIsUnderline(!isUnderline)}
+                      >
+                        <span className="text-xs font-semibold">U</span>
+                      </Button>
+                      <Button
+                        variant={isStrike ? 'default' : 'secondary'}
+                        size="icon"
+                        className="rounded-full"
+                        onClick={() => setIsStrike(!isStrike)}
+                      >
+                        <span className="text-xs line-through font-semibold">S</span>
+                      </Button>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
 
-            {(activeObject && ((activeObject as any).type === 'image')) && (
-              <Card className="rounded-xl bg-muted/20 border shadow-sm">
-                <CardContent className="p-4 space-y-4">
-                  <h3 className="font-semibold">Image Properties</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Use the handles on the image to resize and rotate.
-                  </p>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="text-sm font-medium">Opacity</label>
-                      <Slider value={[((activeObject as any).opacity ?? 1) as number]} min={0} max={1} step={0.01} onValueChange={(v)=>{ (activeObject as any).set('opacity', v[0]); fabricCanvas?.renderAll(); }} />
+                    <div className="flex gap-2">
+                      <Button
+                        variant={textAlign === 'left' ? 'default' : 'secondary'}
+                        size="icon"
+                        className="rounded-full"
+                        onClick={() => setTextAlign('left')}
+                      >
+                        <AlignLeft className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant={textAlign === 'center' ? 'default' : 'secondary'}
+                        size="icon"
+                        className="rounded-full"
+                        onClick={() => setTextAlign('center')}
+                      >
+                        <AlignCenter className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant={textAlign === 'right' ? 'default' : 'secondary'}
+                        size="icon"
+                        className="rounded-full"
+                        onClick={() => setTextAlign('right')}
+                      >
+                        <AlignRight className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant={textAlign === 'justify' ? 'default' : 'secondary'}
+                        size="icon"
+                        className="rounded-full"
+                        onClick={() => setTextAlign('justify')}
+                      >
+                        <AlignJustify className="w-4 h-4" />
+                      </Button>
                     </div>
-                    <div>
-                      <label className="text-sm font-medium">Flip</label>
-                      <div className="flex gap-2">
-                        <Button size="sm" variant="secondary" onClick={()=>{(activeObject as any).set('flipX', !(activeObject as any).flipX); fabricCanvas?.renderAll();}}>Flip X</Button>
-                        <Button size="sm" variant="secondary" onClick={()=>{(activeObject as any).set('flipY', !(activeObject as any).flipY); fabricCanvas?.renderAll();}}>Flip Y</Button>
+
+                    <div className="pt-2">
+                      <Button variant="secondary" size="sm" className="w-full justify-start" onClick={toBulletList}>
+                        <ListIcon className="w-4 h-4" />
+                        Bullet list
+                      </Button>
+                    </div>
+                    <div className="pt-2 grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-sm font-medium">Line Height</label>
+                        <Slider value={[lineHeight]} min={0.8} max={3} step={0.05} onValueChange={(v) => setLineHeight(Number(v[0]))} />
+                        <span className="text-xs text-muted-foreground">{lineHeight.toFixed(2)}</span>
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium">Letter Spacing</label>
+                        <Slider value={[letterSpacing]} min={-0.1} max={1} step={0.01} onValueChange={(v) => setLetterSpacing(Number(v[0]))} />
+                        <span className="text-xs text-muted-foreground">{letterSpacing.toFixed(2)} em</span>
                       </div>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {(activeObject && (activeObject as any).type === 'group' && (activeObject as any as any).isArrow) && (
-              <Card className="rounded-xl bg-muted/20 border shadow-sm">
-                <CardContent className="p-4 space-y-2">
-                  <h3 className="font-semibold">Arrow Properties</h3>
-                  <div className="flex flex-wrap gap-2">
-                    <Button variant="outline" size="sm" title="Left head" onClick={() => setArrowType('left')}>
-                      <ArrowLeft className="w-4 h-4" />
-                    </Button>
-                    <Button variant="outline" size="sm" title="Right head" onClick={() => setArrowType('right')}>
-                      <ArrowRight className="w-4 h-4" />
-                    </Button>
-                    <Button variant="outline" size="sm" title="Both heads" onClick={() => setArrowType('both')}>
-                      <ArrowLeftRight className="w-4 h-4" />
-                    </Button>
-                    <Button variant="outline" size="sm" title="No heads" onClick={() => setArrowType('none')}>
-                      <Slash className="w-4 h-4" />
-                    </Button>
-                  </div>
-                  <div className="flex items-center gap-2 pt-2">
-                    <label className="text-sm text-muted-foreground">Rotate</label>
-                    <Input
-                      type="number"
-                      min={-360}
-                      max={360}
-                      step={1}
-                      className="w-24"
-                      onChange={(e) => setArrowRotation(Number(e.target.value))}
-                      placeholder="0°"
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {!activeObject && (
-              <Card className="rounded-xl bg-muted/20 border shadow-sm">
-                <CardContent className="p-4">
-                  <h3 className="font-semibold">Canvas Properties</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Select an object to edit its properties.
-                  </p>
-                </CardContent>
-              </Card>
-            )}
-
-            {(activeObject && ((activeObject as any).type === 'rect' || (activeObject as any).type === 'circle' || (activeObject as any).type === 'line' || ((activeObject as any).type === 'group' && (activeObject as any as any).isArrow))) && (
-              <Card className="rounded-xl bg-muted/20 border shadow-sm">
-                <CardContent className="p-4 space-y-3">
-                  <h3 className="font-semibold">Shape Properties</h3>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="text-sm font-medium">Stroke</label>
-                      <Input type="color" value={(activeObject as any).stroke || '#000000'} onChange={(e)=>{ (activeObject as any).set('stroke', e.target.value); fabricCanvas?.renderAll(); }} className="h-10" />
+                    <div className="pt-2">
+                      <label className="text-sm font-medium">Text Background</label>
+                      <div className="flex items-center gap-2 mt-2">
+                        <Button variant={textBgEnabled ? 'default' : 'secondary'} size="sm" onClick={() => setTextBgEnabled(!textBgEnabled)}>
+                          {textBgEnabled ? 'On' : 'Off'}
+                        </Button>
+                        <Input type="color" value={textBgColor} onChange={(e) => setTextBgColor(e.target.value)} className="h-10 w-16" />
+                      </div>
                     </div>
-                    <div>
-                      <label className="text-sm font-medium">Thickness</label>
-                      <Slider value={[((activeObject as any).strokeWidth ?? 2) as number]} min={1} max={20} step={1} onValueChange={(v)=>{ (activeObject as any).set('strokeWidth', v[0]); fabricCanvas?.renderAll(); }} />
-                    </div>
-                  </div>
-                  {((activeObject as any).type !== 'line') && (
-                    <div>
-                      <label className="text-sm font-medium">Fill</label>
-                      <Input type="color" value={(activeObject as any).fill || '#ffffff'} onChange={(e)=>{ (activeObject as any).set('fill', e.target.value); fabricCanvas?.renderAll(); }} className="h-10" />
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            )}
+                  </CardContent>
+                </Card>
+              )}
 
-            {/* Elements moved into the top toolbar for decluttered sidebar */}
-          </div>
+              {(activeObject && ((activeObject as any).type === 'image')) && (
+                <Card className="rounded-xl bg-muted/20 border shadow-sm">
+                  <CardContent className="p-4 space-y-4">
+                    <h3 className="font-semibold">Image Properties</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Use the handles on the image to resize and rotate.
+                    </p>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-sm font-medium">Opacity</label>
+                        <Slider value={[((activeObject as any).opacity ?? 1) as number]} min={0} max={1} step={0.01} onValueChange={(v) => { (activeObject as any).set('opacity', v[0]); fabricCanvas?.renderAll(); }} />
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium">Flip</label>
+                        <div className="flex gap-2">
+                          <Button size="sm" variant="secondary" onClick={() => { (activeObject as any).set('flipX', !(activeObject as any).flipX); fabricCanvas?.renderAll(); }}>Flip X</Button>
+                          <Button size="sm" variant="secondary" onClick={() => { (activeObject as any).set('flipY', !(activeObject as any).flipY); fabricCanvas?.renderAll(); }}>Flip Y</Button>
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {(activeObject && (activeObject as any).type === 'group' && (activeObject as any as any).isArrow) && (
+                <Card className="rounded-xl bg-muted/20 border shadow-sm">
+                  <CardContent className="p-4 space-y-2">
+                    <h3 className="font-semibold">Arrow Properties</h3>
+                    <div className="flex flex-wrap gap-2">
+                      <Button variant="outline" size="sm" title="Left head" onClick={() => setArrowType('left')}>
+                        <ArrowLeft className="w-4 h-4" />
+                      </Button>
+                      <Button variant="outline" size="sm" title="Right head" onClick={() => setArrowType('right')}>
+                        <ArrowRight className="w-4 h-4" />
+                      </Button>
+                      <Button variant="outline" size="sm" title="Both heads" onClick={() => setArrowType('both')}>
+                        <ArrowLeftRight className="w-4 h-4" />
+                      </Button>
+                      <Button variant="outline" size="sm" title="No heads" onClick={() => setArrowType('none')}>
+                        <Slash className="w-4 h-4" />
+                      </Button>
+                    </div>
+                    <div className="flex items-center gap-2 pt-2">
+                      <label className="text-sm text-muted-foreground">Rotate</label>
+                      <Input
+                        type="number"
+                        min={-360}
+                        max={360}
+                        step={1}
+                        className="w-24"
+                        onChange={(e) => setArrowRotation(Number(e.target.value))}
+                        placeholder="0°"
+                      />
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {!activeObject && (
+                <Card className="rounded-xl bg-muted/20 border shadow-sm">
+                  <CardContent className="p-4">
+                    <h3 className="font-semibold">Canvas Properties</h3>
+                    <p className="text-sm text-muted-foreground">
+                      Select an object to edit its properties.
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
+
+              {(activeObject && ((activeObject as any).type === 'rect' || (activeObject as any).type === 'circle' || (activeObject as any).type === 'line' || ((activeObject as any).type === 'group' && (activeObject as any as any).isArrow))) && (
+                <Card className="rounded-xl bg-muted/20 border shadow-sm">
+                  <CardContent className="p-4 space-y-3">
+                    <h3 className="font-semibold">Shape Properties</h3>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-sm font-medium">Stroke</label>
+                        <Input type="color" value={(activeObject as any).stroke || '#000000'} onChange={(e) => { (activeObject as any).set('stroke', e.target.value); fabricCanvas?.renderAll(); }} className="h-10" />
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium">Thickness</label>
+                        <Slider value={[((activeObject as any).strokeWidth ?? 2) as number]} min={1} max={20} step={1} onValueChange={(v) => { (activeObject as any).set('strokeWidth', v[0]); fabricCanvas?.renderAll(); }} />
+                      </div>
+                    </div>
+                    {((activeObject as any).type !== 'line') && (
+                      <div>
+                        <label className="text-sm font-medium">Fill</label>
+                        <Input type="color" value={(activeObject as any).fill || '#ffffff'} onChange={(e) => { (activeObject as any).set('fill', e.target.value); fabricCanvas?.renderAll(); }} className="h-10" />
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Elements moved into the top toolbar for decluttered sidebar */}
+            </div>
           </ScrollArea>
         </div>
 
         {/* Canvas Area */}
-        <div className="flex-1 flex items-center justify-center p-8 bg-muted">
+        <div className="flex-1 flex flex-col items-center justify-center p-8 bg-muted">
           <div className="bg-card rounded-lg shadow-lg overflow-hidden relative transform-none">
-            <canvas 
-              ref={canvasRef} 
-              className="border border-input" 
+            <canvas
+              ref={canvasRef}
+              className="border border-input"
             />
+          </div>
+
+          <div className="p-4 relative w-[25vw] min-w-[200px] overflow-x-auto flex gap-2">
+            {selectedListing.images ? selectedListing.images.map((imgUrl: string, idx: number) => (
+              <div className='relative w-[10vw] min-w-[50px] aspect-square' key={idx}>
+                <button
+                  key={idx}
+                  className={`aspect-square border rounded flex items-center justify-center bg-gray-100 focus:outline-none`}
+                  onClick={() => addImageFromUrl(imgUrl)}
+                  type="button"
+                >
+                  <img
+                    style={{
+                      opacity: imageCanvasLoading ? 0.5 : 1,
+                    }}
+                    src={imgUrl}
+                    alt={`Preview ${idx + 1}`}
+                    className="object-cover w-full h-full"
+                  />
+                </button>
+                {imageCanvasLoading && (
+                  <div className="absolute top-3 left-3 bg-transparent">
+                    <Loader2 className="w-6 h-6 animate-spin text-gray-600" />
+                  </div>
+                )}
+              </div>
+            )) : <></>}
+
+            <label className="w-[10vw] min-w-[50px] aspect-square border rounded flex flex-col items-center justify-center bg-gray-100 cursor-pointer text-sm text-gray-500 hover:bg-gray-200">
+              <input type="file" className="hidden" onChange={handleProductImageUpload} />
+              <Plus className="w-6 h-6 mb-1" />
+            </label>
           </div>
         </div>
       </div>

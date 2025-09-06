@@ -222,31 +222,6 @@ const ProductDetail: React.FC = () => {
         }
     }
 
-    const handleProductImageUpload = async (e) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            try {
-                const result = await listingsApi.uploadProductImage(selectedListing._id, file);
-                if (result.image_url) {
-                    setSelectedListing((prev) => ({
-                        ...prev,
-                        images: [...(prev.images || []), result.image_url],
-                    }));
-                    toast({
-                        title: "Image Uploaded",
-                        description: "Product image uploaded successfully.",
-                    });
-                }
-            } catch (err: any) {
-                toast({
-                    title: "Upload failed",
-                    description: err.message || "Failed to upload product image",
-                    variant: "destructive",
-                });
-            }
-        }
-    }
-
     const handleProductImageDelete = async (imageIndex: number) => {
         if (!window.confirm("Are you sure you want to delete this product?")) return;
         try {
@@ -319,7 +294,7 @@ const ProductDetail: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-gray-50">
-            {
+            {/* {
                 showCanvasTemplateEditor ?
                     <div className="fixed inset-0 bg-black/80 z-[1000] flex items-center justify-center p-4">
                         <div className="bg-white rounded-lg shadow-xl w-full h-full max-w-7xl max-h-[95vh] overflow-hidden">
@@ -345,9 +320,9 @@ const ProductDetail: React.FC = () => {
                             </div>
                         </div>
                     </div> : <></>
-            }
+            } */}
 
-            <div className="flex flex-col gap-6 sm:gap-0 sm:flex-row justify-between items-center py-6">
+            <div className=" flex flex-col gap-6 sm:gap-0 sm:flex-row justify-between items-center py-6">
                 <div className="px-6 py-4 border rounded-2xl shadow-sm text-sm">
                     <div className="flex items-center justify-between gap-4">
                         <div className="flex items-center gap-2">
@@ -409,6 +384,19 @@ const ProductDetail: React.FC = () => {
                     )}
                 </div>
             </div>
+
+            {
+                editMode ? <CanvasTemplateEditor
+                    onImageGenerated={() => { }}
+                    initialWidth={initialCanvasWidth}
+                    initialHeight={initialCanvasHeight}
+                    setInitialHeight={setInitialCanvasHeight}
+                    setInitialWidth={setInitialCanvasWidth}
+                    autoTextOnOpen
+                    selectedListing={selectedListing}
+                    setSelectedListing={setSelectedListing}
+                /> : <></>
+            }
             {/* Main Content */}
             <div className="py-6 mx-auto">
                 {/* Top Row - Image and Analytics/Pricing */}
@@ -420,68 +408,46 @@ const ProductDetail: React.FC = () => {
                                 {/* Main Image */}
                                 <div className="w-fit flex flex-col gap-5 items-center">
                                     {
-                                        editMode ? <div className="relative w-[25vw] min-w-[200px] h-fit">
-                                            <button
-                                                onClick={handleCreateTemplate}
-                                                disabled={enrichLoading}
-                                                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[#ee8243] text-white rounded-lg hover:bg-yellow-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                                        !editMode ? <div className="relative w-[25vw] min-w-[200px] aspect-square ">
+                                            <Swiper
+                                                _swiper={swiper}
+                                                spaceBetween={20}
+                                                slidesPerView={1}
+                                                className="w-[25vw] min-w-[200px] aspect-square rounded-lg border shadow-sm"
+                                                onSwiper={setSwiper}
+                                                onSlideChange={(swiper) => {
+                                                    setSwiperActiveIndex(swiper.activeIndex);
+                                                }}
                                             >
-                                                <Star className="h-4 w-4" />
-                                                Create Template
-                                            </button>
+                                                {selectedListing.images ? selectedListing.images.map((image_url, idx) => (
+                                                    <SwiperSlide key={idx} className="flex-col h-fit w-fit">
+                                                        <div className="w-[25vw] min-w-[200px] aspect-square flex items-center justify-center border-2 border-dashed rounded-lg bg-gray-50 text-gray-400 relative">
+                                                            <img src={image_url} alt={`Image ${idx + 1}`} className="" />
+                                                        </div>
+                                                    </SwiperSlide>
+                                                )) : <></>}
+                                            </Swiper>
                                         </div> : <></>
                                     }
 
-                                    <div className="relative w-[25vw] min-w-[200px] aspect-square ">
-                                        <Swiper
-                                            _swiper={swiper}
-                                            spaceBetween={20}
-                                            slidesPerView={1}
-                                            className="w-[25vw] min-w-[200px] aspect-square rounded-lg border shadow-sm"
-                                            onSwiper={setSwiper}
-                                            onSlideChange={(swiper) => {
-                                                setSwiperActiveIndex(swiper.activeIndex);
-                                            }}
-                                        >
-                                            {selectedListing.images ? selectedListing.images.map((image_url, idx) => (
-                                                <SwiperSlide key={idx} className="flex-col h-fit w-fit">
-                                                    <div className="w-[25vw] min-w-[200px] aspect-square flex items-center justify-center border-2 border-dashed rounded-lg bg-gray-50 text-gray-400 relative">
-                                                        <button
-                                                            type="button"
-                                                            className="absolute top-2 right-2 bg-white rounded-full p-1 shadow hover:bg-red-100"
-                                                            onClick={() => handleProductImageDelete(idx)}
-                                                            title="Delete Image"
-                                                        >
-                                                            <Trash2 className="w-4 h-4 text-red-500" />
-                                                        </button>
-                                                        <img src={image_url} alt={`Image ${idx + 1}`} className="" />
-                                                    </div>
-                                                </SwiperSlide>
+                                    {
+                                        !editMode ? <div className="p-4 relative w-[25vw] min-w-[200px] overflow-x-auto  aspect-sqaure flex gap-2">
+                                            {selectedListing.images ? selectedListing.images.map((imgUrl: string, idx: number) => (
+                                                <button
+                                                    key={idx}
+                                                    className={`w-[10vw] min-w-[50px] aspect-square border rounded flex items-center justify-center bg-gray-100 focus:outline-none ${swiperActiveIndex == idx ? "ring-2 ring-[#ed8242]" : ""}`}
+                                                    onClick={() => swiper?.slideTo(idx)}
+                                                    type="button"
+                                                >
+                                                    <img
+                                                        src={imgUrl}
+                                                        alt={`Preview ${idx + 1}`}
+                                                        className="object-cover w-full h-full"
+                                                    />
+                                                </button>
                                             )) : <></>}
-                                        </Swiper>
-                                    </div>
-
-                                    <div className="p-4 relative w-[25vw] min-w-[200px] overflow-x-auto  aspect-sqaure flex gap-2">
-                                        {selectedListing.images ? selectedListing.images.map((imgUrl: string, idx: number) => (
-                                            <button
-                                                key={idx}
-                                                className={`w-[10vw] min-w-[50px] aspect-square border rounded flex items-center justify-center bg-gray-100 focus:outline-none ${swiperActiveIndex == idx ? "ring-2 ring-[#ed8242]" : ""}`}
-                                                onClick={() => swiper?.slideTo(idx)}
-                                                type="button"
-                                            >
-                                                <img
-                                                    src={imgUrl}
-                                                    alt={`Preview ${idx + 1}`}
-                                                    className="object-cover w-full h-full"
-                                                />
-                                            </button>
-                                        )) : <></>}
-
-                                        <label className="w-[10vw] min-w-[50px] aspect-square border rounded flex flex-col items-center justify-center bg-gray-100 cursor-pointer text-sm text-gray-500 hover:bg-gray-200">
-                                            <input type="file" className="hidden" onChange={handleProductImageUpload} />
-                                            <Plus className="w-6 h-6 mb-1" />
-                                        </label>
-                                    </div>
+                                        </div> : <></>
+                                    }
                                 </div>
                             </div>
                             <div className="p-6 border rounded-2xl shadow-sm">
