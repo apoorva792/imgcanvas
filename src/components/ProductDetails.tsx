@@ -383,7 +383,7 @@ const ProductDetail: React.FC = () => {
                     {/* Product Image */}
                     <div className="flex flex-col 2xl:flex-row gap-4">
                         <div className="flex flex-col lg:flex-row">
-                            <div className="flex justify-center gap-4 border rounded-lg p-5 h-fit">
+                            <div className="flex flex-col justify-center gap-4 border rounded-lg p-5 h-fit">
                                 {/* Main Image */}
                                 <div className="w-fit flex flex-col gap-5 items-center">
                                     {
@@ -428,6 +428,12 @@ const ProductDetail: React.FC = () => {
                                         </div> : <></>
                                     }
                                 </div>
+                                <ValidationScorecard
+                                    title={selectedListing?.product_title || ""}
+                                    bulletPoints={selectedListing?.bullet_points || []}
+                                    description={selectedListing?.product_description || ""}
+                                    imageUrl={""}
+                                />
                             </div>
                             <div className="p-6 border rounded-2xl shadow-sm">
                                 <h2 className="text-xl font-semibold mb-6">Product Details</h2>
@@ -588,12 +594,6 @@ const ProductDetail: React.FC = () => {
                                 </div>
                             </div>
                         </div>
-                        <ValidationScorecard
-                            title={selectedListing?.product_title || ""}
-                            bulletPoints={selectedListing?.bullet_points || []}
-                            description={selectedListing?.product_description || ""}
-                            imageUrl={""}
-                        />
                     </div>
                     {/* Analytics and Pricing */}
                     <div className="lg:col-span-1 space-y-6">
