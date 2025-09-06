@@ -445,16 +445,24 @@ const ProductDetail: React.FC = () => {
                                         >
                                             {selectedListing.images ? selectedListing.images.map((image_url, idx) => (
                                                 <SwiperSlide key={idx} className="flex-col h-fit w-fit">
-                                                    <div className="w-[25vw] min-w-[200px] aspect-square flex items-center justify-center border-2 border-dashed rounded-lg bg-gray-50 text-gray-400">
+                                                    <div className="w-[25vw] min-w-[200px] aspect-square flex items-center justify-center border-2 border-dashed rounded-lg bg-gray-50 text-gray-400 relative">
+                                                        <button
+                                                            type="button"
+                                                            className="absolute top-2 right-2 bg-white rounded-full p-1 shadow hover:bg-red-100"
+                                                            onClick={() => handleProductImageDelete(idx)}
+                                                            title="Delete Image"
+                                                        >
+                                                            <Trash2 className="w-4 h-4 text-red-500" />
+                                                        </button>
                                                         <img src={image_url} alt={`Image ${idx + 1}`} className="" />
                                                     </div>
                                                 </SwiperSlide>
-                                            )) : <p>No images available</p>}
+                                            )) : <></>}
                                         </Swiper>
                                     </div>
 
                                     <div className="p-4 relative w-[25vw] min-w-[200px] overflow-x-auto  aspect-sqaure flex gap-2">
-                                        {selectedListing.images.map((imgUrl: string, idx: number) => (
+                                        {selectedListing.images ? selectedListing.images.map((imgUrl: string, idx: number) => (
                                             <button
                                                 key={idx}
                                                 className={`w-[10vw] min-w-[50px] aspect-square border rounded flex items-center justify-center bg-gray-100 focus:outline-none ${swiperActiveIndex == idx ? "ring-2 ring-[#ed8242]" : ""}`}
@@ -467,18 +475,12 @@ const ProductDetail: React.FC = () => {
                                                     className="object-cover w-full h-full"
                                                 />
                                             </button>
-                                        ))}
+                                        )) : <></>}
 
-                                        {
-                                            (selectedListing.images.length < 6 ? <>
-                                                <label className="w-[10vw] min-w-[50px] aspect-square border rounded flex flex-col items-center justify-center bg-gray-100 cursor-pointer text-sm text-gray-500 hover:bg-gray-200">
-                                                    <input type="file" className="hidden" onChange={handleProductImageUpload} />
-                                                    <Plus className="w-6 h-6 mb-1" />
-                                                    Upload
-                                                </label>
-
-                                            </> : <></>)
-                                        }
+                                        <label className="w-[10vw] min-w-[50px] aspect-square border rounded flex flex-col items-center justify-center bg-gray-100 cursor-pointer text-sm text-gray-500 hover:bg-gray-200">
+                                            <input type="file" className="hidden" onChange={handleProductImageUpload} />
+                                            <Plus className="w-6 h-6 mb-1" />
+                                        </label>
                                     </div>
                                 </div>
                             </div>
