@@ -10,23 +10,22 @@ type CsvSource = { file: string; dates: string[]; file_id: string };
 
 export const ProductManagementUI = () => {
     const navigate = useNavigate();
-    const [searchParams, setSearchParams] = useSearchParams();
-    const initialFileId = searchParams.get("file") || "all";
-    const initialDate = searchParams.get("date") || "All dates";
 
-    const [filtersOpen, setFiltersOpen] = useState(true);
+    const [filters, setFilters] = useState(() => {
+        const saved = localStorage.getItem("manage-product-filters");
 
-    const [fileId, setFileId] = useState(initialFileId);
-    const [filters, setFilters] = useState({
-        csvFile: 'All files',
-        dateRange: initialDate,
-        priceRange: { min: '', max: '' },
-        category: 'All categories',
-        enhancementStatus: {
-            enhanced: true,
-            pending: true,
-            notEnhanced: true
-        }
+        return saved ? JSON.parse(saved) : {
+            csvFile: "all",
+            dateRange: "All dates",
+            page: 1,
+            priceRange: { min: '', max: '' },
+            category: 'All categories',
+            enhancementStatus: {
+                enhanced: true,
+                pending: true,
+                notEnhanced: true
+            }
+        };
     });
 
     const [selectedProducts, setSelectedProducts] = useState(new Set());
@@ -44,16 +43,8 @@ export const ProductManagementUI = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
-    const [page, setPage] = useState(1);
-    const [totalPages, setTotalPages] = useState(1);
-
-
-    // useEffect(() => {
-    //     localStorage.setItem("allListings", JSON.stringify(products));  
-    // }, [products])
-
     const fetchProducts = async (
-        currentFileId: any = fileId,
+        currentFileId: any = filters.csvFile,
         currentDate: any = filters.dateRange,
     ) => {
         setLoading(true);
@@ -62,7 +53,7 @@ export const ProductManagementUI = () => {
         try {
             // Case 1: "all" or no file id -> fetch everything
             if (!currentFileId || currentFileId === "all") {
-                const res = await listingsApi.getAllListings(page);
+                const res = await listingsApi.getAllListings(filters.page);
                 setProducts(res.listings || res);
                 return;
             }
@@ -76,7 +67,7 @@ export const ProductManagementUI = () => {
                 return;
             }
 
-            const res = await listingsApi.getListingsByFilename(filename, currentFileId, page);
+            const res = await listingsApi.getListingsByFilename(filename, currentFileId, filters.page);
             const countResponse = await listingsApi.getCsvSourceCount(filename);
 
             setCsvDoneCount(countResponse.count.doneCount || 0);
@@ -137,29 +128,19 @@ export const ProductManagementUI = () => {
     }, [filters.dateRange, csvSources]);
 
     useEffect(() => {
+        localStorage.setItem("manage-product-filters", JSON.stringify(filters));
+    }, [filters.csvFile, filters.dateRange, filters.page]);
+
+    useEffect(() => {
         const worker = async () => {
             const params: any = {};
-            if (fileId && fileId !== "all") params.file = fileId;
+            if (filters.csvFile && filters.csvFile !== "all") params.file = filters.csvFile;
             if (filters.dateRange && filters.dateRange !== "All dates") params.date = filters.dateRange;
-            setSearchParams(params);
-            fetchProducts(fileId, filters.dateRange);
+            fetchProducts(filters.csvFile, filters.dateRange);
         };
 
         worker();
-    }, [page, fileId, filters.dateRange, csvSources]);
-
-    useEffect(() => {
-        const urlFile = searchParams.get("file") || "all";
-        const urlDate = searchParams.get("date") || "All dates";
-
-        // Only update if different (to avoid loops)
-        if (urlFile !== fileId) {
-            setFileId(urlFile);
-        }
-        if (urlDate !== filters.dateRange) {
-            setFilters(prev => ({ ...prev, dateRange: urlDate }));
-        }
-    }, [searchParams]);
+    }, [filters.page, filters.csvFile, filters.dateRange, csvSources]);
 
     const handleProductSelect = (productId) => {
         const newSelected = new Set(selectedProducts);
@@ -185,84 +166,15 @@ export const ProductManagementUI = () => {
         return true;
     });
 
-    const renderPagination = () => { }
-    // => {
-    //     const pages = [];
-    //     const totalPageCount = totalPages;
-    //     const current = page;
-
-    //     if (totalPageCount <= 5) {
-    //         for (let i = 1; i <= totalPageCount; i++) {
-    //             pages.push(i);
-    //         }
-    //     } else {
-
-    //         pages.push(1);
-
-    //         if (current > 3) pages.push('start-ellipsis');
-
-    //         const startPage = Math.max(2, current - 1);
-    //         const endPage = Math.min(totalPageCount - 1, current + 1);
-
-    //         for (let i = startPage; i <= endPage; i++) {
-    //             pages.push(i);
-    //         }
-
-    //         if (current < totalPageCount - 2) pages.push('end-ellipsis');
-
-    //         pages.push(totalPageCount);
-    //     }
-
-    //     return (
-    //         <div className="flex justify-center mt-4 gap-2">
-    //             <button
-    //                 onClick={() => setPage(prev => Math.max(prev - 1, 1))}
-    //                 disabled={page === 1}
-    //                 className="px-3 py-1 rounded bg-white border border-gray-300 hover:bg-gray-100 disabled:opacity-50"
-    //             >
-    //                 Prev
-    //             </button>
-
-    //             {pages.map((p, idx) => {
-    //                 if (p === 'start-ellipsis' || p === 'end-ellipsis') {
-    //                     return (
-    //                         <span key={idx} className="px-3 py-1">
-    //                             ...
-    //                         </span>
-    //                     );
-    //                 }
-
-    //                 return (
-    //                     <button
-    //                         key={p}
-    //                         onClick={() => setPage(p)}
-    //                         className={`px-3 py-1 rounded ${page === p ? 'bg-[#ee8243] text-white' : 'bg-white border border-gray-300 hover:bg-gray-100'}`}
-    //                     >
-    //                         {p}
-    //                     </button>
-    //                 );
-    //             })}
-
-    //             <button
-    //                 onClick={() => setPage(prev => Math.min(prev + 1, totalPageCount))}
-    //                 disabled={page === totalPageCount}
-    //                 className="px-3 py-1 rounded bg-white border border-gray-300 hover:bg-gray-100 disabled:opacity-50"
-    //             >
-    //                 Next
-    //             </button>
-    //         </div>
-    //     );
-    // };
-
     const handleFileFilterChange = (selectedFileId: string) => {
-        setFileId(selectedFileId);
+        setFilters(prev => ({ ...prev, csvFile: selectedFileId }));
         fetchProducts(selectedFileId, filters.dateRange);
     };
 
     const handleDateChange = (date: string) => {
         setFilters(prev => ({ ...prev, dateRange: date }));
-        if (fileId && fileId !== "all") {
-            fetchProducts(fileId, date);
+        if (filters.csvFile && filters.csvFile !== "all") {
+            fetchProducts(filters.csvFile, date);
         }
     };
 
@@ -293,7 +205,6 @@ export const ProductManagementUI = () => {
             });
         }
     };
-
 
     if (error) return <div className="p-6 text-red-500">{error}</div>;
 
@@ -337,7 +248,7 @@ export const ProductManagementUI = () => {
                             <label className="block text-sm font-medium text-gray-700 mb-2">CSV Files</label>
                             <div className="relative">
                                 <select
-                                    value={fileId}
+                                    value={filters.csvFile}
                                     onChange={(e) => handleFileFilterChange(e.target.value)}
                                     className="w-full px-3 py-2 border border-gray-300 rounded-lg appearance-none bg-white"
                                 >
@@ -389,15 +300,15 @@ export const ProductManagementUI = () => {
                             </div>
                             <div className="flex items-center gap-2">
                                 <button
-                                    onClick={() => setPage(prev => Math.max(prev - 1, 1))}
-                                    disabled={page === 1}
+                                    onClick={() => setFilters(prev => ({ ...prev, page: Math.max(prev.page - 1, 1) }))}
+                                    disabled={filters.page === 1}
                                     className="px-3 py-1 rounded bg-white border border-gray-300 hover:bg-gray-100 disabled:opacity-50"
                                 >
                                     Prev
                                 </button>
-                                <span className="px-3 py-1">{page}</span>
+                                <span className="px-3 py-1">{filters.page}</span>
                                 <button
-                                    onClick={() => setPage(prev => prev + 1)}
+                                    onClick={() => setFilters(prev => ({ ...prev, page: prev.page + 1 }))}
                                     className="px-3 py-1 rounded bg-white border border-gray-300 hover:bg-gray-100"
                                 >
                                     Next
