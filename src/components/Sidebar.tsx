@@ -223,7 +223,7 @@ export const Sidebar: React.FC = () => {
       </aside>
 
       {/* Page Content */}
-      <main className={cn("flex-1 transition-all duration-300", collapsed ? "ml-16" : "ml-64", "p-6")}>
+      <main className={"flex-1 transition-all duration-300 ml-16"}>
         {/* Routed content goes here */}
       </main>
     </div>

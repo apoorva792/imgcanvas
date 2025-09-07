@@ -95,7 +95,7 @@ export const ProductManagementUI = () => {
             .sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
 
     // Fetch CSV sources
-    const fetchCsvSources = async () => {  
+    const fetchCsvSources = async () => {
         try {
             const sourcesResp = await listingsApi.getCsvSources();
             const raw = sourcesResp?.sources ?? [];
@@ -297,7 +297,7 @@ export const ProductManagementUI = () => {
     return (
         <div className="bg-gray-50 h-screen w-full flex flex-col">
             {/* Header */}
-            <div className="bg-white border-b border-gray-200 px-6 py-4 flex-shrink-0">
+            <div className="bg-gray-30 border-b border-gray-200 px-6 py-4 flex-shrink-0">
                 <div className="flex items-center justify-between">
                     <div>
                         <h1 className="text-2xl font-bold text-gray-900">Manage Products</h1>
@@ -314,62 +314,59 @@ export const ProductManagementUI = () => {
             </div>
 
             {/* Body */}
-            <div className="flex flex-1 overflow-hidden">
+            <div className="flex flex-col overflow-y-auto bg-gray-30">
                 {/* Sidebar Filters */}
-                <div className={`w-fit bg-white border-r p-6 transition-all duration-300 ${filtersOpen ? "max-w-xs" : "w-fit"}`}>
-                    <div className="flex items-center justify-between mb-4 w-full ">
+                <div className={`bg-gray-30 border-r p-6 transition-all duration-300 w-full`}>
+                    {/* <div className="flex items-center justify-between mb-4 w-full ">
                         <h2 className={`text-lg font-semibold transition-all duration-300 ${filtersOpen ? "opacity-100" : "opacity-0 w-0"}`}>Filters</h2>
                         <button
                             className="p-1 rounded hover:bg-gray-100"
                             onClick={() => setFiltersOpen((open) => !open)}
                             aria-label={filtersOpen ? "Collapse filters" : "Expand filters"}
                         >
-                            <ChevronLeft
+                            <ChevronDown
                                 className={`h-5 w-10 text-gray-500 transition-transform duration-300 ${filtersOpen ? "rotate-0" : "rotate-180"}`}
                             />
                         </button>
-                    </div>
-                    {filtersOpen && (
-                        <div className="w-60 bg-white">
-                            <div className="mb-2">
-                                <label className="block text-sm font-medium text-gray-700 mb-2">CSV Files</label>
-                                <div className="relative">
-                                    <select
-                                        value={fileId}
-                                        onChange={(e) => handleFileFilterChange(e.target.value)}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg appearance-none bg-white"
-                                    >
-                                        {csvFiles.map((file: any, idx) => (
-                                            <option key={idx} value={file.file_id}>{file.file}</option>
-                                        ))}
-                                    </select>
-                                    <ChevronDown className="absolute right-3 top-3.5 h-4 w-4 text-gray-400 pointer-events-none" />
-                                </div>
-                            </div>
-                            {/* Date Filter */}
-                            <div className="mb-2">
-                                <label className="block text-sm font-medium text-gray-700 mb-2">Date Added</label>
-                                <div className="relative">
-                                    <select
-                                        value={filters.dateRange}
-                                        onChange={(e) => handleDateChange(e.target.value)}
-                                        className="w-full px-3 py-2 border border-gray-300 rounded-lg appearance-none bg-white"
-                                    >
-                                        {dateOptions.map((date, idx) => (
-                                            <option key={idx} value={date}>{date}</option>
-                                        ))}
-                                    </select>
-                                    <ChevronDown className="absolute right-3 top-3.5 h-4 w-4 text-gray-400 pointer-events-none" />
-                                </div>
+                    </div> */}
+                    <div className="flex flex-row w-full gap-4">
+                        <div className="mb-2 w-full">
+                            <label className="block text-sm font-medium text-gray-700 mb-2">CSV Files</label>
+                            <div className="relative">
+                                <select
+                                    value={fileId}
+                                    onChange={(e) => handleFileFilterChange(e.target.value)}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg appearance-none bg-white"
+                                >
+                                    {csvFiles.map((file: any, idx) => (
+                                        <option key={idx} value={file.file_id}>{file.file}</option>
+                                    ))}
+                                </select>
+                                <ChevronDown className="absolute right-3 top-3.5 h-4 w-4 text-gray-400 pointer-events-none" />
                             </div>
                         </div>
-                    )}
+                        <div className="mb-2 w-full">
+                            <label className="block text-sm font-medium text-gray-700 mb-2">Date Added</label>
+                            <div className="relative">
+                                <select
+                                    value={filters.dateRange}
+                                    onChange={(e) => handleDateChange(e.target.value)}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg appearance-none bg-white"
+                                >
+                                    {dateOptions.map((date, idx) => (
+                                        <option key={idx} value={date}>{date}</option>
+                                    ))}
+                                </select>
+                                <ChevronDown className="absolute right-3 top-3.5 h-4 w-4 text-gray-400 pointer-events-none" />
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 {/* Main Content */}
                 <div className="flex-1 flex flex-col">
                     {/* Search and Controls */}
-                    <div className="flex flex-col md:flex-row items-center justify-between mb-6 gap-4 md:gap-0">
+                    <div className="p-6 flex flex-col md:flex-row items-center justify-between mb-6 gap-4 md:gap-0">
                         {/* Search Box */}
                         <div className="relative w-full md:w-80">
                             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
@@ -403,7 +400,7 @@ export const ProductManagementUI = () => {
                                     Next
                                 </button>
                             </div>
-                                    
+
                             {viewMode === 'grid' && <div className="py-2 px-3 border  border-gray-300 rounded-lg hover:bg-gray-50 shadow-sm transition">
                                 <div className="flex items-center gap-4">
                                     <input
@@ -437,8 +434,7 @@ export const ProductManagementUI = () => {
                         </div>
                     </div>
 
-                    {/* Selection Info and Actions */}
-                    {selectedProducts.size > 0 && (
+                    {selectedProducts.size > 0 ? (
                         <div className="flex flex-col md:flex-row items-center justify-between mb-6 p-4 border border-gray-300 rounded-lg shadow-sm gap-3 md:gap-0 bg-white">
                             {/* Selected Products Count */}
                             <span className="text-blue-600 font-medium text-sm md:text-base">
@@ -462,100 +458,23 @@ export const ProductManagementUI = () => {
                                 </button>
                             </div>
                         </div>
-                    )}
+                    ) : <></>}
 
-                    {/* Loading State */}
-                    {loading && (
-                        <div className="flex justify-center items-center py-10">
-                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#ee8243]"></div>
-                            <span className="ml-3 text-gray-600">Loading products...</span>
-                        </div>
-                    )}
+                    {loading ? <div className="flex justify-center items-center py-10">
+                        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#ee8243]"></div>
+                        <span className="ml-3 text-gray-600">Loading products...</span>
+                    </div> : <></>}
 
-                    {/* Product Grid/List - Scrollable */}
-                    {!loading && (
-                        <div className="flex-1 overflow-y-auto p-2">
-                            {viewMode === 'grid' && (
-                                <div className="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                                    {filteredProducts.map((product) => (
-                                        <div key={product._id || product.id} className="p-2 bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-                                            <div className="relative">
-                                                <div className="absolute top-3 left-3 z-10">
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={selectedProducts.has(product._id)}
-                                                        onChange={(e) => {
-                                                            e.stopPropagation();
-                                                            handleProductSelect(product._id)
-                                                        }}
-                                                        className="h-5 w-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                                                    />
-                                                </div>
-                                                <div className="relative h-48 bg-gradient-to-br from-yellow-100 to-yellow-200 flex items-center justify-center group rounded-xl overflow-hidden">
-                                                    {/* <div className="w-24 h-24 bg-gray-300 rounded-full flex items-center justify-center">
-                                                        <div className="text-4xl">
-                                                            {product.id === 1 ? '🎧' : product.id === 2 ? '🖱️' : '☕'}
-                                                        </div>
-                                                    </div> */}
-
-                                                    {/* Button - hidden until hover */}
-                                                    {/* <button
-                                                        className="absolute bottom-20 px-4 py-2 bg-gray-500 text-white text-sm font-medium rounded-lg shadow-md opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                                                    >
-                                                        + Add Image
-                                                    </button> */}
-
-                                                    <img 
-                                                        src={product.images}
-                                                    />
-                                                </div>
-                                            </div>
-
-                                            <div className="">
-                                                <h3 className="font-medium text-gray-900 mb-2 line-clamp-2">{product.product_title || product.title}</h3>
-                                                <p className="text-sm text-gray-600 mb-1">{product.category}</p>
-
-                                                <p className="text-xs text-gray-500 mb-2 line-clamp-1">From: {product.raw_csv_source}</p>
-                                                <p className="text-xs text-gray-500 mb-2 line-clamp-1">SKU: {product.sku}</p>
-
-                                                {/* <p className="text-xs text-gray-500 mb-3">Score: <span className="font-medium">{product.score}</span> &nbsp;&nbsp; {product.soldPerWeek}</p> */}
-
-                                                <div className="flex items-center justify-between">
-                                                    <span className="text-lg font-bold text-gray-900">{product.price}</span>
-                                                    <div className="flex items-center gap-1">
-                                                        <button className="p-2 hover:bg-gray-100 rounded border border-gray-200 cursor-pointer" onClick={() => { navigate(`/app/product-details/${product._id || product._id}`) }}>
-                                                            <Eye className="h-5 w-5 text-gray-400" />
-                                                        </button>
-                                                        {/* <button className="p-2 hover:bg-gray-100 rounded border border-gray-200">
-                                                            <Edit className="h-5 w-5 text-gray-400" />
-                                                        </button> */}
-                                                        <button className="p-2 bg-[#ee8243] text-white rounded hover:bg-[#ee8243] border border-gray-200">
-                                                            <Star className="h-5 w-5 " />
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-
-                            {viewMode === 'list' && (
-                                <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-                                    <div className="p-4 border-b border-gray-200">
-                                        <div className="flex items-center gap-4">
-                                            <input
-                                                type="checkbox"
-                                                checked={selectedProducts.size === products.length}
-                                                onChange={handleSelectAll}
-                                                className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                                            />
-                                            <span className="font-medium">Select All</span>
-                                        </div>
-                                    </div>
-                                    <div className="divide-y divide-gray-200">
-                                        {filteredProducts.map((product) => (
-                                            <div key={product._id || product.id} className="flex items-center gap-4 hover:bg-gray-50">
+                    {!loading ? <div className="flex-1 overflow-y-auto p-2">
+                        {viewMode === 'grid' && (
+                            <div className="p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                {filteredProducts.map((product) => (
+                                    <div
+                                        key={product._id || product.id}
+                                        className="p-4 bg-white rounded-2xl shadow-md border border-gray-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 ease-out cursor-pointer"
+                                    >
+                                        <div className="relative">
+                                            <div className="absolute top-3 left-3 z-10">
                                                 <input
                                                     type="checkbox"
                                                     checked={selectedProducts.has(product._id)}
@@ -563,42 +482,116 @@ export const ProductManagementUI = () => {
                                                         e.stopPropagation();
                                                         handleProductSelect(product._id)
                                                     }}
-                                                    className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                                                    className="h-5 w-5 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                                                 />
-                                                <div className="w-16 h-16 bg-gradient-to-br from-yellow-100 to-yellow-200 rounded-lg flex items-center justify-center">
-                                                    <span className="text-2xl">
-                                                        {product.id === 1 ? '🎧' : product.id === 2 ? '🖱️' : '☕'}
-                                                    </span>
-                                                </div>
-                                                <div className="flex-1 w-[30vw]">
-                                                    <h3 className="font-medium text-gray-900 mb-2 line-clamp-2">{product.product_title || product.title}</h3>
-                                                    <p className="text-sm text-gray-600 mb-1">{product.category}</p>
-                                                    <p className="text-xs text-gray-500 mb-2 line-clamp-1">From: {product.raw_csv_source}</p>
-                                                    <p className="text-xs text-gray-500 mb-2 line-clamp-1">SKU: {product.sku}</p>
-                                                </div>
-                                                <div className="flex items-center gap-4">
-                                                    <span className="text-lg font-bold text-gray-900">{product.price}</span>
-                                                    <div className="flex items-center gap-1">
-                                                        <button className="p-2 hover:bg-gray-100 rounded border border-gray-200 cursor-pointer" onClick={() => { navigate(`/app/product-details/${product._id || product._id}`) }}>
-                                                            <Eye className="h-5 w-5 text-gray-400" />
-                                                        </button>
-                                                        {/* <button className="p-2 hover:bg-gray-100 rounded border border-gray-200">
+                                            </div>
+                                            <div className="relative h-48 bg-gradient-to-br from-yellow-100 to-yellow-200 flex items-center justify-center group rounded-xl overflow-hidden">
+                                                {/* <div className="w-24 h-24 bg-gray-300 rounded-full flex items-center justify-center">
+                                                        <div className="text-4xl">
+                                                            {product.id === 1 ? '🎧' : product.id === 2 ? '🖱️' : '☕'}
+                                                        </div>
+                                                    </div> */}
+
+                                                {/* Button - hidden until hover */}
+                                                {/* <button
+                                                        className="absolute bottom-20 px-4 py-2 bg-gray-500 text-white text-sm font-medium rounded-lg shadow-md opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                                                    >
+                                                        + Add Image
+                                                    </button> */}
+
+                                                <img
+                                                    src={product.images}
+                                                />
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-4">
+                                            <h3 className="font-medium text-gray-900 mb-2 line-clamp-2">{product.product_title || product.title}</h3>
+                                            <p className="text-sm text-gray-600 mb-1">{product.category}</p>
+
+                                            <p className="text-xs text-gray-500 mb-2 line-clamp-1">From: {product.raw_csv_source}</p>
+                                            <p className="text-xs text-gray-500 mb-2 line-clamp-1">SKU: {product.sku}</p>
+
+                                            {/* <p className="text-xs text-gray-500 mb-3">Score: <span className="font-medium">{product.score}</span> &nbsp;&nbsp; {product.soldPerWeek}</p> */}
+
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-lg font-bold text-gray-900">{product.price}</span>
+                                                <div className="flex items-center gap-1">
+                                                    <button className="p-2 hover:bg-gray-100 rounded border border-gray-200 cursor-pointer" onClick={() => { navigate(`/app/product-details/${product._id || product._id}`) }}>
+                                                        <Eye className="h-5 w-5 text-gray-400" />
+                                                    </button>
+                                                    {/* <button className="p-2 hover:bg-gray-100 rounded border border-gray-200">
                                                             <Edit className="h-5 w-5 text-gray-400" />
                                                         </button> */}
-                                                        <button className="p-2 bg-[#ee8243] text-white rounded hover:bg-yellow-500 border border-gray-200">
-                                                            <Star className="h-5 w-5 " />
-                                                        </button>
-                                                    </div>
+                                                    <button className="p-2 bg-[#ee8243] text-white rounded hover:bg-[#ee8243] border border-gray-200">
+                                                        <Star className="h-5 w-5 " />
+                                                    </button>
                                                 </div>
                                             </div>
-                                        ))}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        {viewMode === 'list' && (
+                            <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+                                <div className="p-4 border-b border-gray-200">
+                                    <div className="flex items-center gap-4">
+                                        <input
+                                            type="checkbox"
+                                            checked={selectedProducts.size === products.length}
+                                            onChange={handleSelectAll}
+                                            className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                                        />
+                                        <span className="font-medium">Select All</span>
                                     </div>
                                 </div>
-                            )}
-                        </div>
-                    )}
+                                <div className="divide-y divide-gray-200">
+                                    {filteredProducts.map((product) => (
+                                        <div key={product._id || product.id} className="flex items-center gap-4 hover:bg-gray-50">
+                                            <input
+                                                type="checkbox"
+                                                checked={selectedProducts.has(product._id)}
+                                                onChange={(e) => {
+                                                    e.stopPropagation();
+                                                    handleProductSelect(product._id)
+                                                }}
+                                                className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                                            />
+                                            <div className="w-16 h-16 bg-gradient-to-br from-yellow-100 to-yellow-200 rounded-lg flex items-center justify-center">
+                                                <span className="text-2xl">
+                                                    {product.id === 1 ? '🎧' : product.id === 2 ? '🖱️' : '☕'}
+                                                </span>
+                                            </div>
+                                            <div className="flex-1 w-[30vw]">
+                                                <h3 className="font-medium text-gray-900 mb-2 line-clamp-2">{product.product_title || product.title}</h3>
+                                                <p className="text-sm text-gray-600 mb-1">{product.category}</p>
+                                                <p className="text-xs text-gray-500 mb-2 line-clamp-1">From: {product.raw_csv_source}</p>
+                                                <p className="text-xs text-gray-500 mb-2 line-clamp-1">SKU: {product.sku}</p>
+                                            </div>
+                                            <div className="flex items-center gap-4">
+                                                <span className="text-lg font-bold text-gray-900">{product.price}</span>
+                                                <div className="flex items-center gap-1">
+                                                    <button className="p-2 hover:bg-gray-100 rounded border border-gray-200 cursor-pointer" onClick={() => { navigate(`/app/product-details/${product._id || product._id}`) }}>
+                                                        <Eye className="h-5 w-5 text-gray-400" />
+                                                    </button>
+                                                    {/* <button className="p-2 hover:bg-gray-100 rounded border border-gray-200">
+                                                            <Edit className="h-5 w-5 text-gray-400" />
+                                                        </button> */}
+                                                    <button className="p-2 bg-[#ee8243] text-white rounded hover:bg-yellow-500 border border-gray-200">
+                                                        <Star className="h-5 w-5 " />
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                        : <></>}
 
-                    {!loading && renderPagination()}
                 </div>
             </div>
         </div >
