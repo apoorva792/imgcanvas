@@ -272,37 +272,9 @@ const ProductDetail: React.FC = () => {
 
 
     return (
-        <div className="min-h-screen bg-gray-50">
-            {/* {
-                showCanvasTemplateEditor ?
-                    <div className="fixed inset-0 bg-black/80 z-[1000] flex items-center justify-center p-4">
-                        <div className="bg-white rounded-lg shadow-xl w-full h-full max-w-7xl max-h-[95vh] overflow-hidden">
-                            <div className="flex items-center justify-between p-4 border-b">
-                                <h2 className="text-xl font-semibold">Template Editor</h2>
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => setShowCanvasTemplateEditor(false)}
-                                >
-                                    <X className="w-4 h-4" />
-                                </Button>
-                            </div>
-                            <div className="h-[calc(95vh-80px)] relative transform-none">
-                                <CanvasTemplateEditor
-                                    onImageGenerated={() => { }}
-                                    initialWidth={initialCanvasWidth}
-                                    initialHeight={initialCanvasHeight}
-                                    setInitialHeight={setInitialCanvasHeight}
-                                    setInitialWidth={setInitialCanvasWidth}
-                                    autoTextOnOpen
-                                />
-                            </div>
-                        </div>
-                    </div> : <></>
-            } */}
-
-            <div className=" flex flex-col gap-6 sm:gap-0 sm:flex-row justify-between items-center py-6">
-                <div className="px-6 py-4 border rounded-2xl shadow-sm text-sm">
+        <div className="min-h-screen bg-gray-50 p-5">
+            <div className="flex flex-col gap-6 sm:gap-0 sm:flex-row justify-between items-center py-6">
+                <div className="px-6 py-4 rounded-2xl text-sm">
                     <div className="flex items-center justify-between gap-4">
                         <div className="flex items-center gap-2">
                             <Package className="w-4 h-4 text-blue-500" />
@@ -321,21 +293,21 @@ const ProductDetail: React.FC = () => {
                 </div>
 
                 <div className="flex flex-row items-center gap-2">
-                    <button
+                    <Button
                         onClick={handleEnrich}
                         disabled={enrichLoading}
-                        className="flex items-center gap-2 px-4 py-2 bg-[#ee8243] text-white rounded-lg hover:bg-yellow-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex items-center gap-2 px-4 py-2 bg-[#ee8243] text-white rounded-lg "
                     >
                         <Star className="h-4 w-4" />
                         {enrichLoading ? "Enhancing..." : "Enhance"}
-                    </button>
+                    </Button>
                     {!editMode ? (
                         <Button
                             onClick={() => {
                                 setEditMode(true);
                                 setEditListing({ ...selectedListing });
                             }}
-                            className="flex items-center gap-2 bg-gray-200 hover:bg-gray-300 border border-gray-100"
+                            className="flex items-center gap-2 "
                         >
                             <Edit className="h-4 w-4" />
                             Edit Product
@@ -383,16 +355,16 @@ const ProductDetail: React.FC = () => {
                     {/* Product Image */}
                     <div className="flex flex-col 2xl:flex-row gap-4">
                         <div className="flex flex-col lg:flex-row">
-                            <div className="flex flex-col justify-center gap-4 border rounded-lg p-5 h-fit">
+                            <div className="flex flex-col justify-center gap-4 p-5 h-fit ">
                                 {/* Main Image */}
-                                <div className="w-fit flex flex-col gap-5 items-center">
+                                <div className="w-full flex flex-col gap-5 items-center">
                                     {
-                                        !editMode ? <div className="relative w-[25vw] min-w-[200px] aspect-square ">
+                                        !editMode ? <div className="border shadow-sm relative w-[30vw] min-w-[200px] aspect-square ">
                                             <Swiper
                                                 _swiper={swiper}
                                                 spaceBetween={20}
                                                 slidesPerView={1}
-                                                className="w-[25vw] min-w-[200px] aspect-square rounded-lg border shadow-sm"
+                                                className="w-[30vw] min-w-[200px] aspect-square shadow-sm"
                                                 onSwiper={setSwiper}
                                                 onSlideChange={(swiper) => {
                                                     setSwiperActiveIndex(swiper.activeIndex);
@@ -400,7 +372,7 @@ const ProductDetail: React.FC = () => {
                                             >
                                                 {selectedListing.images ? selectedListing.images.map((image_url, idx) => (
                                                     <SwiperSlide key={idx} className="flex-col h-fit w-fit">
-                                                        <div className="w-[25vw] min-w-[200px] aspect-square flex items-center justify-center border-2 border-dashed rounded-lg bg-gray-50 text-gray-400 relative">
+                                                        <div className="w-[30vw] min-w-[200px] aspect-square flex items-center justify-center border-2 border-dashed rounded-lg bg-gray-50 text-gray-400 relative">
                                                             <img src={image_url} alt={`Image ${idx + 1}`} className="" />
                                                         </div>
                                                     </SwiperSlide>
@@ -596,47 +568,9 @@ const ProductDetail: React.FC = () => {
                         </div>
                     </div>
                     {/* Analytics and Pricing */}
-                    <div className="lg:col-span-1 space-y-6">
-                        {/* Analytics Insights */}
-                        {/* <div className="p-6  border rounded-2xl shadow-sm">
-                            <h2 className="text-lg font-semibold flex items-center gap-2 mb-4">
-                                <TrendingUp className="w-5 h-5 text-blue-600" />
-                                Analytics Insights
-                            </h2>
-                            <div className="space-y-3 text-sm">
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
-                                        <Package className="w-4 h-4 text-blue-500" />
-                                        Products Sold (Last Week)
-                                    </div>
-                                    <span className="font-semibold">23</span>
-                                </div>
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
-                                        <DollarSign className="w-4 h-4 text-green-500" />
-                                        Revenue Generated
-                                    </div>
-                                    <span className="font-semibold text-green-600">$2,069</span>
-                                </div>
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
-                                        <Eye className="w-4 h-4 text-purple-500" />
-                                        Page Views
-                                    </div>
-                                    <span className="font-semibold">1,234</span>
-                                </div>
-                                <div className="flex items-center justify-between">
-                                    <div className="flex items-center gap-2">
-                                        <Star className="w-4 h-4 text-yellow-500" />
-                                        Validation Score
-                                    </div>
-                                    <span className="font-semibold">8.5/10</span>
-                                </div>
-                            </div>
-                        </div> */}
-
+                    <div className="flex flex-col md:flex-row gap-4">
                         {/* Pricing Strategy */}
-                        <div className="p-6  border rounded-2xl shadow-sm">
+                        <div className="p-6 w-full border rounded-2xl shadow-sm">
                             <h2 className="text-lg font-semibold flex items-center gap-2 mb-4">
                                 <Calculator className="w-5 h-5 text-gray-700" />
                                 Pricing Strategy
@@ -650,7 +584,7 @@ const ProductDetail: React.FC = () => {
                             </button>
                         </div>
 
-                        <div className="">
+                        <div className="w-full">
                             <div className=" p-6 border rounded-2xl shadow-sm h-fit mb-5">
                                 <h2 className="text-xl font-semibold mb-6">Keywords</h2>
 
@@ -687,17 +621,6 @@ const ProductDetail: React.FC = () => {
                             </div>
                         </div>
                     </div>
-                </div>
-
-                {/* Bottom Row - Product Details and Keywords */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    {/* Product Details */}
-
-
-                    {/* Keywords Section */}
-
-
-
                 </div>
             </div>
         </div>
