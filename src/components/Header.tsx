@@ -138,7 +138,10 @@ export const Header = () => {
                   return (
                     <li key={item.href}>
                       <button
-                        onClick={() => navigate(item.href)}
+                        onClick={() => {  
+                          setCollapsed(true);
+                          navigate(item.href);
+                        }}
                         className={`flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors ${collapsed ? "justify-center px-0" : ""} text-gray-700 hover:bg-gray-50 hover:text-gray-900`}
                       >
                         <Icon className="h-5 w-5 flex-shrink-0" />

@@ -212,13 +212,13 @@ export const ProductManagementUI = () => {
         <div className="bg-gray-50 h-screen w-full flex flex-col">
             {/* Header */}
             <div className="bg-gray-30 border-b border-gray-200 px-6 py-4 flex-shrink-0">
-                <div className="flex items-center justify-between">
-                    <div>
+                <div className="flex flex-col gap-6 md:flex-row md:gap-0 items-center justify-between">
+                    <div className='w-full md:w-fit'>
                         <h1 className="text-2xl font-bold text-gray-900">Manage Products</h1>
                         <p className="text-gray-600 mt-1">View and manage all your product listings</p>
                     </div>
-                    <div className="flex items-center gap-3">
-                        <button className="flex items-center gap-2 px-4 py-2 border bg-[#ee8243] text-white rounded-lg hover:bg-[#ee8243]" onClick={() => { navigate("/app/enhance") }}>
+                    <div className="flex items-center gap-3 w-full md:w-fit">
+                        <button className="flex items-center justify-center gap-2 px-4 py-2 border bg-[#ee8243] text-white rounded-lg hover:bg-[#ee8243] w-full md:w-fit" onClick={() => { navigate("/app/enhance") }}>
                             <Upload className="h-4 w-4" />
                             Upload CSV
                         </button>
@@ -231,18 +231,6 @@ export const ProductManagementUI = () => {
             <div className="flex flex-col overflow-y-auto bg-gray-30">
                 {/* Sidebar Filters */}
                 <div className={`bg-gray-30 border-r p-6 transition-all duration-300 w-full`}>
-                    {/* <div className="flex items-center justify-between mb-4 w-full ">
-                        <h2 className={`text-lg font-semibold transition-all duration-300 ${filtersOpen ? "opacity-100" : "opacity-0 w-0"}`}>Filters</h2>
-                        <button
-                            className="p-1 rounded hover:bg-gray-100"
-                            onClick={() => setFiltersOpen((open) => !open)}
-                            aria-label={filtersOpen ? "Collapse filters" : "Expand filters"}
-                        >
-                            <ChevronDown
-                                className={`h-5 w-10 text-gray-500 transition-transform duration-300 ${filtersOpen ? "rotate-0" : "rotate-180"}`}
-                            />
-                        </button>
-                    </div> */}
                     <div className="flex flex-row w-full gap-4">
                         <div className="w-full">
                             <label className="block text-sm font-medium text-gray-700 mb-2">CSV Files</label>
@@ -294,8 +282,8 @@ export const ProductManagementUI = () => {
                         </div>
 
                         {/* Filters & View Mode */}
-                        <div className="border-2 border-red-600 w-full flex flex-col gap-4 md:flex-row md:gap-4 items-center gap-2 px-4 justify-end">
-                            <div className="flex items-center justify-between md:justify-end gap-2 w-full md:w-fit border-2 border-red-600">
+                        <div className="w-full flex flex-col gap-4 md:flex-row md:gap-4 items-center gap-2 px-4 justify-end">
+                            <div className="flex items-center justify-between md:justify-end gap-2 w-full md:w-fit">
                                 <button
                                     onClick={() => setFilters(prev => ({ ...prev, page: Math.max(prev.page - 1, 1) }))}
                                     disabled={filters.page === 1}
@@ -312,8 +300,8 @@ export const ProductManagementUI = () => {
                                 </button>
                             </div>
 
-                            <div className='flex flex-row items-center gap-8 border-2 border-blue-600 w-full md:w-fit'>
-                                {viewMode === 'grid' && <div className="py-2 px-3 border-2 border-red-600  border-gray-300 rounded-lg hover:bg-gray-50 shadow-sm transition">
+                            <div className='flex flex-row items-center gap-8 w-full md:w-fit'>
+                                <div className="py-2 px-3 border-gray-300 rounded-lg hover:bg-gray-50 shadow-sm transition">
                                     <div className="flex items-center gap-4">
                                         <input
                                             type="checkbox"
@@ -323,9 +311,9 @@ export const ProductManagementUI = () => {
                                         />
                                         <span className="font-medium">Select All</span>
                                     </div>
-                                </div>}
+                                </div>
 
-                                <div className="border-2 border-red-600 border border-gray-300 rounded-lg overflow-hidden shadow-sm flex ml-auto ">
+                                <div className="border border-gray-300 rounded-lg overflow-hidden shadow-sm flex ml-auto ">
                                     <button
                                         onClick={() => setViewMode('grid')}
                                         className={`p-2 flex items-center justify-center transition ${viewMode === 'grid' ? 'bg-[#ee8243] text-white' : 'bg-white hover:bg-gray-50'}`}
@@ -344,22 +332,21 @@ export const ProductManagementUI = () => {
                     </div>
 
                     {selectedProducts.size > 0 ? (
-                        <div className="flex flex-col md:flex-row items-center justify-between mb-6 p-4 border border-gray-300 rounded-lg shadow-sm gap-3 md:gap-0 bg-white">
-                            {/* Selected Products Count */}
-                            <span className="text-blue-600 font-medium text-sm md:text-base">
+                        <div className="flex flex-col md:flex-row items-center justify-between mb-6 px-6 py-3 rounded-lg gap-3 md:gap-0">
+                            <span className="text-orange-600 font-medium text-sm md:text-base">
                                 {selectedProducts.size} products selected
                             </span>
 
                             {/* Action Buttons */}
-                            <div className="flex flex-wrap gap-2">
-                                <button className="px-4 py-2 bg-[#ee8243] text-white rounded-lg hover:bg-[#ee8243] shadow-sm transition">
+                            <div className="flex flex-col md:flex-row flex-wrap gap-2 w-full md:w-fit">
+                                <button className="px-4 py-2 bg-[#ee8243] text-white rounded-lg hover:bg-[#ee8243] shadow-sm transition w-full md:w-fit">
                                     Get HSN Codes
                                 </button>
-                                <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 shadow-sm transition">
+                                <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 shadow-sm transition w-full md:w-fit">
                                     Get Keywords
                                 </button>
                                 <button
-                                    className="flex items-center gap-2 px-4 py-2 bg-[#ee8243] text-white rounded-lg hover:bg-[#ee8243]"
+                                    className="flex items-center justify-center gap-2 px-4 py-2 bg-[#ee8243] text-white rounded-lg hover:bg-[#ee8243]"
                                     onClick={handleEnhanceSelected}   // <-- ADD THIS
                                 >
                                     <Star className="h-4 w-4" />
@@ -381,6 +368,7 @@ export const ProductManagementUI = () => {
                                     <div
                                         key={product._id || product.id}
                                         className="p-4 bg-white rounded-2xl shadow-md border border-gray-100 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 ease-out cursor-pointer"
+                                        onClick={() => { navigate(`/app/product-details/${product._id || product._id}`) }}
                                     >
                                         <div className="relative">
                                             <div className="absolute top-3 left-3 z-10">
@@ -395,19 +383,6 @@ export const ProductManagementUI = () => {
                                                 />
                                             </div>
                                             <div className="relative h-48 bg-gradient-to-br from-yellow-100 to-yellow-200 flex items-center justify-center group rounded-xl overflow-hidden">
-                                                {/* <div className="w-24 h-24 bg-gray-300 rounded-full flex items-center justify-center">
-                                                        <div className="text-4xl">
-                                                            {product.id === 1 ? '🎧' : product.id === 2 ? '🖱️' : '☕'}
-                                                        </div>
-                                                    </div> */}
-
-                                                {/* Button - hidden until hover */}
-                                                {/* <button
-                                                        className="absolute bottom-20 px-4 py-2 bg-gray-500 text-white text-sm font-medium rounded-lg shadow-md opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                                                    >
-                                                        + Add Image
-                                                    </button> */}
-
                                                 <img
                                                     src={product.images}
                                                 />
@@ -421,17 +396,9 @@ export const ProductManagementUI = () => {
                                             <p className="text-xs text-gray-500 mb-2 line-clamp-1">From: {product.raw_csv_source}</p>
                                             <p className="text-xs text-gray-500 mb-2 line-clamp-1">SKU: {product.sku}</p>
 
-                                            {/* <p className="text-xs text-gray-500 mb-3">Score: <span className="font-medium">{product.score}</span> &nbsp;&nbsp; {product.soldPerWeek}</p> */}
-
                                             <div className="flex items-center justify-between">
                                                 <span className="text-lg font-bold text-gray-900">{product.price}</span>
                                                 <div className="flex items-center gap-1">
-                                                    <button className="p-2 hover:bg-gray-100 rounded border border-gray-200 cursor-pointer" onClick={() => { navigate(`/app/product-details/${product._id || product._id}`) }}>
-                                                        <Eye className="h-5 w-5 text-gray-400" />
-                                                    </button>
-                                                    {/* <button className="p-2 hover:bg-gray-100 rounded border border-gray-200">
-                                                            <Edit className="h-5 w-5 text-gray-400" />
-                                                        </button> */}
                                                     <button className="p-2 bg-[#ee8243] text-white rounded hover:bg-[#ee8243] border border-gray-200">
                                                         <Star className="h-5 w-5 " />
                                                     </button>
@@ -443,22 +410,11 @@ export const ProductManagementUI = () => {
                             </div>
                         )}
 
-                        {viewMode === 'list' && (
-                            <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-                                <div className="p-4 border-b border-gray-200">
-                                    <div className="flex items-center gap-4">
-                                        <input
-                                            type="checkbox"
-                                            checked={selectedProducts.size === products.length}
-                                            onChange={handleSelectAll}
-                                            className="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                                        />
-                                        <span className="font-medium">Select All</span>
-                                    </div>
-                                </div>
+                        {viewMode === 'list' ? (
+                            <div className="px-5 bg-white rounded-lg shadow-sm border border-gray-200">
                                 <div className="divide-y divide-gray-200">
                                     {filteredProducts.map((product) => (
-                                        <div key={product._id || product.id} className="flex items-center gap-4 hover:bg-gray-50">
+                                        <div key={product._id || product.id} className="flex items-center gap-4">
                                             <input
                                                 type="checkbox"
                                                 checked={selectedProducts.has(product._id)}
@@ -473,7 +429,7 @@ export const ProductManagementUI = () => {
                                                     {product.id === 1 ? '🎧' : product.id === 2 ? '🖱️' : '☕'}
                                                 </span>
                                             </div>
-                                            <div className="flex-1 w-[30vw]">
+                                            <div className="flex-1 w-[30vw] py-4">
                                                 <h3 className="font-medium text-gray-900 mb-2 line-clamp-2">{product.product_title || product.title}</h3>
                                                 <p className="text-sm text-gray-600 mb-1">{product.category}</p>
                                                 <p className="text-xs text-gray-500 mb-2 line-clamp-1">From: {product.raw_csv_source}</p>
@@ -481,13 +437,10 @@ export const ProductManagementUI = () => {
                                             </div>
                                             <div className="flex items-center gap-4">
                                                 <span className="text-lg font-bold text-gray-900">{product.price}</span>
-                                                <div className="flex items-center gap-1">
+                                                <div className="flex flex-col flex-col-reverse md:flex-row items-center gap-1">
                                                     <button className="p-2 hover:bg-gray-100 rounded border border-gray-200 cursor-pointer" onClick={() => { navigate(`/app/product-details/${product._id || product._id}`) }}>
                                                         <Eye className="h-5 w-5 text-gray-400" />
                                                     </button>
-                                                    {/* <button className="p-2 hover:bg-gray-100 rounded border border-gray-200">
-                                                            <Edit className="h-5 w-5 text-gray-400" />
-                                                        </button> */}
                                                     <button className="p-2 bg-[#ee8243] text-white rounded hover:bg-yellow-500 border border-gray-200">
                                                         <Star className="h-5 w-5 " />
                                                     </button>
@@ -497,7 +450,7 @@ export const ProductManagementUI = () => {
                                     ))}
                                 </div>
                             </div>
-                        )}
+                        ) : <></>}
                     </div>
                         : <></>}
 
