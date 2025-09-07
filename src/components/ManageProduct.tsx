@@ -54,7 +54,7 @@ export const ProductManagementUI = () => {
 
     const fetchProducts = async (
         currentFileId: any = fileId,
-        currentDate: any = filters.dateRange
+        currentDate: any = filters.dateRange,
     ) => {
         setLoading(true);
         setError(null);
@@ -120,6 +120,10 @@ export const ProductManagementUI = () => {
     };
 
     useEffect(() => {
+        fetchCsvSources();
+    }, [])
+
+    useEffect(() => {
         if (!csvSources.length) return;
 
         if (filters.dateRange === "All dates") {
@@ -133,17 +137,16 @@ export const ProductManagementUI = () => {
     }, [filters.dateRange, csvSources]);
 
     useEffect(() => {
-        fetchProducts(fileId, filters.dateRange);
-        fetchCsvSources();
-    }, [page]);
+        const worker = async () => {
+            const params: any = {};
+            if (fileId && fileId !== "all") params.file = fileId;
+            if (filters.dateRange && filters.dateRange !== "All dates") params.date = filters.dateRange;
+            setSearchParams(params);
+            fetchProducts(fileId, filters.dateRange);
+        };
 
-    useEffect(() => {
-        const params: any = {};
-        if (fileId && fileId !== "all") params.file = fileId;
-        if (filters.dateRange && filters.dateRange !== "All dates") params.date = filters.dateRange;
-        setSearchParams(params);
-        fetchProducts(fileId, filters.dateRange);
-    }, [fileId, filters.dateRange]);
+        worker();
+    }, [page, fileId, filters.dateRange, csvSources]);
 
     useEffect(() => {
         const urlFile = searchParams.get("file") || "all";

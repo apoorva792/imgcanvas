@@ -165,7 +165,7 @@ const mainNavigation: NavItem[] = [
 ];
 
 export const Sidebar: React.FC = () => {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(true);
 
   return (
     <div className="flex">
