@@ -24,7 +24,12 @@ const navigate= useNavigate()
           <img src="/alister-logo.png" alt="aLister Logo" className="h-10 w-auto" />
         </div>
         
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-6">
+          <nav className="hidden md:flex items-center gap-6 text-sm">
+            <button onClick={() => navigate('/contact')} className="text-gray-700 hover:text-gray-900">Contact Us</button>
+            <button onClick={() => navigate('/privacy-policy')} className="text-gray-700 hover:text-gray-900">Privacy Policy</button>
+            <button onClick={() => navigate('/terms-of-service')} className="text-gray-700 hover:text-gray-900">Terms of Service</button>
+          </nav>
           {/* <Button variant="ghost" size="sm">
             <Bell className="h-4 w-4" />
           </Button>

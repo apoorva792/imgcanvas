@@ -13,9 +13,9 @@ const Footer: React.FC = () => {
         </p>
 
         <div className="flex gap-4 text-sm">
-          <a href="/privacy" className="hover:underline">Privacy</a>
-          <a href="/terms" className="hover:underline">Terms</a>
-          <a href="/contact" className="hover:underline">Contact</a>
+          <a href="/contact" className="hover:underline">Contact Us</a>
+          <a href="/privacy-policy" className="hover:underline">Privacy Policy</a>
+          <a href="/terms-of-service" className="hover:underline">Terms of Service</a>
         </div>
       </div>
     </footer>

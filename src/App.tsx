@@ -22,6 +22,9 @@ import Homepage from "./pages/Homepage";
 import './index.css'; // or 'globals.css'
 import KeywordUploader from "./components/BulkKeywordOptimization";
 import { AllListings } from "./pages/AllListings";
+import Contact from "./pages/Contact";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsOfService from "./pages/TermsOfService";
 
 
 const queryClient = new QueryClient();
@@ -40,6 +43,12 @@ const App = () => (
               <Route path="/login" element={<AuthPage />} />
               <Route path="/forgot-password" element={<ForgotPasswordForm onSwitchToLogin={() => { window.location.href = '/'; }} />} />
               <Route path="/reset-password" element={<ResetPasswordForm onSwitchToLogin={() => { window.location.href = '/'; }} />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+              <Route path="/terms-of-service" element={<TermsOfService />} />
+              {/* Backward-compatible legacy paths */}
+              <Route path="/privacy" element={<PrivacyPolicy />} />
+              <Route path="/terms" element={<TermsOfService />} />
               <Route path="/app" element={
                 <ProtectedRoute>
                   <Layout />
