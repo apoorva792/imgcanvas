@@ -24,6 +24,11 @@ const navigate= useNavigate()
           <img src="/alister-logo.png" alt="aLister Logo" className="h-10 w-auto" />
         </div>
         
+        <nav className="hidden md:flex items-center gap-8 text-base font-bold">
+          <button onClick={() => navigate('/')} className="text-gray-700 hover:text-gray-900 transition-colors">Home</button>
+          <button onClick={() => navigate('/pricing')} className="text-gray-700 hover:text-gray-900 transition-colors">Pricing</button>
+        </nav>
+        
         <div className="flex items-center space-x-6">
           {/* <Button variant="ghost" size="sm">
             <Bell className="h-4 w-4" />
