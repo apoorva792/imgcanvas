@@ -374,29 +374,33 @@ const ProductDetail: React.FC = () => {
                                                 Open in Canvas Editor
                                             </Button>
 
-                                            <Swiper
-                                                _swiper={swiper}
-                                                spaceBetween={20}
-                                                slidesPerView={1}
-                                                className="w-[30vw] min-w-[200px] aspect-square"
-                                                onSwiper={setSwiper}
-                                                onSlideChange={(swiper) => {
-                                                    setSwiperActiveIndex(swiper.activeIndex);
-                                                }}
-                                            >
-                                                {selectedListing.images ? selectedListing.images.map((image_url, idx) => (
-                                                    <SwiperSlide key={idx} className="flex-col h-fit w-fit">
-                                                        <div className="w-[30vw] min-w-[200px] aspect-square flex items-center justify-center border-2 shadow-md rounded-lg bg-gray-50 text-gray-400 relative">
-                                                            <img src={image_url} alt={`Image ${idx + 1}`} className="" />
-                                                        </div>
-                                                    </SwiperSlide>
-                                                )) : <></>}
-                                            </Swiper>
+                                            <div className="relative p-1 rounded-lg">
+                                                <div className="absolute inset-0 rounded-lg bg-gradient-to-br from-orange-600/80 to-orange-600/0 
+                                                        [mask-image:linear-gradient(to bottom right,black,transparent)]"></div>
+                                                <Swiper
+                                                    _swiper={swiper}
+                                                    spaceBetween={20}
+                                                    slidesPerView={1}
+                                                    className="w-[30vw] min-w-[200px] aspect-square"
+                                                    onSwiper={setSwiper}
+                                                    onSlideChange={(swiper) => {
+                                                        setSwiperActiveIndex(swiper.activeIndex);
+                                                    }}
+                                                >
+                                                    {selectedListing.images ? selectedListing.images.map((image_url, idx) => (
+                                                        <SwiperSlide key={idx} className="flex-col h-fit w-fit">
+                                                            <div className="w-[30vw] min-w-[200px] aspect-square flex items-center justify-center border-2 shadow-md rounded-lg bg-gray-50 text-gray-400 relative">
+                                                                <img src={image_url} alt={`Image ${idx + 1}`} className="" />
+                                                            </div>
+                                                        </SwiperSlide>
+                                                    )) : <></>}
+                                                </Swiper>
+                                            </div>
                                         </div> : <></>
                                     }
 
                                     {
-                                        !editMode ? <div className="p-4 relative w-[25vw] min-w-[200px] overflow-x-auto  aspect-sqaure flex gap-2">
+                                        !canvasEditMode ? <div className="p-4 relative w-[25vw] min-w-[200px] overflow-x-auto  aspect-sqaure flex gap-2">
                                             {selectedListing.images ? selectedListing.images.map((imgUrl: string, idx: number) => (
                                                 <button
                                                     key={idx}
@@ -434,14 +438,11 @@ const ProductDetail: React.FC = () => {
                                             <ReactQuill
                                                 value={editListing?.product_title || ""}
                                                 onChange={(value) => handleEditField("product_title", value)}
-                                                className="bg-white rounded-lg"
+                                                className="bg-white rounded-lg outline-1 outline-gray-300"
                                                 modules={{
-                                                    toolbar: [
-                                                        ["bold", "italic", "underline"], // basic text formatting
-                                                        [{ header: [1, 2, false] }],
-                                                        ["clean"], // remove formatting
-                                                    ],
+                                                    toolbar: false
                                                 }}
+                                                theme="snow"
                                             />
                                         ) : (
                                             <div
@@ -473,8 +474,11 @@ const ProductDetail: React.FC = () => {
                                             <ReactQuill
                                                 value={editListing?.product_description || ""}
                                                 onChange={(value) => handleEditField("product_description", value)}
-                                                className="bg-white border rounded-lg min-h-[120px]"
+                                                className="bg-white rounded-lg min-h-[120px] outline-1 outline-gray-300"
                                                 theme="snow"
+                                                modules={{
+                                                    toolbar: false
+                                                }}
                                             />
                                         ) : (
                                             <div
@@ -497,7 +501,7 @@ const ProductDetail: React.FC = () => {
                                         {editMode ? (
                                             <div className="space-y-3">
                                                 {(editListing?.bullet_points || []).map((bp: string, idx: number) => (
-                                                    <div key={idx} className="flex items-center gap-2 border rounded-lg p-2">
+                                                    <div key={idx} className="flex items-center gap-2 rounded-lg p-2">
                                                         <div className="flex-1">
                                                             <ReactQuill
                                                                 value={bp}
@@ -506,8 +510,11 @@ const ProductDetail: React.FC = () => {
                                                                     newBullets[idx] = value;
                                                                     handleEditField("bullet_points", newBullets);
                                                                 }}
-                                                                className="bg-white"
+                                                                className="bg-white rounded-lg outline-1 outline-gray-300"
                                                                 theme="snow"
+                                                                modules={{
+                                                                    toolbar: false
+                                                                }}
                                                             />
                                                         </div>
                                                         <Button
