@@ -33,6 +33,7 @@ const ProductDetail: React.FC = () => {
     const [selectedListing, setSelectedListing] = useState<any>(null);
     const [editListing, setEditListing] = useState<any>(null);
     const [editMode, setEditMode] = useState(false);
+    const [canvasEditMode, setCanvasEditMode] = useState(false);
     const [isSavingListing, setIsSavingListing] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const listingId = id
@@ -318,6 +319,7 @@ const ProductDetail: React.FC = () => {
                                 variant="outline"
                                 onClick={() => {
                                     setEditMode(false);
+                                    setCanvasEditMode(false);
                                     setEditListing(null);
                                 }}
                             >
@@ -337,7 +339,7 @@ const ProductDetail: React.FC = () => {
             </div>
 
             {
-                editMode ? <CanvasTemplateEditor
+                canvasEditMode ? <CanvasTemplateEditor
                     onImageGenerated={() => { }}
                     initialWidth={initialCanvasWidth}
                     initialHeight={initialCanvasHeight}
@@ -359,12 +361,24 @@ const ProductDetail: React.FC = () => {
                                 {/* Main Image */}
                                 <div className="w-full flex flex-col gap-5 items-center">
                                     {
-                                        !editMode ? <div className="border shadow-sm relative w-[30vw] min-w-[200px] aspect-square ">
+                                        !canvasEditMode ? <div className="relative w-[30vw] min-w-[200px] aspect-square flex flex-col gap-3">
+                                            <Button
+                                                onClick={() => {
+                                                    setEditMode(true);
+                                                    setCanvasEditMode(true);
+                                                    setEditListing({ ...selectedListing });
+                                                }}
+                                                className="flex items-center gap-2 bg-[#ee8243] text-white rounded-lg px-4 py-2 w-full"
+                                            >
+                                                <Edit className="h-4 w-4" />
+                                                Open in Canvas Editor
+                                            </Button>
+
                                             <Swiper
                                                 _swiper={swiper}
                                                 spaceBetween={20}
                                                 slidesPerView={1}
-                                                className="w-[30vw] min-w-[200px] aspect-square shadow-sm"
+                                                className="w-[30vw] min-w-[200px] aspect-square"
                                                 onSwiper={setSwiper}
                                                 onSlideChange={(swiper) => {
                                                     setSwiperActiveIndex(swiper.activeIndex);
@@ -372,7 +386,7 @@ const ProductDetail: React.FC = () => {
                                             >
                                                 {selectedListing.images ? selectedListing.images.map((image_url, idx) => (
                                                     <SwiperSlide key={idx} className="flex-col h-fit w-fit">
-                                                        <div className="w-[30vw] min-w-[200px] aspect-square flex items-center justify-center border-2 border-dashed rounded-lg bg-gray-50 text-gray-400 relative">
+                                                        <div className="w-[30vw] min-w-[200px] aspect-square flex items-center justify-center border-2 shadow-md rounded-lg bg-gray-50 text-gray-400 relative">
                                                             <img src={image_url} alt={`Image ${idx + 1}`} className="" />
                                                         </div>
                                                     </SwiperSlide>
