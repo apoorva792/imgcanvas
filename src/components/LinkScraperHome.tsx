@@ -202,7 +202,7 @@ const LinkScraperForHome: React.FC = () => {
                     <div className="flex items-center justify-center gap-3 mb-2">
                         <CardTitle className="flex flex-col gap-2 text-3xl md:text-4xl lg:text-5xl font-bold">
                             Transform Your Amazon
-                            <span className='py-3 inline-block bg-gradient-to-br from-[hsl(25.18_100%_50%)] to-[hsl(46.96_100%_49.61%)] bg-clip-text text-transparent'
+                            <span className='py-0 md:py-1 inline-block bg-gradient-to-br from-[hsl(25.18_100%_50%)] to-[hsl(46.96_100%_49.61%)] bg-clip-text text-transparent'
                             >
                                 Listings
                             </span>
@@ -220,7 +220,7 @@ const LinkScraperForHome: React.FC = () => {
           </div> */}
 
                     <div className="flex flex-col gap-4 md:flex-row md:gap-2 items-center transition-all duration-200 overflow-hidden">
-                        <span className="pl-4 text-[#ee8243]">
+                        <span className="hidden md:block  pl-4 text-[#ee8243]">
                             <LinkIcon className="w-5 h-5" />
                         </span>
                         <Input
@@ -228,7 +228,7 @@ const LinkScraperForHome: React.FC = () => {
                             placeholder="https://www.amazon.com/dp/B08XYZ890"
                             value={url}
                             onChange={(e) => { setUrl(e.target.value); setError(''); }}
-                            className="flex-1 rounded-md bg-transparent outline-none border-2 focus:outline-none focus:ring-0 px-4 py-4 text-lg text-foreground placeholder:text-muted-foreground"
+                            className="flex rounded-md bg-transparent outline-none border-2 px-4 py-4 text-foreground placeholder:text-muted-foreground focus:border-[#ee8243] transition-all"
                         />
                         <TrackedButton
                             trackingName="analyze_listing_click"
