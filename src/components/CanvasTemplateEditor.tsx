@@ -483,38 +483,13 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
       fabricCanvas.setActiveObject(textbox);
     } else {
       const lines = (textbox.text || '').split('\n');
-      const newLines = lines.map((l) => (l.trim().startsWith('•') ? l : (l.length ? `• ${l}` : '• ')));
+      const newLines = lines.map((l) => (l.trim().startsWith('•') ? l : (l.length > 0 ? `• ${l}` : '')));
       textbox.set('text', newLines.join('\n'));
     }
     // mark textbox as bulleted and attach live behavior like Word
     (textbox as any).isBulleted = true;
     const normalizeBullets = () => {
-      if (!(textbox as any).isBulleted) return;
-      const original = textbox!.text || '';
-      // If the user just pressed Enter, Fabric will leave a trailing \n
-      if (original.endsWith('\n\n')) {
-        (textbox as any).isBulleted = false;
-        textbox!.set('text', original.replace(/\n+$/, '\n'));
-        fabricCanvas.requestRenderAll();
-        return;
-      }
-      if (original.endsWith('\n')) {
-        textbox!.set('text', original + '• ');
-        fabricCanvas.requestRenderAll();
-        return;
-      }
-      // Ensure each line starts with a bullet
-      const parts = original.split('\n');
-      const newParts = parts.map((line) => {
-        if (line.length === 0) return '• ';
-        if (/^•\s/.test(line)) return line;
-        return `• ${line.replace(/^•\s*/, '')}`;
-      });
-      const newText = newParts.join('\n');
-      if (newText !== original) {
-        textbox!.set('text', newText);
-        fabricCanvas.requestRenderAll();
-      }
+      // TODO
     };
     // attach listeners once
     const anyTb = textbox as any;
