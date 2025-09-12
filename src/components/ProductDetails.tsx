@@ -198,7 +198,7 @@ const ProductDetail: React.FC = () => {
             if (result && result.image_url) {
                 const updatedListing = { ...selectedListing };
                 if (Array.isArray(updatedListing.images)) {
-                    updatedListing.images = [result.image_url, ...updatedListing.images];
+                    updatedListing.images = [...updatedListing.images, result.image_url];
                 } else {
                     updatedListing.images = [result.image_url];
                 }
@@ -359,7 +359,7 @@ const ProductDetail: React.FC = () => {
                         <div className="flex flex-col lg:flex-row">
                             <div className="flex flex-col justify-center gap-4 p-5 h-fit ">
                                 {/* Main Image */}
-                                <div className="w-full flex flex-col gap-5 items-center">
+                                <div className="w-full flex flex-col lg:flex-row-reverse gap-5 items-center justify-center">
                                     {
                                         !canvasEditMode ? <div className="relative w-[30vw] min-w-[200px] aspect-square flex flex-col gap-3">
                                             <Button
@@ -398,11 +398,11 @@ const ProductDetail: React.FC = () => {
                                     }
 
                                     {
-                                        !canvasEditMode ? <div className="p-4 relative w-[25vw] min-w-[200px] overflow-x-auto  aspect-sqaure flex gap-2">
+                                        !canvasEditMode ? <div className="p-4 relative w-[60vw] lg:w-fit h-[100px] lg:h-[400px] overflow-x-auto lg:overflow-y-auto flex flex-row lg:flex-col gap-2">
                                             {selectedListing.images ? selectedListing.images.map((imgUrl: string, idx: number) => (
                                                 <button
                                                     key={idx}
-                                                    className={`w-[10vw] min-w-[50px] aspect-square border rounded flex items-center justify-center bg-gray-100 focus:outline-none ${swiperActiveIndex == idx ? "ring-2 ring-[#ed8242]" : ""}`}
+                                                    className={`w-[50px] aspect-square border rounded flex items-center justify-center bg-gray-100 focus:outline-none ${swiperActiveIndex == idx ? "ring-2 ring-[#ed8242]" : ""}`}
                                                     onClick={() => swiper?.slideTo(idx)}
                                                     type="button"
                                                 >
@@ -416,6 +416,36 @@ const ProductDetail: React.FC = () => {
                                         </div> : <></>
                                     }
                                 </div>
+                                {
+                                    editMode ? <div className="w-full h-[200px]">
+                                        <div className="w-full rounded-lg p-4">
+                                            <div className="flex flex-col gap-4">
+                                                <textarea
+                                                    className="w-full h-24 rounded-lg p-3 text-sm resize-none outline-2 outline-gray-300 focus:outline-[#ee8243]"
+                                                    placeholder="Type your prompt here..."
+                                                    value={prompt}
+                                                    onChange={(e) => setPrompt(e.target.value)}
+                                                />
+                                                <Button
+                                                    disabled={productImageGenerating || !prompt.trim()}
+                                                    onClick={() => {
+                                                        if (prompt.trim()) {
+                                                            toast({
+                                                                title: "Prompt Sent",
+                                                                description: "Your prompt has been sent to the AI.",
+                                                            });
+                                                            setPrompt("");
+                                                            handleProductImageGen(swiperActiveIndex);
+                                                        }
+                                                    }}
+                                                    className="bg-[#ee8243] text-white rounded-lg px-4 py-2 disabled:opacity-50"
+                                                >
+                                                    {productImageGenerating ? "Generating..." : "Generate Image"}
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    </div> : <></>
+                                }
                                 <ValidationScorecard
                                     title={selectedListing?.product_title || ""}
                                     bulletPoints={selectedListing?.bullet_points || []}
