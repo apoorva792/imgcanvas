@@ -319,16 +319,18 @@ const ProductDetail: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-gray-50 p-5">
-            <ConfirmationModal
-                title="Confirm Deletion"
-                message="Are you sure you want to delete this product image? This action cannot be undone."
-                show={confirmationModalOpen}
-                onClose={() => setConfirmationModalOpen(false)}
-                onConfirm={async () => {
-                    await handleProductImageDelete(swiperActiveIndex);
-                    setConfirmationModalOpen(false);
-                }}
-            />
+            {
+                confirmationModalOpen ? <ConfirmationModal
+                    title="Confirm Deletion"
+                    message="Are you sure you want to delete this product image? This action cannot be undone."
+                    show={confirmationModalOpen}
+                    onClose={() => setConfirmationModalOpen(false)}
+                    onConfirm={async () => {
+                        await handleProductImageDelete(swiperActiveIndex);
+                        setConfirmationModalOpen(false);
+                    }}
+                /> : <></>
+            }
 
             <div className="flex flex-col gap-6 sm:gap-0 sm:flex-row justify-between items-center py-6">
                 <div className="px-6 py-4 rounded-2xl text-sm">
