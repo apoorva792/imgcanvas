@@ -14,6 +14,7 @@ import {
     TrendingUp,
     ChevronRight,
     X,
+    Trash,
 } from "lucide-react";
 import { listingsApi } from "@/lib/api"; // adjust path as per your structure
 import { toast } from "@/components/ui/use-toast"; // adjust if toast hook is in another path
@@ -26,6 +27,7 @@ import { Mousewheel, Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 import { CanvasTemplateEditor } from "./CanvasTemplateEditor";
+import ConfirmationModal from "./ConfirmationModal";
 
 const ProductDetail: React.FC = () => {
     const navigate = useNavigate();
@@ -53,6 +55,8 @@ const ProductDetail: React.FC = () => {
 
     const [initialCanvasWidth, setInitialCanvasWidth] = useState(500);
     const [initialCanvasHeight, setInitialCanvasHeight] = useState(500);
+
+    const [confirmationModalOpen, setConfirmationModalOpen] = useState(false);
 
     function stripHtml(html: string) {
         const tmp = document.createElement('div');
@@ -250,8 +254,50 @@ const ProductDetail: React.FC = () => {
         }
     }
 
-    const handleCreateTemplate = () => {
-        setShowCanvasTemplateEditor(true);
+    const handleProductImageUpload = async (e) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            try {
+                const result = await listingsApi.uploadProductImage(selectedListing._id, file);
+                if (result.image_url) {
+                    setSelectedListing((prev) => ({
+                        ...prev,
+                        images: [...(prev.images || []), result.image_url],
+                    }));
+
+                    toast({
+                        title: "Image Uploaded",
+                        description: "Product image uploaded successfully.",
+                    });
+                }
+            } catch (err: any) {
+                toast({
+                    title: "Upload failed",
+                    description: err.message || "Failed to upload product image",
+                    variant: "destructive",
+                });
+            }
+        }
+    }
+
+    const handleProductImageDelete = async (imageIndex: number) => {
+        try {
+            await listingsApi.deleteListingProductImage(selectedListing._id, imageIndex);
+            toast({
+                title: "Deleted",
+                description: "Product image deleted successfully.",
+            });
+            setSelectedListing((prev) => ({
+                ...prev,
+                images: prev.images.filter((_, index) => index !== imageIndex),
+            }));
+        } catch (error: any) {
+            toast({
+                title: "Error",
+                description: error.message || "Failed to delete product image",
+                variant: "destructive",
+            });
+        }
     }
 
     if (isLoading) {
@@ -273,6 +319,17 @@ const ProductDetail: React.FC = () => {
 
     return (
         <div className="min-h-screen bg-gray-50 p-5">
+            <ConfirmationModal
+                title="Confirm Deletion"
+                message="Are you sure you want to delete this product image? This action cannot be undone."
+                show={confirmationModalOpen}
+                onClose={() => setConfirmationModalOpen(false)}
+                onConfirm={async () => {
+                    await handleProductImageDelete(swiperActiveIndex);
+                    setConfirmationModalOpen(false);
+                }}
+            />
+
             <div className="flex flex-col gap-6 sm:gap-0 sm:flex-row justify-between items-center py-6">
                 <div className="px-6 py-4 rounded-2xl text-sm">
                     <div className="flex items-center justify-between gap-4">
@@ -390,6 +447,16 @@ const ProductDetail: React.FC = () => {
                                                     <SwiperSlide key={idx} className="flex-col h-fit w-fit">
                                                         <div className="w-[30vw] min-w-[200px] aspect-square flex items-center justify-center border-2 shadow-md rounded-lg bg-gray-50 text-gray-400 relative">
                                                             <img src={image_url} alt={`Image ${idx + 1}`} className="" />
+                                                            {
+                                                                editMode ? <button
+                                                                    className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
+                                                                    onClick={() => {
+                                                                        setConfirmationModalOpen(true);
+                                                                    }}
+                                                                >
+                                                                    <Trash2 className="w-4 h-4" />
+                                                                </button> : <></>
+                                                            }
                                                         </div>
                                                     </SwiperSlide>
                                                 )) : <></>}
@@ -413,6 +480,13 @@ const ProductDetail: React.FC = () => {
                                                     />
                                                 </button>
                                             )) : <></>}
+
+                                            {
+                                                editMode ? <label className="w-[50px] aspect-square border rounded flex flex-col items-center justify-center bg-gray-100 cursor-pointer text-sm text-gray-500 hover:bg-gray-200">
+                                                    <input type="file" className="hidden" onChange={handleProductImageUpload} />
+                                                    <Plus className="w-6 h-6 mb-1" />
+                                                </label> : <></>
+                                            }
                                         </div> : <></>
                                     }
                                 </div>
