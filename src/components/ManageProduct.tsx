@@ -1,10 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import axios from "axios";
-import { Search, Filter, Grid3X3, List, Upload, Eye, Edit, ChevronDown, ConeIcon, Star, ChevronLeft } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Search, Grid3X3, List, Upload, Eye, ChevronDown, Star } from 'lucide-react';
 import { listingsApi } from '@/lib/api';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
-import { AnyARecord } from 'dns';
 
 type CsvSource = { file: string; dates: string[]; file_id: string };
 
@@ -27,6 +25,8 @@ export const ProductManagementUI = () => {
             }
         };
     });
+
+    const [debouncedFilters, setDebouncedFilters] = useState(filters);
 
     const [selectedProducts, setSelectedProducts] = useState(new Set());
     const [viewMode, setViewMode] = useState('grid');
@@ -122,30 +122,46 @@ export const ProductManagementUI = () => {
     useEffect(() => {
         if (!csvSources.length) return;
 
-        if (filters.dateRange === "All dates") {
+        if (debouncedFilters.dateRange === "All dates") {
             setCsvFiles([{ file_id: 'all', file: 'All Files' }, ...csvSources]);
         } else {
             const filteredFiles = csvSources.filter((s) =>
-                s.dates.includes(filters.dateRange)
+                s.dates.includes(debouncedFilters.dateRange)
             );
             setCsvFiles([{ file_id: 'all', file: 'All Files' }, ...filteredFiles]);
         }
-    }, [filters.dateRange, csvSources]);
+    }, [debouncedFilters.dateRange, csvSources]);
 
     useEffect(() => {
-        localStorage.setItem("manage-product-filters", JSON.stringify(filters));
-    }, [filters.csvFile, filters.dateRange, filters.page]);
+        localStorage.setItem("manage-product-filters", JSON.stringify(debouncedFilters));
+    }, [debouncedFilters.csvFile, debouncedFilters.dateRange, debouncedFilters.page]);
 
     useEffect(() => {
         const params: any = {};
-        if (filters.csvFile && filters.csvFile !== "all") params.file = filters.csvFile;
-        if (filters.dateRange && filters.dateRange !== "All dates") params.date = filters.dateRange;
-        fetchProducts(filters.csvFile, filters.dateRange);
-    }, [filters.page, filters.csvFile, filters.dateRange, csvSources]);
+        if (debouncedFilters.csvFile && debouncedFilters.csvFile !== "all") params.file = debouncedFilters.csvFile;
+        if (debouncedFilters.dateRange && debouncedFilters.dateRange !== "All dates") params.date = debouncedFilters.dateRange;
+        fetchProducts(debouncedFilters.csvFile, debouncedFilters.dateRange);
+    }, [debouncedFilters.page, debouncedFilters.csvFile, debouncedFilters.dateRange, csvSources]);
+
+    useEffect(() => {
+        const handler = setTimeout(() => {
+            setDebouncedFilters(filters);
+        }, 500);
+
+        return () => {
+            clearTimeout(handler);
+        };
+    }, [filters])
 
     useEffect(() => {
         console.log("total count changed", totalCount);
     }, [totalCount])
+
+    useEffect(() => {
+        if (debouncedFilters.page > Math.ceil(totalCount / 20) && totalCount > 0) {
+            setFilters(prev => ({ ...prev, page: 1 }));
+        }
+    }, [debouncedFilters.page, totalCount])
 
     const handleProductSelect = (productId) => {
         const newSelected = new Set(selectedProducts);
