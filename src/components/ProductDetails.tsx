@@ -22,7 +22,7 @@ import ValidationScorecard from "./ValidationScorecard";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import { Swiper, SwiperSlide, useSwiper } from "swiper/react";
-import { Navigation } from "swiper/modules";
+import { Mousewheel, Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 import { CanvasTemplateEditor } from "./CanvasTemplateEditor";
@@ -386,6 +386,8 @@ const ProductDetail: React.FC = () => {
                                                     onSlideChange={(swiper) => {
                                                         setSwiperActiveIndex(swiper.activeIndex);
                                                     }}
+                                                    modules={[Mousewheel]}
+                                                    mousewheel={{ forceToAxis: true }}
                                                 >
                                                     {selectedListing.images ? selectedListing.images.map((image_url, idx) => (
                                                         <SwiperSlide key={idx} className="flex-col h-fit w-fit">
