@@ -1048,7 +1048,10 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
                 <button
                   key={idx}
                   className={`aspect-square border rounded flex items-center justify-center bg-gray-100 focus:outline-none`}
-                  onClick={() => addImageFromUrl(imgUrl)}
+                  onClick={() => {
+                    fabricCanvas.clear();
+                    addImageFromUrl(imgUrl)
+                  }}
                   type="button"
                 >
                   <img
