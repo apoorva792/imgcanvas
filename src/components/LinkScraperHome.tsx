@@ -310,11 +310,11 @@ const LinkScraperForHome: React.FC = () => {
                         // Modal Overlay
                         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
                             <div className="relative w-full max-w-7xl max-h-[90vh] bg-white rounded-lg shadow-xl overflow-y-auto p-8">
-                                <div className="w-full min-h-screen px-4 md:px-8 py-6 bg-white rounded-lg">
+                                <div className="w-full  px-4 md:px-8 py-6 bg-white rounded-lg">
                                     <div className="mb-6">
-                                        <Button variant="ghost" size="sm" onClick={handleBack} className="flex items-center gap-2">
+                                        <Button size="sm" onClick={handleBack} className="flex items-center gap-2 bg-[#ee8345]">
                                             <ArrowLeft className="w-4 h-4" />
-                                            Back to Listings
+                                            Back
                                         </Button>
                                     </div>
 
@@ -375,9 +375,9 @@ const LinkScraperForHome: React.FC = () => {
                                 ) : (
                                     <>
                                         <div className="mb-6">
-                                            <Button size="sm" onClick={handleBack} className="flex items-center gap-2 bg-[#fff4e5]">
+                                            <Button onClick={handleBack} className="flex items-center gap-2 bg-[#ee8345]">
                                                 <ArrowLeft className="w-4 h-4" />
-                                                Back to Listings
+                                                Back
                                             </Button>
                                         </div>
                                         <div className="mb-8">
