@@ -40,6 +40,8 @@ export const ProductManagementUI = () => {
     const [csvDoneCount, setCsvDoneCount] = useState(0);
     const [csvTotalCount, setCsvTotalCount] = useState(0);
 
+    const [totalCount, setTotalCount] = useState(0);
+
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
 
@@ -55,6 +57,7 @@ export const ProductManagementUI = () => {
             if (!currentFileId || currentFileId === "all") {
                 const res = await listingsApi.getAllListings(filters.page);
                 setProducts(res.listings || res);
+                setTotalCount(res.total_count || 0);
                 return;
             }
 
@@ -64,6 +67,7 @@ export const ProductManagementUI = () => {
 
             if (!filename) {
                 setProducts([]);
+                setTotalCount(0);
                 return;
             }
 
@@ -73,7 +77,8 @@ export const ProductManagementUI = () => {
             setCsvDoneCount(countResponse.count.doneCount || 0);
             setCsvTotalCount(countResponse.count.totalCount || 0);
 
-            setProducts(res.listings || res);  // adjust if API returns differently
+            setProducts(res.listings || res);  
+            setTotalCount(res.total_count || 0);
         } catch (err) {
             console.error(err);
             setError("Failed to fetch products");
@@ -132,15 +137,15 @@ export const ProductManagementUI = () => {
     }, [filters.csvFile, filters.dateRange, filters.page]);
 
     useEffect(() => {
-        const worker = async () => {
-            const params: any = {};
-            if (filters.csvFile && filters.csvFile !== "all") params.file = filters.csvFile;
-            if (filters.dateRange && filters.dateRange !== "All dates") params.date = filters.dateRange;
-            fetchProducts(filters.csvFile, filters.dateRange);
-        };
-
-        worker();
+        const params: any = {};
+        if (filters.csvFile && filters.csvFile !== "all") params.file = filters.csvFile;
+        if (filters.dateRange && filters.dateRange !== "All dates") params.date = filters.dateRange;
+        fetchProducts(filters.csvFile, filters.dateRange);
     }, [filters.page, filters.csvFile, filters.dateRange, csvSources]);
+
+    useEffect(() => {
+        console.log("total count changed", totalCount);
+    }, [totalCount])
 
     const handleProductSelect = (productId) => {
         const newSelected = new Set(selectedProducts);
@@ -205,8 +210,6 @@ export const ProductManagementUI = () => {
             });
         }
     };
-
-    if (error) return <div className="p-6 text-red-500">{error}</div>;
 
     return (
         <div className="bg-gray-50 h-screen w-full flex flex-col">
@@ -314,10 +317,15 @@ export const ProductManagementUI = () => {
                                 >
                                     Prev
                                 </button>
-                                <span className="px-3 py-1">{filters.page}</span>
+                                <div className="px-3 py-1 flex gap-1">
+                                    <div className="font-bold">{(totalCount > 0) ? filters.page : "-"}</div>
+                                    <div className="font-bold">/</div>
+                                    <div className="font-bold">{(totalCount > 0) ? Math.ceil(totalCount / 20) : "-"}</div>
+                                </div>
                                 <button
-                                    onClick={() => setFilters(prev => ({ ...prev, page: prev.page + 1 }))}
-                                    className="px-6 py-2 rounded-lg bg-white border border-gray-300 hover:bg-gray-100 w-full md:w-fit max-w-[200px]"
+                                    onClick={() => setFilters(prev => ({ ...prev, page: Math.min(prev.page + 1, Math.ceil(totalCount / 20)) }))}
+                                    className="px-6 py-2 rounded-lg bg-white border border-gray-300 hover:bg-gray-100 w-full md:w-fit max-w-[200px] disabled:opacity-50"
+                                    disabled={filters.page >= Math.ceil(totalCount / 20)}
                                 >
                                     Next
                                 </button>
