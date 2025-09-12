@@ -374,30 +374,26 @@ const ProductDetail: React.FC = () => {
                                                 Open in Canvas Editor
                                             </Button>
 
-                                            <div className="relative p-1 rounded-lg">
-                                                <div className="absolute inset-0 rounded-lg bg-gradient-to-br from-orange-600/80 to-orange-600/0 
-                                                        [mask-image:linear-gradient(to bottom right,black,transparent)]"></div>
-                                                <Swiper
-                                                    _swiper={swiper}
-                                                    spaceBetween={20}
-                                                    slidesPerView={1}
-                                                    className="w-[30vw] min-w-[200px] aspect-square"
-                                                    onSwiper={setSwiper}
-                                                    onSlideChange={(swiper) => {
-                                                        setSwiperActiveIndex(swiper.activeIndex);
-                                                    }}
-                                                    modules={[Mousewheel]}
-                                                    mousewheel={{ forceToAxis: true }}
-                                                >
-                                                    {selectedListing.images ? selectedListing.images.map((image_url, idx) => (
-                                                        <SwiperSlide key={idx} className="flex-col h-fit w-fit">
-                                                            <div className="w-[30vw] min-w-[200px] aspect-square flex items-center justify-center border-2 shadow-md rounded-lg bg-gray-50 text-gray-400 relative">
-                                                                <img src={image_url} alt={`Image ${idx + 1}`} className="" />
-                                                            </div>
-                                                        </SwiperSlide>
-                                                    )) : <></>}
-                                                </Swiper>
-                                            </div>
+                                            <Swiper
+                                                _swiper={swiper}
+                                                spaceBetween={20}
+                                                slidesPerView={1}
+                                                className="w-[30vw] min-w-[200px] aspect-square border-2 border-gray-200 rounded-lg shadow-md"
+                                                onSwiper={setSwiper}
+                                                onSlideChange={(swiper) => {
+                                                    setSwiperActiveIndex(swiper.activeIndex);
+                                                }}
+                                                modules={[Mousewheel]}
+                                                mousewheel={{ forceToAxis: true }}
+                                            >
+                                                {selectedListing.images ? selectedListing.images.map((image_url, idx) => (
+                                                    <SwiperSlide key={idx} className="flex-col h-fit w-fit">
+                                                        <div className="w-[30vw] min-w-[200px] aspect-square flex items-center justify-center border-2 shadow-md rounded-lg bg-gray-50 text-gray-400 relative">
+                                                            <img src={image_url} alt={`Image ${idx + 1}`} className="" />
+                                                        </div>
+                                                    </SwiperSlide>
+                                                )) : <></>}
+                                            </Swiper>
                                         </div> : <></>
                                     }
 
