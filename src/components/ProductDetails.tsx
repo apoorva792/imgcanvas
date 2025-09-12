@@ -81,7 +81,6 @@ const ProductDetail: React.FC = () => {
         if (listingId) fetchListing();
     }, [listingId]);
 
-    // ✅ Save Listing
     const handleSaveListing = async () => {
         if (!editListing || !editListing._id) return;
         setIsSavingListing(true);
@@ -348,6 +347,7 @@ const ProductDetail: React.FC = () => {
                     autoTextOnOpen
                     selectedListing={selectedListing}
                     setSelectedListing={setSelectedListing}
+                    setEditListing={setEditListing}
                 /> : <></>
             }
             {/* Main Content */}

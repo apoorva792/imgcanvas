@@ -44,6 +44,7 @@ interface CanvasTemplateEditorProps {
   autoTextOnOpen?: boolean;
   selectedListing?: any;
   setSelectedListing?: React.Dispatch<React.SetStateAction<any>>;
+  setEditListing?: React.Dispatch<React.SetStateAction<any>>;
 }
 
 export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
@@ -54,7 +55,8 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
   setInitialHeight,
   autoTextOnOpen = false,
   selectedListing,
-  setSelectedListing
+  setSelectedListing,
+  setEditListing
 }) => {
   const { toast } = useToast();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -581,6 +583,12 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
             ...prev,
             images: [...(prev.images || []), result.image_url],
           }));
+
+          setEditListing((prev) => ({
+            ...prev,
+            images: [...(prev.images || []), result.image_url],
+          }));
+
           toast({
             title: "Image Uploaded",
             description: "Product image uploaded successfully.",
@@ -605,6 +613,10 @@ export const CanvasTemplateEditor: React.FC<CanvasTemplateEditorProps> = ({
         description: "Product image deleted successfully.",
       });
       setSelectedListing((prev) => ({
+        ...prev,
+        images: prev.images.filter((_, index) => index !== imageIndex),
+      }));
+      setEditListing((prev) => ({
         ...prev,
         images: prev.images.filter((_, index) => index !== imageIndex),
       }));
