@@ -265,6 +265,11 @@ const ProductDetail: React.FC = () => {
                         images: [...(prev.images || []), result.image_url],
                     }));
 
+                    setEditListing((prev) => ({
+                        ...prev,
+                        images: [...(prev.images || []), result.image_url],
+                    }));
+
                     toast({
                         title: "Image Uploaded",
                         description: "Product image uploaded successfully.",
