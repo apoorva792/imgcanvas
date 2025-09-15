@@ -273,7 +273,7 @@ const ProductDetail: React.FC = () => {
                     toast({
                         title: "Image Uploaded",
                         description: "Product image uploaded successfully.",
-                    });
+                    });                    
                 }
             } catch (err: any) {
                 toast({
@@ -490,7 +490,14 @@ const ProductDetail: React.FC = () => {
 
                                             {
                                                 editMode ? <label className="w-[50px] aspect-square border rounded flex flex-col items-center justify-center bg-gray-100 cursor-pointer text-sm text-gray-500 hover:bg-gray-200">
-                                                    <input type="file" className="hidden" onChange={handleProductImageUpload} />
+                                                    <input
+                                                        type="file"
+                                                        className="hidden"
+                                                        onChange={(e) => {
+                                                            handleProductImageUpload(e);
+                                                            e.target.value = ""; 
+                                                        }}
+                                                    />
                                                     <Plus className="w-6 h-6 mb-1" />
                                                 </label> : <></>
                                             }
