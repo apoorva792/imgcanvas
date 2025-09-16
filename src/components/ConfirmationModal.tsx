@@ -21,8 +21,8 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({
     return (
         <Dialog.Root open={show} onOpenChange={(open) => !open && onClose()}>
             <Dialog.Portal>
-                <Dialog.Overlay className="z-20 fixed inset-0 bg-black" />
-                <Dialog.Content className="z-20 fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded shadow-lg backdrop-blur-sm">
+                <Dialog.Overlay className="z-20 fixed inset-0 bg-black/50" />
+                <Dialog.Content className="z-20 fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-lg shadow-lg backdrop-blur-sm ">
                     <Dialog.Title className="text-lg font-bold">{title}</Dialog.Title>
                     <Dialog.Description className="mt-2 text-sm text-gray-600">
                         {message}
