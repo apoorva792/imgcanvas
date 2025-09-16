@@ -472,7 +472,7 @@ const ProductDetail: React.FC = () => {
                                     }
 
                                     {
-                                        !canvasEditMode ? <div className="p-4 relative w-[60vw] lg:w-fit h-[100px] lg:h-[400px] overflow-x-auto lg:overflow-y-auto flex flex-row lg:flex-col gap-2">
+                                        !canvasEditMode ? <div className="p-4 relative w-[60vw] lg:w-fit h-[100px] lg:h-[430px] overflow-x-auto lg:overflow-y-auto flex flex-row justify-center lg:justify-start lg:flex-col gap-2">
                                             {selectedListing.images ? selectedListing.images.map((imgUrl: string, idx: number) => (
                                                 <button
                                                     key={idx}
@@ -722,7 +722,7 @@ const ProductDetail: React.FC = () => {
                         </div>
 
                         <div className="w-full">
-                            <div className=" p-6 border rounded-2xl shadow-sm h-fit mb-5">
+                            <div className=" p-6 border rounded-2xl shadow-sm h-full mb-5">
                                 <h2 className="text-xl font-semibold mb-6">Keywords</h2>
 
                                 {editMode ? (

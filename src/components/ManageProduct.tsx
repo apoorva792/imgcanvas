@@ -56,6 +56,12 @@ export const ProductManagementUI = () => {
             // Case 1: "all" or no file id -> fetch everything
             if (!currentFileId || currentFileId === "all") {
                 const res = await listingsApi.getAllListings(filters.page);
+
+                if (res.page != filters.page) {
+                    console.log("Page mismatch, ignoring response");
+                    return;
+                }
+
                 setProducts(res.listings || res);
                 setTotalCount(res.total_count || 0);
                 return;
@@ -73,6 +79,11 @@ export const ProductManagementUI = () => {
 
             const res = await listingsApi.getListingsByFilename(filename, currentFileId, filters.page);
             const countResponse = await listingsApi.getCsvSourceCount(filename);
+
+            if (res.page != filters.page) {
+                console.log("Page mismatch, ignoring response");
+                return;
+            }
 
             setCsvDoneCount(countResponse.count.doneCount || 0);
             setCsvTotalCount(countResponse.count.totalCount || 0);
@@ -152,10 +163,6 @@ export const ProductManagementUI = () => {
             clearTimeout(handler);
         };
     }, [filters])
-
-    useEffect(() => {
-        console.log("total count changed", totalCount);
-    }, [totalCount])
 
     useEffect(() => {
         if (debouncedFilters.page > Math.ceil(totalCount / 20) && totalCount > 0) {
